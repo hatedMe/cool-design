@@ -67,6 +67,8 @@
 
 用于按钮样式的复选项，支持独立使用，也可以放在 CheckboxGroup 中。
 
+`checked`（`boolean`，默认 `false`）设置初始选中状态；完整初始化和受控模型规则见 [CheckboxButton](#/components/checkbox-button)。
+
 ```vue
 <CheckboxGroup v-model="values" type="button">
   <CheckboxButton value="a">选项 A</CheckboxButton>

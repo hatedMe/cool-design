@@ -5,6 +5,51 @@ import Checkbox from '../index';
 import CheckboxGroup from '../group';
 import * as CoolDesign from '../../index';
 
+test('CheckboxButton checked 初始化独立状态，之后可取消和重新选中', async () => {
+  const wrapper = mount(CoolDesign.CheckboxButton, { props: { checked: true, trueValue: 'on', falseValue: 'off' } });
+  expect(wrapper.classes()).toContain('is-checked');
+  expect(wrapper.emitted('update:modelValue')).toEqual([['on']]);
+  expect(wrapper.emitted('change')).toBeUndefined();
+  await wrapper.trigger('click');
+  expect(wrapper.classes()).not.toContain('is-checked');
+  expect(wrapper.emitted('change')?.at(-1)).toEqual(['off']);
+  await wrapper.trigger('click');
+  expect(wrapper.classes()).toContain('is-checked');
+  expect(wrapper.emitted('change')?.at(-1)).toEqual(['on']);
+  wrapper.unmount();
+});
+
+test('CheckboxButton checked 不覆盖受控值，受控状态仍由父级决定', async () => {
+  const wrapper = mount(CoolDesign.CheckboxButton, { props: { checked: true, modelValue: false } });
+  expect(wrapper.emitted('update:modelValue')).toEqual([[true]]);
+  expect(wrapper.classes()).not.toContain('is-checked');
+  await wrapper.setProps({ modelValue: true });
+  expect(wrapper.classes()).toContain('is-checked');
+  await wrapper.trigger('click');
+  expect(wrapper.classes()).toContain('is-checked');
+  expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([false]);
+  await wrapper.setProps({ modelValue: false });
+  expect(wrapper.classes()).not.toContain('is-checked');
+  wrapper.unmount();
+});
+
+test('CheckboxButton checked 将初始选项加入分组且不重复，后续服从分组模型', async () => {
+  const selected = reactive(['a']);
+  const wrapper = mount(CheckboxGroup, {
+    props: { modelValue: selected },
+    slots: { default: () => [
+      h(CoolDesign.CheckboxButton, { value: 'a', checked: true }),
+      h(CoolDesign.CheckboxButton, { value: 'b', checked: true })
+    ] }
+  });
+  expect(selected).toEqual(['a', 'b']);
+  expect(wrapper.findAll('button').every((button) => button.classes().includes('is-checked'))).toBe(true);
+  selected.splice(0);
+  await wrapper.vm.$nextTick();
+  expect(wrapper.findAll('button').some((button) => button.classes().includes('is-checked'))).toBe(false);
+  wrapper.unmount();
+});
+
 test('CheckboxGroup 使用数组模型并限制禁用项', async () => {
   const wrapper = mount(CheckboxGroup, {
     props: { modelValue: ['a'], min: 1, max: 2 },

@@ -5,6 +5,7 @@ const checked = ref(false);
 const values = ref(['a']);
 </script>
 <template>
+  <CheckboxButton checked>默认选中，可点击切换</CheckboxButton>
   <Space>
     <CheckboxButton v-model="checked" value="a">按钮 A</CheckboxButton>
     <CheckboxGroup v-model="values">

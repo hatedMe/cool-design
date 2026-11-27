@@ -1,5 +1,5 @@
 import { useNamespace } from '../../hooks/use-namespace';
-import { defineComponent, inject, type PropType } from 'vue';
+import { defineComponent, getCurrentInstance, inject, ref, type PropType } from 'vue';
 import { fieldDescription, formKey, useFieldControl } from '../form/context';
 import { useConfig } from '../config-provider/context';
 import { checkboxGroupKey, checkboxValueEqual, type CheckboxValue } from './group';
@@ -15,6 +15,7 @@ export default defineComponent({
     falseLabel: { type: [String, Number, Boolean] as PropType<string | number | boolean>, default: undefined },
     trueValue: { type: [String, Number, Boolean] as PropType<string | number | boolean>, default: undefined },
     falseValue: { type: [String, Number, Boolean] as PropType<string | number | boolean>, default: undefined },
+    checked: Boolean,
     disabled: Boolean,
     size: { type: String as PropType<'small' | 'default' | 'large'>, default: undefined }
   },
@@ -25,12 +26,25 @@ export default defineComponent({
     const form = inject(formKey, undefined);
     const config = useConfig();
     const group = inject(checkboxGroupKey, undefined);
+    const instance = getCurrentInstance()!;
+    const localValue = ref<string | number | boolean>(false);
+    if (props.checked) {
+      if (group) {
+        const value = (props.value ?? props.label) as CheckboxValue;
+        if (!group.modelValue.some((item) => checkboxValueEqual(item, value))) group.modelValue.push(value);
+      } else {
+        localValue.value = props.trueValue ?? props.trueLabel ?? true;
+        emit('update:modelValue', localValue.value);
+      }
+    }
     return () => {
       const optionValue = props.value ?? props.label;
       const trueValue = props.trueValue ?? props.trueLabel ?? true;
       const falseValue = props.falseValue ?? props.falseLabel ?? false;
-      const isModelChecked = props.modelValue === trueValue ||
-        (props.trueLabel !== undefined && props.modelValue !== falseValue && props.modelValue === props.trueLabel);
+      const rawProps = instance.vnode.props ?? {};
+      const model = 'modelValue' in rawProps || 'model-value' in rawProps ? props.modelValue : localValue.value;
+      const isModelChecked = model === trueValue ||
+        (props.trueLabel !== undefined && model !== falseValue && model === props.trueLabel);
       const groupChecked = group?.modelValue.some((item) => checkboxValueEqual(item, optionValue as CheckboxValue));
       const checked = group
         ? groupChecked
@@ -62,6 +76,7 @@ export default defineComponent({
               return;
             }
             const value = checked ? falseValue : trueValue;
+            localValue.value = value;
             emit('update:modelValue', value);
             emit('change', value);
           }}
