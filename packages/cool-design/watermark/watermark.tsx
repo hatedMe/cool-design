@@ -1,4 +1,4 @@
-import { computed, defineComponent, onBeforeUnmount, onMounted, ref, type PropType } from 'vue';
+import { computed, defineComponent, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue';
 import { useNamespace } from '../../hooks/use-namespace';
 export interface WatermarkFont {
   color?: string;
@@ -21,6 +21,7 @@ export default defineComponent({
   name: 'i-watermark',
   props: {
     content: { type: [String, Array] as PropType<string | string[]>, default: '' },
+    image: String,
     font: Object as PropType<WatermarkFont>,
     color: { type: String, default: 'rgba(0,0,0,.15)' },
     rotate: { type: Number, default: -22 },
@@ -34,9 +35,43 @@ export default defineComponent({
     const ns = useNamespace('watermark');
     const rootRef = ref<HTMLElement>();
     const layerRef = ref<HTMLElement>();
+    const imageData = ref('');
+    watch(() => [props.image, props.width, props.height] as const, ([source, width = 120, height = 64], _, onCleanup) => {
+      imageData.value = '';
+      if (!source || typeof Image === 'undefined') return;
+      const image = new Image();
+      let active = true;
+      onCleanup(() => {
+        active = false;
+        image.onload = image.onerror = null;
+      });
+      image.onload = () => {
+        if (!active) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (!context) return;
+        try {
+          context.drawImage(image, 0, 0, width, height);
+          imageData.value = canvas.toDataURL();
+        } catch {
+          imageData.value = '';
+        }
+      };
+      image.onerror = () => { if (active) imageData.value = ''; };
+      image.crossOrigin = 'anonymous';
+      image.referrerPolicy = 'no-referrer';
+      image.src = source;
+    }, { immediate: true });
     // 数组内容逐行绘制，不再拼接成单行。
     const lines = computed(() => (Array.isArray(props.content) ? props.content : [props.content]));
     const tileSize = computed(() => {
+      if (imageData.value) return {
+        width: (props.width ?? 120) + props.gap[0],
+        height: (props.height ?? 64) + props.gap[1],
+        lineStep: 0
+      };
       const fontSize = Number(props.font?.fontSize ?? 16);
       const lineStep = Math.max(18, Math.round(fontSize * 1.6));
       const autoHeight =
@@ -54,6 +89,13 @@ export default defineComponent({
       backgroundPosition: `${props.offset[0]}px ${props.offset[1]}px`
     }));
     const svg = computed(() => {
+      if (imageData.value) {
+        const width = props.width ?? 120;
+        const height = props.height ?? 64;
+        return `<svg xmlns='http://www.w3.org/2000/svg' width='${tileSize.value.width}' height='${tileSize.value.height}'>` +
+          `<image href='${escapeXml(imageData.value)}' x='${props.gap[0] / 2}' y='${props.gap[1] / 2}' width='${width}' height='${height}' ` +
+          `transform='rotate(${props.rotate} ${tileSize.value.width / 2} ${tileSize.value.height / 2})'/></svg>`;
+      }
       const font = props.font ?? {};
       const fontSize = Number(font.fontSize ?? 16);
       const size = tileSize.value;

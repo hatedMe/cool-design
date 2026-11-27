@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { defineComponent, h, ref, watch } from 'vue';
 
 import Watermark from '..';
@@ -12,6 +12,55 @@ const layerSvg = (wrapper: ReturnType<typeof mount>) => {
 };
 
 describe('test `Watermark` component', () => {
+  test('图片优先于文字，加载失败和移除地址后回退文字', async () => {
+    const images: HTMLImageElement[] = [];
+    vi.spyOn(window, 'Image').mockImplementation(() => {
+      const image = document.createElement('img');
+      images.push(image);
+      return image;
+    });
+    const drawImage = vi.fn();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,aW1hZ2U=');
+    const wrapper = mount(Watermark, { props: { image: '/logo.png', content: '回退文字' } });
+    expect(images).toHaveLength(1);
+    images[0].dispatchEvent(new Event('load'));
+    await wrapper.vm.$nextTick();
+    expect(drawImage).toHaveBeenCalledWith(images[0], 0, 0, 120, 64);
+    expect(layerSvg(wrapper)).toContain('data:image/png;base64,aW1hZ2U=');
+    expect(layerSvg(wrapper)).not.toContain('<text');
+    await wrapper.setProps({ image: '/missing.png' });
+    images[1].dispatchEvent(new Event('error'));
+    await wrapper.vm.$nextTick();
+    expect(layerSvg(wrapper)).toContain('>回退文字<');
+    await wrapper.setProps({ image: '' });
+    expect(layerSvg(wrapper)).toContain('>回退文字<');
+    wrapper.unmount();
+  });
+  test('图片切换忽略旧请求，并使用自定义图片尺寸', async () => {
+    const images: HTMLImageElement[] = [];
+    vi.spyOn(window, 'Image').mockImplementation(() => {
+      const image = document.createElement('img');
+      images.push(image);
+      return image;
+    });
+    const drawImage = vi.fn();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,bmV3');
+    const wrapper = mount(Watermark, { props: { image: '/old.png', width: 80, height: 40 } });
+    expect(images).toHaveLength(1);
+    const oldLoad = images[0].onload;
+    await wrapper.setProps({ image: '/new.png' });
+    oldLoad?.call(images[0], new Event('load'));
+    expect(drawImage).not.toHaveBeenCalled();
+    images[1].dispatchEvent(new Event('load'));
+    await wrapper.vm.$nextTick();
+    expect(drawImage).toHaveBeenCalledWith(images[1], 0, 0, 80, 40);
+    expect(layerSvg(wrapper)).toContain("width='80' height='40'");
+    wrapper.unmount();
+    expect(images[1].onload).toBeNull();
+    expect(images[1].onerror).toBeNull();
+  });
   test('默认字体渲染 font-size 16 与默认颜色', () => {
     const wrapper = mount(Watermark, { props: { content: '水印' } });
     const svg = layerSvg(wrapper);
