@@ -1,5 +1,5 @@
 import { useNamespace } from '../../hooks/use-namespace';
-import { computed, defineComponent, inject, nextTick, ref, type PropType } from 'vue';
+import { computed, defineComponent, inject, nextTick, ref, type PropType, type StyleValue } from 'vue';
 import { createBEM, createNamespace } from '../../../src/utils/create';
 import { fieldDescription, formKey, useFieldControl } from '../form/context';
 import { useConfig } from '../config-provider/context';
@@ -35,6 +35,7 @@ export default defineComponent({
     precision: Number,
     controls: { type: Boolean, default: true },
     controlsPosition: { type: String as PropType<ControlsPosition>, default: '' },
+    align: { type: String as PropType<'left' | 'center' | 'right'>, default: 'center' },
     disabled: Boolean,
     readonly: Boolean,
     size: String as PropType<Size>,
@@ -159,6 +160,7 @@ export default defineComponent({
       const inputNode = (
         <input
           {...inputAttrs}
+          style={[attrs.style as StyleValue, { textAlign: props.align }]}
           ref={input}
           type='text'
           onFocus={(event) => {

@@ -5,6 +5,16 @@ import InputNumber from '../index';
 import * as CoolDesign from '../../index';
 
 describe('InputNumber', () => {
+  test('align 控制输入文字对齐并支持动态更新', async () => {
+    const wrapper = mount(InputNumber);
+    expect(wrapper.get('input').element.style.textAlign).toBe('center');
+    await wrapper.setProps({ align: 'left' });
+    expect(wrapper.get('input').element.style.textAlign).toBe('left');
+    await wrapper.setProps({ align: 'right' });
+    expect(wrapper.get('input').element.style.textAlign).toBe('right');
+    expect(wrapper.get('input').attributes('align')).toBeUndefined();
+    wrapper.unmount();
+  });
   test('支持标准 v-model、默认步长和手动输入', async () => {
     const wrapper = mount(InputNumber, { props: { modelValue: 2 } });
     expect(wrapper.get('input').element.value).toBe('2');

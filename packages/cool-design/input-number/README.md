@@ -45,6 +45,7 @@ const value = ref(1);
 | `precision` | 小数精度 | `number` | 根据 `step` 推导 |
 | `controls` | 是否显示控制按钮 | `boolean` | `true` |
 | `controls-position` | 控制按钮位置，空字符串表示两侧 | `'' \| 'right'` | `''` |
+| `align` | 输入文字对齐方式：`left` / `center` / `right` | `string` | `center` |
 | `disabled` | 是否禁用 | `boolean` | `false` |
 | `readonly` | 是否只读 | `boolean` | `false` |
 | `size` | 尺寸：`large` / `default` / `small` | `string` | 继承 FormItem、Form 或 ConfigProvider |
