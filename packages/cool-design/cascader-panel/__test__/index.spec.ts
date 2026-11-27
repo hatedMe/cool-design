@@ -17,6 +17,32 @@ const options = () => [
 const nodes = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('.i-cascader-panel__node');
 
 describe('test `CascaderPanel` component', () => {
+  test('普通单选仅在选中叶节点后发送 close，键盘选择也支持', async () => {
+    const wrapper = mount(CascaderPanel, { props: { options: options() } });
+    await nodes(wrapper)[0].trigger('click');
+    expect(wrapper.emitted('close')).toBeUndefined();
+    await nodes(wrapper)[3].trigger('click');
+    expect(wrapper.emitted('change')).toEqual([[['a', 'a2']]]);
+    expect(wrapper.emitted('close')).toEqual([[]]);
+    await nodes(wrapper)[3].trigger('focus');
+    await nodes(wrapper)[3].trigger('keydown', { key: 'Enter' });
+    expect(wrapper.emitted('close')).toHaveLength(2);
+    wrapper.unmount();
+  });
+  test('多选、严格选择和禁用节点不发送 close', async () => {
+    for (const mapping of [{ multiple: true }, { checkStrictly: true }, { multiple: true, checkStrictly: true }, {}]) {
+      const wrapper = mount(CascaderPanel, { props: { options: options(), props: mapping } });
+      await nodes(wrapper)[1].trigger('click');
+      expect(wrapper.emitted('close')).toBeUndefined();
+      await nodes(wrapper)[0].trigger('click');
+      if (mapping.multiple || mapping.checkStrictly) {
+        const leaf = nodes(wrapper).find((node) => node.text().includes('A2'));
+        if (leaf) await leaf.trigger('click');
+        expect(wrapper.emitted('close')).toBeUndefined();
+      }
+      wrapper.unmount();
+    }
+  });
   test('点击展开列并选中叶子，emitPath 控制值形态', async () => {
     const wrapper = mount(CascaderPanel, { props: { options: options() } });
     await nodes(wrapper)[0].trigger('click');

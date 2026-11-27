@@ -45,6 +45,7 @@
 | `update:modelValue` | 选中值变化               | `value`              |
 | `change`            | 选中值变化               | `value`              |
 | `expand-change`     | 展开列变化（路径值数组） | `values`             |
+| `close` | 非严格单选模式选中叶节点后触发，用于关闭外部浮层 | 无参数 |
 
 ### 插槽
 

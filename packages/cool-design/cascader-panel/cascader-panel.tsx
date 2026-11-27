@@ -21,7 +21,7 @@ export default defineComponent({
     lazyLoad: Function as PropType<CascaderLazyLoad>,
     expandTrigger: { type: String as PropType<'click' | 'hover'>, default: undefined }
   },
-  emits: ['update:modelValue', 'change', 'expand-change'],
+  emits: ['update:modelValue', 'change', 'expand-change', 'close'],
   setup(props, { emit, slots, expose }) {
     const expandTrigger = computed(() => props.expandTrigger ?? props.props?.expandTrigger ?? 'click');
     const lazy = computed(() => props.lazy ?? props.props?.lazy ?? false);
@@ -115,6 +115,7 @@ export default defineComponent({
           update(nodeValue(node));
           activeValues.value = nodes.activePathValues(node);
         }
+        if (!checkStrictly.value) emit('close');
       } else if (!node.leaf) expand(node);
     };
 
