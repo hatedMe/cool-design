@@ -64,6 +64,8 @@
 | `active-change` | 颜色或透明度实时变化时触发 | `value: string` |
 | `clear` | 点击清空时触发 | 无参数 |
 | `change` | 点击确定或清空时触发 | `value: string \| number \| boolean \| null \| undefined` |
+| `focus` | 触发器获得焦点时触发，包含调用 `focus()` | `event: FocusEvent` |
+| `blur` | 触发器失去焦点时触发，包含调用 `blur()` | `event: FocusEvent` |
 
 ### 插槽
 

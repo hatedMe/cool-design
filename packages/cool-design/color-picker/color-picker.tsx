@@ -30,7 +30,7 @@ export default defineComponent({
     popperClass: { type: String, default: '' },
     validateEvent: { type: Boolean, default: true }
   },
-  emits: ['update:modelValue', 'change', 'active-change', 'clear'],
+  emits: ['update:modelValue', 'change', 'active-change', 'clear', 'focus', 'blur'],
   setup(props, { attrs, emit, slots, expose }) {
     const field = useFieldControl((fallback) => (attrs.id as string) || fallback);
     const form = inject(formKey, undefined);
@@ -132,6 +132,8 @@ export default defineComponent({
           aria-describedby={fieldDescription(field, attrs['aria-describedby'])}
           style={{ backgroundColor: open.value ? currentColor.value : modelColor() || undefined }}
           onClick={() => open.value ? close() : show()}
+          onFocus={(event: FocusEvent) => emit('focus', event)}
+          onBlur={(event: FocusEvent) => emit('blur', event)}
         >
           {slots.default?.()}
         </button>

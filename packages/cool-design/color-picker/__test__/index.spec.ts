@@ -5,6 +5,28 @@ import ColorPicker from '..';
 import * as CoolDesign from '../../index';
 
 describe('ColorPicker', () => {
+  test('触发器及实例方法发送一次 focus 和 blur，并携带原生事件', async () => {
+    const wrapper = mount(ColorPicker, { attachTo: document.body });
+    try {
+      const trigger = wrapper.get<HTMLButtonElement>('.i-color-picker__trigger');
+      trigger.element.focus();
+      await wrapper.vm.$nextTick();
+      expect(wrapper.emitted('focus')).toHaveLength(1);
+      expect(wrapper.emitted('focus')![0][0]).toBeInstanceOf(FocusEvent);
+      expect((wrapper.emitted('focus')![0][0] as FocusEvent).target).toBe(trigger.element);
+      wrapper.vm.focus();
+      wrapper.vm.blur();
+      await wrapper.vm.$nextTick();
+      expect(wrapper.emitted('focus')).toHaveLength(1);
+      expect(wrapper.emitted('blur')).toHaveLength(1);
+      expect(wrapper.emitted('blur')![0][0]).toBeInstanceOf(FocusEvent);
+      wrapper.vm.focus();
+      await wrapper.vm.$nextTick();
+      expect(wrapper.emitted('focus')).toHaveLength(2);
+    } finally {
+      wrapper.unmount();
+    }
+  });
   test('opens the panel and emits active-change while selecting a color', async () => {
     const wrapper = mount(ColorPicker, { props: { teleported: false, modelValue: '#409eff' } });
 
