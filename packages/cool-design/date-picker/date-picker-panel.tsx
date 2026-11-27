@@ -67,12 +67,12 @@ export default defineComponent({
       <button type='button' aria-label={label} disabled={props.disabled} onClick={() => move(amount, mode)}>
         {slots[slot]?.() ?? (amount < 0 ? '‹' : '›')}
       </button>;
-    const renderCalendarHeader = () => <header class={[bem('panel-header'), props.standalone && 'has-year-navigation']}>
-      {props.standalone && navigation('prev-year', '上一年', -1, 'year')}
+    const renderCalendarHeader = () => <header class={[bem('panel-header'), 'has-year-navigation']}>
+      {navigation('prev-year', '上一年', -1, 'year')}
       {navigation('prev-month', '上个月', -1, 'month')}
       <strong>{monthLabel(cursor.value)}</strong>
       {navigation('next-month', '下个月', 1, 'month')}
-      {props.standalone && navigation('next-year', '下一年', 1, 'year')}
+      {navigation('next-year', '下一年', 1, 'year')}
     </header>;
     const unitView = computed(() => {
       const year = cursor.value.getFullYear();

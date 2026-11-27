@@ -461,7 +461,7 @@ const createDatePicker = (inline: boolean) => defineComponent({
         hoverValue={hoverPreview.value}
         onHover={(date: Date | null) => (hoverPreview.value = date)}
         onPanel-change={(date: Date, mode: 'month' | 'year', view: string) => movePanel(index, date, mode, view)}
-      >{{ ...inline ? slots : {}, date: slots.default }}</DatePickerPanel>;
+      >{{ ...slots, date: slots.default }}</DatePickerPanel>;
     };
     const updateInlineInput = (index: number, value: string, unit: 'date' | 'time') => {
       const [cursor] = rangePanelCursors.value;

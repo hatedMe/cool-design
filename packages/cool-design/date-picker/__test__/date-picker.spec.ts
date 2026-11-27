@@ -5,6 +5,40 @@ import DatePicker from '../date-picker';
 import DateTimePicker from '../date-time-picker';
 import ConfigProvider from '../../config-provider';
 
+for (const type of ['date', 'datetime', 'daterange', 'datetimerange'] as const) {
+  test(`DatePicker ${type} 导航插槽可见并保留年月切换`, async () => {
+    const wrapper = mount(DatePicker, {
+      props: { type, teleported: false, defaultValue: new Date(2026, 10, 1) },
+      slots: Object.fromEntries(['prev-month', 'next-month', 'prev-year', 'next-year'].map((name) =>
+        [name, () => h('span', { 'data-navigation': name }, name)]))
+    });
+    await wrapper.get('input').trigger('click');
+    const header = wrapper.get('.i-date-picker__panel-header');
+    for (const name of ['prev-month', 'next-month', 'prev-year', 'next-year']) {
+      expect(header.find(`[data-navigation="${name}"]`).exists()).toBe(true);
+    }
+    await header.get('[data-navigation="prev-year"]').trigger('click');
+    expect(header.text()).toContain('2025年11月');
+    await header.get('[data-navigation="next-month"]').trigger('click');
+    expect(header.text()).toContain('2025年12月');
+    await header.get('[data-navigation="next-year"]').trigger('click');
+    expect(header.text()).toContain('2026年12月');
+    await header.get('[data-navigation="prev-month"]').trigger('click');
+    expect(header.text()).toContain('2026年11月');
+    wrapper.unmount();
+  });
+}
+
+test('DateTimePicker 包装组件透传导航插槽', async () => {
+  const wrapper = mount(DateTimePicker, {
+    props: { teleported: false },
+    slots: { 'prev-month': () => h('span', { 'data-datetime-navigation': '' }, '上月') }
+  });
+  await wrapper.get('input').trigger('click');
+  expect(wrapper.find('[data-datetime-navigation]').exists()).toBe(true);
+  wrapper.unmount();
+});
+
 test('DatePicker showConfirm 默认关闭并立即提交', async () => {
   const wrapper = mount(DatePicker, { props: { teleported: false } });
   await wrapper.get('input').trigger('click');

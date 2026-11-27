@@ -94,6 +94,7 @@
   align-items: center;
   margin-bottom: 8px;
   text-align: center;
+  &.has-year-navigation { grid-template-columns: 24px 24px minmax(120px, 1fr) 24px 24px; }
   button { border: 0; background: transparent; cursor: pointer; font-size: 20px; }
 }
 .#{config.$namespace}-date-picker__week,

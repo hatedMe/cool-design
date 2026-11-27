@@ -57,6 +57,8 @@ DateTimePicker 用于选择日期和时间，支持单值和日期时间范围�
 | 名称 | 说明 | 作用域 |
 | --- | --- | --- |
 | `default` | 自定义日期单元格 | `{ date }` |
+| `prev-month` / `next-month` | 自定义上一月 / 下一月图标 | — |
+| `prev-year` / `next-year` | 自定义上一年 / 下一年图标 | — |
 
 ### 实例方法
 
