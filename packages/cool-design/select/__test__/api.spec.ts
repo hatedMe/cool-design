@@ -1,11 +1,36 @@
 import { h, nextTick, ref } from 'vue';
 import { DOMWrapper, mount } from '@vue/test-utils';
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import Select from '../index';
 import Form from '../../form';
 import FormItem from '../../form-item';
 import SelectOption from '../../select-option';
 import SelectOptionGroup from '../../select-option-group';
+
+test('offset 决定面板与触发器的距离，并响应动态更新和参数覆盖', async () => {
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+    x: 100, y: 100, left: 100, top: 100, right: 200, bottom: 132, width: 100, height: 32,
+    toJSON() {}
+  });
+  const wrapper = mount(Select, { props: { teleported: false, options: [{ value: 'a', label: '一' }] } });
+  try {
+    await wrapper.get('[role="combobox"]').trigger('click');
+    await nextTick();
+    const panel = wrapper.get<HTMLElement>('.i-select__dropdown');
+    expect(panel.element.style.top).toBe('144px');
+    await wrapper.setProps({ offset: 24 });
+    await nextTick();
+    expect(panel.element.style.top).toBe('156px');
+    await wrapper.setProps({ popperOptions: { offset: 6 } });
+    await nextTick();
+    expect(panel.element.style.top).toBe('138px');
+    await wrapper.setProps({ popperOptions: undefined, offset: 0 });
+    await nextTick();
+    expect(panel.element.style.top).toBe('132px');
+  } finally {
+    wrapper.unmount();
+  }
+});
 
 // 下拉面板默认传送到 document.body，测试中用文档级查询访问传送内容。
 beforeEach(() => {

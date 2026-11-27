@@ -113,6 +113,7 @@ export default defineComponent({
     persistent: { type: Boolean, default: true },
     appendTo: [String, Object] as PropType<string | HTMLElement>,
     placement: { type: String as PropType<Placement>, default: 'bottom-start' },
+    offset: { type: Number, default: 12 },
     fallbackPlacements: { type: Array as PropType<Placement[]>, default: () => ['top-start', 'bottom', 'top'] },
     popperOptions: { type: Object as PropType<FloatingOptions>, default: undefined },
     popperClass: { type: [String, Array, Object] as PropType<string | string[] | Record<string, boolean>>, default: undefined },
@@ -178,11 +179,12 @@ export default defineComponent({
       floating: dropdown,
       placement: () => props.popperOptions?.placement ?? props.placement,
       fallbackPlacements: () => props.fallbackPlacements,
-      offset: () => props.popperOptions?.offset ?? 4,
+      offset: () => props.popperOptions?.offset ?? props.offset,
       appendTo: () => props.appendTo,
       close: () => setOpen(false)
     });
     const panelTheme = useFloatingTheme(position.target, () => props.teleported);
+    watch([() => props.offset, () => props.popperOptions?.offset], () => position.update(), { flush: 'post' });
 
     const isDisabled = () => props.disabled || (field?.disabled?.() ?? form?.disabled?.());
     const keyOf = (value: unknown): unknown =>

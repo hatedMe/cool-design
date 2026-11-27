@@ -12,5 +12,6 @@ const status = ref<number>();
     </Select>
     <span role="status">当前值：{{ status ?? '未选择' }}；类型：{{ typeof status }}</span>
     <Select disabled placeholder="禁用选择器" aria-label="禁用示例" />
+    <Select v-model="status" :offset="24" placeholder="面板间距 24px" :options="[{ value: 1, label: '启用' }, { value: 0, label: '停用' }]" />
   </Space>
 </template>
