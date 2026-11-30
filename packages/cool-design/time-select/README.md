@@ -74,3 +74,5 @@
 `empty-values` 自定义未选中时的模型值，`value-on-clear` 接受清空值或函数。两者均继承 ConfigProvider。单选默认清空为 `undefined`。依赖原空字符串的页面可设置 `value-on-clear=""`。清空只执行一次工厂，`clear` 无参数。
 
 可通过 `aria-label` 或 `aria-labelledby` 给时间输入框提供可访问名称。
+
+内置文案默认使用英文，可通过 `ConfigProvider` 的 `locale` 切换为 `zhCn`，显式文案属性和插槽优先于语言包。

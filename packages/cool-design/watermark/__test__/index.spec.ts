@@ -88,15 +88,33 @@ describe('test `Watermark` component', () => {
     expect(svg).not.toContain('多行 水印');
     expect(svg.match(/<text/g)?.length).toBe(2);
   });
-  test('width、height 与 offset 自定义水印块', () => {
+  test('width、height 为内容尺寸，gap 独立控制平铺间距', () => {
     const wrapper = mount(Watermark, {
       props: { content: '水印', width: 300, height: 200, offset: [40, 30] }
     });
     const svg = layerSvg(wrapper);
-    expect(svg).toContain(`width='300'`);
-    expect(svg).toContain(`height='200'`);
+    expect(svg).toContain(`width='400'`);
+    expect(svg).toContain(`height='300'`);
     const layer = wrapper.find('.i-watermark__layer').element as HTMLElement;
-    expect(layer.style.backgroundPosition).toBe('40px 30px');
+    expect(layer.style.backgroundPosition).toBe('-10px -20px');
+  });
+  test('默认 offset 随 gap 的一半变化，显式正偏移缩小图层避免回卷', async () => {
+    const wrapper = mount(Watermark, { props: { content: '水印', gap: [80, 60], width: 120, height: 64 } });
+    const layer = wrapper.get<HTMLElement>('.i-watermark__layer').element;
+    expect(layer.style.backgroundPosition).toBe('0px 0px');
+    expect(layerSvg(wrapper)).toContain("width='200' height='124'");
+    expect(layerSvg(wrapper)).toContain("x='40' y='46'");
+    expect(layerSvg(wrapper)).toContain('rotate(-22 100 62)');
+    await wrapper.setProps({ offset: [100, 80] });
+    expect(layer.style.left).toBe('60px');
+    expect(layer.style.top).toBe('50px');
+    expect(layer.style.width).toBe('calc(100% - 60px)');
+    expect(layer.style.height).toBe('calc(100% - 50px)');
+    await wrapper.setProps({ gap: [200, 160] });
+    expect(layer.style.left).toBe('0px');
+    expect(layer.style.top).toBe('0px');
+    expect(layer.style.width).toBe('100%');
+    wrapper.unmount();
   });
   test('首次删除水印层背景属性时恢复原图层的背景', async () => {
     const wrapper = mount(Watermark, { props: { content: '水印' }, attachTo: document.body });

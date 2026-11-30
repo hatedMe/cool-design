@@ -69,7 +69,7 @@ export default defineComponent({
     for: String,
     prop: [String, Array] as PropType<FormItemProp>,
     label: String,
-    required: Boolean,
+    required: { type: Boolean, default: undefined },
     labelPosition: String as PropType<'left' | 'right' | 'top'>,
     labelWidth: [String, Number],
     showMessage: { type: Boolean, default: true },
@@ -123,15 +123,23 @@ export default defineComponent({
       validateState.value = '';
     };
     const rulesOf = (key: string): FormRule[] => {
-      if (props.rules) return Array.isArray(props.rules) ? props.rules : [props.rules];
+      const rules = props.rules ? [...(Array.isArray(props.rules) ? props.rules : [props.rules])] : [];
       const formRules = form?.rules();
-      if (!formRules) return [];
-      const exactKey = typeof props.prop === 'string' ? props.prop : key;
-      const ruleKey =
-        [exactKey, key].find((candidate) => Object.prototype.hasOwnProperty.call(formRules, candidate)) ??
-        Object.keys(formRules).find((candidate) => normalizeFieldPath(candidate) === key);
-      return (ruleKey && formRules[ruleKey]) || [];
+      if (formRules) {
+        const exactKey = typeof props.prop === 'string' ? props.prop : key;
+        const ruleKey =
+          [exactKey, key].find((candidate) => Object.prototype.hasOwnProperty.call(formRules, candidate)) ??
+          Object.keys(formRules).find((candidate) => normalizeFieldPath(candidate) === key);
+        const inherited = ruleKey ? formRules[ruleKey] : undefined;
+        if (inherited) rules.push(...(Array.isArray(inherited) ? inherited : [inherited]));
+      }
+      if (props.required === undefined) return rules;
+      const hasRequired = rules.some((rule) => 'required' in rule);
+      return hasRequired
+        ? rules.map((rule) => 'required' in rule ? { ...rule, required: props.required } : rule)
+        : [...rules, { required: props.required }];
     };
+    const isRequired = computed(() => rulesOf(propKey.value).some((rule) => rule.required));
     const check: Field['check'] = async (trigger) => {
       const prop = props.prop;
       const key = propKey.value;
@@ -265,7 +273,7 @@ export default defineComponent({
       const labelWidth = props.labelWidth ?? form?.labelWidth?.();
       const hideAsterisk = !!form?.hideRequiredAsterisk?.();
       const asteriskPosition = form?.requireAsteriskPosition?.() ?? 'left';
-      const asterisk = props.required && !hideAsterisk && (
+      const asterisk = isRequired.value && !hideAsterisk && (
         <span aria-hidden='true' class={ns.e('required')}>
           *
         </span>

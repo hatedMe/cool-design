@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import {
   Teleport,
   computed,
@@ -72,7 +73,7 @@ export default defineComponent({
     emptyValues: Array as PropType<unknown[]>,
     valueOnClear: { type: [String, Number, Boolean, Array, Function], default: undefined },
     disabled: Boolean,
-    placeholder: { type: String, default: '请选择' },
+    placeholder: String,
     size: String as PropType<Size>,
     filterable: Boolean,
     checkOnClickNode: { type: Boolean, default: undefined },
@@ -93,6 +94,7 @@ export default defineComponent({
   },
   emits: ['update:modelValue', 'change', 'expand-change', 'visible-change', 'remove-tag', 'clear', 'focus', 'blur'],
   setup(props, { attrs, emit, expose, slots }) {
+    const { t } = useLocale();
     const ns = useNamespace('cascader');
     const controlNs = useNamespace('control');
     const bem = createBEM(ns.b);
@@ -396,7 +398,7 @@ export default defineComponent({
     const renderTag = (tag: CascaderTag, custom = false) => (
       <span class={bem('tag', { [props.tagEffect]: true, [props.tagType]: true })} key={tag.key}>
         <span class={bem('tag-text')}>{custom ? renderEntryText({ item: tag.value, node: tag.node }) : tag.text}</span>
-        {tag.closable && <button type='button' aria-label={`移除 ${tag.text}`} onClick={(event: MouseEvent) => {
+        {tag.closable && <button type='button' aria-label={t('el.common.remove', { label: tag.text })} onClick={(event: MouseEvent) => {
           event.stopPropagation();
           removeTag(tag.value);
         }}>×</button>}
@@ -449,7 +451,7 @@ export default defineComponent({
                 {props.virtualScroll && <li aria-hidden='true' style={{ height: `${Math.max(0, suggestionNodes.value.length - suggestionEnd) * rowHeight.value}px` }} />}
               </ul>
             ) : (
-              <div class={bem('empty')}>{slots.empty?.() ?? '无匹配数据'}</div>
+              <div class={bem('empty')}>{slots.empty?.() ?? t('el.common.noMatch')}</div>
             )
           ) : null}
           <div style={isFiltering.value ? { display: 'none' } : undefined}>
@@ -457,7 +459,7 @@ export default defineComponent({
               multiple={multiple.value} checkStrictly={props.checkStrictly} border={false}
               expandTrigger={expandTrigger.value} virtualScroll={props.virtualScroll}
               itemSize={props.itemSize} height={props.height}>
-              {{ default: slots.default, empty: () => <div class={bem('empty')}>{slots.empty?.() ?? '暂无数据'}</div> }}
+              {{ default: slots.default, empty: () => <div class={bem('empty')}>{slots.empty?.() ?? t('el.common.noData')}</div> }}
             </CascaderPanel>
           </div>
           {slots.footer?.()}
@@ -535,12 +537,12 @@ export default defineComponent({
                 {visibleEntries.length ? (
                   renderEntryText(visibleEntries[0])
                 ) : (
-                  <span class={bem('placeholder')}>{props.placeholder}</span>
+                  <span class={bem('placeholder')}>{(props.placeholder ?? t('el.cascader.placeholder'))}</span>
                 )}
               </span>
             )}
             {multiple.value && !props.filterable && visibleEntries.length === 0 && (
-              <span class={bem('placeholder')}>{props.placeholder}</span>
+              <span class={bem('placeholder')}>{(props.placeholder ?? t('el.cascader.placeholder'))}</span>
             )}
             {props.filterable && (
               <input
@@ -549,9 +551,9 @@ export default defineComponent({
                 class={bem('input')}
                 type='text'
                 value={query.value || (multiple.value ? '' : displayText.value)}
-                placeholder={multiple.value ? (visibleEntries.length ? '' : props.placeholder) : displayText.value ? '' : props.placeholder}
+                placeholder={multiple.value ? (visibleEntries.length ? '' : (props.placeholder ?? t('el.cascader.placeholder'))) : displayText.value ? '' : (props.placeholder ?? t('el.cascader.placeholder'))}
                 disabled={isDisabled()}
-                aria-label={props.placeholder}
+                aria-label={(props.placeholder ?? t('el.cascader.placeholder'))}
                 onClick={(event: MouseEvent) => event.stopPropagation()}
                 onFocus={() => setOpen(true)}
                 onInput={(event: Event) => {
@@ -565,7 +567,7 @@ export default defineComponent({
               <button
                 type='button'
                 class={bem('clear')}
-                aria-label='清空'
+                aria-label={t('el.common.clear')}
                 onClick={(event: MouseEvent) => {
                   event.stopPropagation();
                   clear();

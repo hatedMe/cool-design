@@ -94,16 +94,18 @@ test('虚拟窗口只渲染可见行，滚动后窗口移动', async () => {
   expect(w.emitted('scroll')?.[0]).toEqual([{ scrollLeft: 0, scrollTop: 4000 }]);
 });
 
-test('表头排序循环并发出 column-sort，filter 过滤根行', async () => {
+test('表头受控两态排序并发出 column-sort，filter 过滤根行', async () => {
   const w = mount(TableV2, { props: { columns, data: rows(5), height: 400 } });
   const header = w.findAll('.i-table-v2__cell.is-header')[0];
   await header.trigger('click');
-  expect(w.emitted('column-sort')?.[0]).toEqual([{ key: 'id', order: 'asc' }]);
+  expect(w.emitted('column-sort')?.[0]).toEqual([{ column: columns[0], key: 'id', order: 'asc' }]);
+  await w.setProps({ sortBy: { key: 'id', order: 'asc' } });
   await header.trigger('click');
-  expect(w.findAll('.i-table-v2__row.is-body')[0].text()).toContain('行5');
-  expect(w.emitted('column-sort')?.[1]).toEqual([{ key: 'id', order: 'desc' }]);
+  expect(w.findAll('.i-table-v2__row.is-body')[0].text()).toContain('行1');
+  expect(w.emitted('column-sort')?.[1]).toEqual([{ column: columns[0], key: 'id', order: 'desc' }]);
+  await w.setProps({ sortBy: { key: 'id', order: 'desc' } });
   await header.trigger('click');
-  expect(w.emitted('column-sort')?.[2]).toEqual([{ key: 'id', order: null }]);
+  expect(w.emitted('column-sort')?.[2]).toEqual([{ column: columns[0], key: 'id', order: 'asc' }]);
   expect(w.findAll('.i-table-v2__row.is-body')[0].text()).toContain('行1');
   const filtered = mount(TableV2, {
     props: { columns, data: rows(5), height: 400, filter: (row: object) => (row as { id: number }).id > 3 }
@@ -111,7 +113,7 @@ test('表头排序循环并发出 column-sort，filter 过滤根行', async () =
   expect(filtered.findAll('.i-table-v2__row.is-body')).toHaveLength(2);
 });
 
-test('替换和清空 sortBy 会同步表头及行顺序', async () => {
+test('替换和清空 sortBy 只同步表头并保留输入顺序', async () => {
   const [first, second, third] = rows(3);
   const data = [second, first, third];
   const w = mount(TableV2, { props: { columns, data } });
@@ -119,7 +121,7 @@ test('替换和清空 sortBy 会同步表头及行顺序', async () => {
 
   await w.setProps({ sortBy: { key: 'id', order: 'desc' } });
   expect(header.attributes('aria-sort')).toBe('descending');
-  expect(w.find('.i-table-v2__row.is-body').text()).toContain('行3');
+  expect(w.find('.i-table-v2__row.is-body').text()).toContain('行2');
 
   await w.setProps({ sortBy: undefined });
   expect(header.attributes('aria-sort')).toBe('none');
@@ -134,21 +136,21 @@ test('异步加载目标列后应用已有的 sortBy', async () => {
   await w.setProps({ columns });
 
   expect(w.find('[role="columnheader"]').attributes('aria-sort')).toBe('descending');
-  expect(w.find('.i-table-v2__row.is-body').text()).toContain('行3');
+  expect(w.find('.i-table-v2__row.is-body').text()).toContain('行1');
 });
 
-test('不可点击排序的列仍应用外部排序', async () => {
+test('不可点击排序的列不改变外部数据', async () => {
   const sortBy = { key: 'id', order: 'desc' } as const;
   const w = mount(TableV2, {
     props: { columns: [{ ...columns[0], sortable: false }], data: rows(3), sortBy }
   });
 
-  expect(w.find('.i-table-v2__row.is-body').text()).toBe('3');
+  expect(w.find('.i-table-v2__row.is-body').text()).toBe('1');
   await w.find('[role="columnheader"]').trigger('click');
   expect(w.emitted('column-sort')).toBeUndefined();
 });
 
-test('原地修改 sortBy 的 key 和 order 会同步表头及行顺序', async () => {
+test('原地修改 sortBy 的 key 和 order 只同步表头', async () => {
   const sortBy = reactive<TableV2SortBy>({ key: 'id', order: 'asc' });
   const sortableColumns = [columns[0], { ...columns[1], sortable: true }];
   const data = [
@@ -162,7 +164,7 @@ test('原地修改 sortBy 的 key 和 order 会同步表头及行顺序', async 
   await nextTick();
   expect(idHeader.attributes('aria-sort')).toBe('none');
   expect(nameHeader.attributes('aria-sort')).toBe('ascending');
-  expect(w.find('.i-table-v2__row.is-body').text()).toContain('Alpha');
+  expect(w.find('.i-table-v2__row.is-body').text()).toContain('Zulu');
 
   sortBy.order = 'desc';
   await nextTick();
@@ -172,13 +174,13 @@ test('原地修改 sortBy 的 key 和 order 会同步表头及行顺序', async 
 
 test('sortState 优先于 sortBy，移除后同步最新 sortBy', async () => {
   const sortBy = reactive<TableV2SortBy>({ key: 'id', order: 'asc' });
-  const sortState = reactive<TableV2SortBy>({ key: 'id', order: 'desc' });
+  const sortState = reactive<{ id: 'asc' | 'desc' }>({ id: 'desc' });
   const w = mount(TableV2, { props: { columns, data: rows(3), sortBy, sortState } });
   const header = w.find('[role="columnheader"]');
 
   expect(header.attributes('aria-sort')).toBe('descending');
   sortBy.order = 'desc';
-  sortState.order = 'asc';
+  sortState.id = 'asc';
   await nextTick();
   expect(header.attributes('aria-sort')).toBe('ascending');
 
@@ -191,24 +193,24 @@ test('sortState 优先于 sortBy，移除后同步最新 sortBy', async () => {
 
   await w.setProps({ sortState: undefined });
   expect(header.attributes('aria-sort')).toBe('descending');
-  expect(w.find('.i-table-v2__row.is-body').text()).toContain('行3');
+  expect(w.find('.i-table-v2__row.is-body').text()).toContain('行1');
 });
 
-test('排序列移除后恢复时不会沿用旧排序', async () => {
+test('排序列移除后恢复时仍显示受控指示', async () => {
   const w = mount(TableV2, { props: { columns, data: rows(3), sortBy: { key: 'id', order: 'desc' } } });
-  expect(w.find('.i-table-v2__row.is-body').text()).toContain('行3');
+  expect(w.find('.i-table-v2__row.is-body').text()).toContain('行1');
 
   await w.setProps({ columns: [columns[1]] });
   expect(w.find('.i-table-v2__row.is-body').text()).toContain('行1');
 
   await w.setProps({ columns });
-  expect(w.find('[role="columnheader"]').attributes('aria-sort')).toBe('none');
+  expect(w.find('[role="columnheader"]').attributes('aria-sort')).toBe('descending');
   expect(w.find('.i-table-v2__row.is-body').text()).toContain('行1');
 });
 
 test('树形展开收起并发出 expanded-rows-change，受控 keys 生效', async () => {
   const data = [{ id: 1, name: '父', children: [{ id: 11, name: '子' }] }];
-  const w = mount(TableV2, { props: { columns, data, height: 400 } });
+  const w = mount(TableV2, { props: { columns, data, expandColumnKey: 'id', height: 400 } });
   expect(w.findAll('.i-table-v2__row.is-body')).toHaveLength(1);
   await w.find('.i-table-v2__expand-toggle').trigger('click');
   expect(w.findAll('.i-table-v2__row.is-body')).toHaveLength(2);
@@ -216,7 +218,7 @@ test('树形展开收起并发出 expanded-rows-change，受控 keys 生效', as
   expect(w.emitted('expanded-row-data-change')?.[0]).toEqual([data, [1]]);
   await w.find('.i-table-v2__expand-toggle').trigger('click');
   expect(w.findAll('.i-table-v2__row.is-body')).toHaveLength(1);
-  const controlled = mount(TableV2, { props: { columns, data, height: 400, expandedRowKeys: [1] } });
+  const controlled = mount(TableV2, { props: { columns, data, expandColumnKey: 'id', height: 400, expandedRowKeys: [1] } });
   expect(controlled.findAll('.i-table-v2__row.is-body')).toHaveLength(2);
 });
 
@@ -328,16 +330,16 @@ test('动态行高计算偏移与窗口', async () => {
   expect((shown[1].element as HTMLElement).style.height).toBe('70px');
 });
 
-test('cache 覆盖 overscan，sortState 受控排序', async () => {
+test('cache 覆盖 overscan，sortState 仅控制排序指示', async () => {
   const w = mount(TableV2, {
     props: { columns, data: rows(100), width: 400, height: 400, headerHeight: 40, rowHeight: 40, cache: 0 }
   });
   expect(w.findAll('.i-table-v2__row.is-body')).toHaveLength(9);
   const sorted = mount(TableV2, {
-    props: { columns, data: rows(3), height: 400, sortState: { key: 'id', order: 'desc' } }
+    props: { columns, data: rows(3), height: 400, sortState: { id: 'desc' } }
   });
-  expect(sorted.findAll('.i-table-v2__row.is-body')[0].text()).toContain('行3');
-  await sorted.setProps({ sortState: { key: 'id', order: 'asc' } });
+  expect(sorted.findAll('.i-table-v2__row.is-body')[0].text()).toContain('行1');
+  await sorted.setProps({ sortState: { id: 'asc' } });
   expect(sorted.findAll('.i-table-v2__row.is-body')[0].text()).toContain('行1');
 });
 
@@ -419,7 +421,7 @@ test('多行表头和固定数据合并附加属性，固定数据与空态正�
   expect(headerCellProps).toHaveBeenCalledWith({ columns, column: columns[0], columnIndex: 0, headerIndex: 0 });
   await w.get('[data-cell="0:0"]').trigger('click');
   expect(headClick).toHaveBeenCalledOnce();
-  expect(w.emitted('column-sort')?.[0]).toEqual([{ key: 'id', order: 'asc' }]);
+  expect(w.emitted('column-sort')?.[0]).toEqual([{ column: columns[0], key: 'id', order: 'asc' }]);
   expect(w.get('[data-index="-1"]').classes()).toContain('row--1');
   expect(w.get<HTMLElement>('[data-index="-2"]').element.style.height).toBe('25px');
   expect(w.get('[data-index="-2"] [data-custom]').attributes('role')).toBe('gridcell');
@@ -437,12 +439,12 @@ test('默认展开和受控展开优先级及事件顺序', async () => {
   const child = { id: Symbol('子行'), name: '子', children: [{ id: 111, name: '孙' }] };
   const root = { id: 1, name: '父', children: [child] };
   const data = [root];
-  const uncontrolled = mount(TableV2, { props: { columns, data, defaultExpandedRowKeys: [1] } });
+  const uncontrolled = mount(TableV2, { props: { columns, data, expandColumnKey: 'id', defaultExpandedRowKeys: [1] } });
   expect(uncontrolled.text()).toContain('子');
   const received: string[] = [];
   const controlled = mount(TableV2, {
     props: {
-      columns, data, defaultExpandedRowKeys: [1], expandedRowKeys: [],
+      columns, data, expandColumnKey: 'id', defaultExpandedRowKeys: [1], expandedRowKeys: [],
       'onUpdate:expandedRowKeys': () => received.push('update'),
       onRowExpand: () => received.push('row-expand'),
       onExpandedRowsChange: () => received.push('expanded-rows-change'),
@@ -488,12 +490,12 @@ test('正文窗口提供闭区间，滚动方法只改变指定的轴', async ()
   expect(scroll.element.scrollTop).toBe(940);
 });
 
-test('列键映射支持异步加入列并在映射清空后恢复输入顺序', async () => {
+test('列键映射支持异步加入列且始终保留输入顺序', async () => {
   const sortState = reactive({ id: 'desc' as const });
   const w = mount(TableV2, { props: { columns: [], data: rows(3), sortState } });
   await w.setProps({ columns });
   expect(w.get('[role="columnheader"]').attributes('aria-sort')).toBe('descending');
-  expect(w.get('.i-table-v2__row.is-body').text()).toContain('行3');
+  expect(w.get('.i-table-v2__row.is-body').text()).toContain('行1');
   await w.setProps({ sortState: {} });
   expect(w.get('[role="columnheader"]').attributes('aria-sort')).toBe('none');
   expect(w.get('.i-table-v2__row.is-body').text()).toContain('行1');
@@ -513,18 +515,18 @@ test('单列排序保留数字和字符串键的身份，排序映射按对象�
   const directions = () => headers.map((header) => header.attributes('aria-sort'));
   const firstName = () => w.get('.is-body [role="gridcell"]:nth-child(2)').text();
   expect(directions()).toEqual(['none', 'ascending']);
-  expect(firstName()).toBe('Alpha');
+  expect(firstName()).toBe('Zulu');
 
-  await w.setProps({ sortState: { key: 1, order: 'asc' } });
+  await w.setProps({ sortBy: { key: 1, order: 'asc' } });
   expect(directions()).toEqual(['ascending', 'none']);
   expect(firstName()).toBe('Zulu');
   await headers[1].trigger('click');
-  expect(w.emitted('column-sort')?.[0]).toEqual([{ key: '1', order: 'asc' }]);
-  expect(directions()).toEqual(['none', 'ascending']);
+  expect(w.emitted('column-sort')?.[0]).toEqual([{ column: stringColumn, key: '1', order: 'desc' }]);
+  expect(directions()).toEqual(['ascending', 'none']);
 
   await w.setProps({ sortState: { 1: 'desc' } });
   expect(directions()).toEqual(['descending', 'descending']);
-  expect(firstName()).toBe('Alpha');
+  expect(firstName()).toBe('Zulu');
   await w.setProps({ columns: [stringColumn] });
   expect(w.get('[role="columnheader"]').attributes('aria-sort')).toBe('descending');
   expect(w.get('.is-body [role="gridcell"]').text()).toBe('Zulu');
@@ -568,14 +570,14 @@ test('sortState 同时含 key、order 和其他列时按映射解析', async () 
   });
   const directions = () => w.findAll('[role="columnheader"]').map((header) => header.attributes('aria-sort'));
   expect(directions()).toEqual(['ascending', 'descending', 'ascending']);
-  expect(w.get('.is-body [role="gridcell"]').text()).toBe('A');
+  expect(w.get('.is-body [role="gridcell"]').text()).toBe('Z');
 
-  await w.setProps({ sortState: { key: 'key', order: 'desc' } });
+  await w.setProps({ sortState: { key: 'desc' } });
   expect(directions()).toEqual(['descending', 'none', 'none']);
   expect(w.get('.is-body [role="gridcell"]').text()).toBe('Z');
 });
 
-test('dataKey 的引号转义和空路径段应用于默认内容、渲染器和排序', () => {
+test('dataKey 的引号转义和空路径段应用于默认内容和渲染器', () => {
   const quotePath = 'obj["a\\"b"]';
   const slashPath = "obj['a\\\\b']";
   const symbolKey = Symbol('列');
@@ -600,8 +602,10 @@ test('dataKey 的引号转义和空路径段应用于默认内容、渲染器和
       sortBy: { key: quotePath, order: 'desc' }
     }
   });
-  expect(w.get('.is-body strong').text()).toBe('甲');
+  expect(w.get('.is-body strong').text()).toBe('乙');
   expect(w.get('.is-body').findAll('[role="gridcell"]').map((cell) => cell.text()))
+    .toEqual(['乙', '反斜杠', '起始空键', '中间空键', '', '', '', '']);
+  expect(w.findAll('.is-body')[1].findAll('[role="gridcell"]').map((cell) => cell.text()))
     .toEqual(['甲', '反斜杠', '起始空键', '中间空键', '完整字段', '数字键', '符号键', '']);
 });
 

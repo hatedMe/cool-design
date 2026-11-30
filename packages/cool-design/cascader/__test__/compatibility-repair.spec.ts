@@ -1,3 +1,4 @@
+import '../../config-provider/__test__/with-zh-cn';
 import Cascader from '..';
 import { mount } from '@vue/test-utils';
 import { afterEach, expect, test } from 'vitest';

@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import { useNamespace } from '../../hooks/use-namespace';
 import { defineComponent, type PropType } from 'vue';
 import { useConfig, type Size } from '../config-provider/context';
@@ -18,6 +19,7 @@ export default defineComponent({
   },
   emits: ['click', 'close'],
   setup(props, { slots, emit }) {
+    const { t } = useLocale();
     const ns = useNamespace('tag');
     const config = useConfig();
     return () => (
@@ -42,7 +44,7 @@ export default defineComponent({
         {props.closable && (
           <button
             type='button'
-            aria-label='移除标签'
+            aria-label={t('el.common.removeTag')}
             disabled={props.disabled}
             onClick={(event: MouseEvent) => {
               event.stopPropagation();

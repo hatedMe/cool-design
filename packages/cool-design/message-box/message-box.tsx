@@ -3,7 +3,7 @@ import { defineComponent, onBeforeUnmount, ref, watch, type PropType } from 'vue
 import Dialog from '../dialog';
 import Button from '../button';
 import type { ButtonType } from '../button/types';
-import { useConfig } from '../config-provider/context';
+import { useConfig, useLocale } from '../config-provider/context';
 import type {
   MessageBoxAction,
   MessageBoxBeforeClose,
@@ -23,8 +23,8 @@ export default defineComponent({
     center: Boolean,
     showConfirmButton: { type: Boolean, default: true },
     showCancelButton: { type: Boolean, default: true },
-    confirmButtonText: { type: String, default: '确定' },
-    cancelButtonText: { type: String, default: '取消' },
+    confirmButtonText: String,
+    cancelButtonText: String,
     confirmButtonType: { type: String as PropType<ButtonType>, default: 'primary' },
     cancelButtonType: { type: String as PropType<ButtonType>, default: 'default' },
     beforeClose: Function as PropType<MessageBoxBeforeClose>,
@@ -35,7 +35,7 @@ export default defineComponent({
     inputType: { type: String as PropType<'text' | 'textarea' | 'password'>, default: 'text' },
     inputPattern: RegExp as PropType<RegExp>,
     inputValidator: Function as PropType<(value: string) => boolean | string>,
-    inputErrorMessage: { type: String, default: '输入不合法' },
+    inputErrorMessage: String,
     closeOnClickModal: { type: Boolean, default: true },
     closeOnPressEscape: { type: Boolean, default: true },
     distinguishCancelAndClose: Boolean,
@@ -46,6 +46,7 @@ export default defineComponent({
   },
   emits: ['update:modelValue', 'update:inputValue', 'confirm', 'cancel', 'close'],
   setup(props, { slots, emit }) {
+    const { t } = useLocale();
     const ns = useNamespace('message-box');
     const config = useConfig();
     const pending = ref(false),
@@ -77,10 +78,10 @@ export default defineComponent({
     const validate = (): string => {
       if (!props.showInput) return '';
       const val = input.value;
-      if (props.inputPattern && !props.inputPattern.test(val)) return props.inputErrorMessage;
+      if (props.inputPattern && !props.inputPattern.test(val)) return props.inputErrorMessage ?? t('el.messagebox.error');
       if (props.inputValidator) {
         const result = props.inputValidator(val);
-        if (result === false) return props.inputErrorMessage;
+        if (result === false) return props.inputErrorMessage ?? t('el.messagebox.error');
         if (typeof result === 'string') return result;
       }
       return '';
@@ -132,7 +133,7 @@ export default defineComponent({
           finish('confirm');
         } catch (reason) {
           if (alive && current === version)
-            error.value = reason instanceof Error ? reason.message : '操作失败，请重试';
+            error.value = reason instanceof Error ? reason.message : t('el.common.operationFailed');
         } finally {
           if (alive && current === version) pending.value = false;
         }
@@ -209,7 +210,7 @@ export default defineComponent({
                           disabled={pending.value}
                           data-message-box-cancel
                           onClick={cancel}>
-                          {props.cancelButtonText}
+                          {props.cancelButtonText ?? t('el.messagebox.cancel')}
                         </Button>
                       )}
                       {props.showConfirmButton && (
@@ -219,7 +220,7 @@ export default defineComponent({
                           loading={pending.value}
                           data-message-box-confirm
                           onClick={confirm}>
-                          {props.confirmButtonText}
+                          {props.confirmButtonText ?? t('el.messagebox.confirm')}
                         </Button>
                       )}
                     </div>
@@ -232,7 +233,7 @@ export default defineComponent({
                           disabled={pending.value}
                           data-message-box-cancel
                           onClick={cancel}>
-                          {props.cancelButtonText}
+                          {props.cancelButtonText ?? t('el.messagebox.cancel')}
                         </Button>
                       )}
                       {props.showConfirmButton && (
@@ -242,7 +243,7 @@ export default defineComponent({
                           loading={pending.value}
                           data-message-box-confirm
                           onClick={confirm}>
-                          {props.confirmButtonText}
+                          {props.confirmButtonText ?? t('el.messagebox.confirm')}
                         </Button>
                       )}
                     </>

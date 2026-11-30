@@ -16,7 +16,7 @@ import {
 } from 'vue';
 import { useFloating, useFloatingTheme, type Placement } from '../../../src/utils/use-floating';
 import { useNamespace } from '../../hooks/use-namespace';
-import { useConfig } from '../config-provider/context';
+import { useConfig, useLocale } from '../config-provider/context';
 import TourStepComponent from '../tour-step';
 import Button from '../button';
 import Icon from '../icon';
@@ -41,7 +41,7 @@ export default defineComponent({
     contentStyle: Object as PropType<CSSProperties>,
     nextButtonText: String,
     prevButtonText: String,
-    zIndex: { type: Number, default: 2000 },
+    zIndex: { type: Number, default: 2001 },
     gap: { type: [Number, Object] as PropType<number | { offset?: number | [number, number]; radius?: number }>, default: 10 },
     appendTo: [String, Object] as PropType<string | HTMLElement>,
     closeOnPressEscape: { type: Boolean, default: true },
@@ -51,6 +51,7 @@ export default defineComponent({
   },
   emits: ['update:modelValue', 'update:current', 'change', 'prev', 'next', 'finish', 'close'],
   setup(props, { emit, expose, slots }) {
+    const { t } = useLocale();
     const ns = useNamespace('tour');
     const config = useConfig();
     const floating = ref<HTMLElement>();
@@ -281,7 +282,7 @@ export default defineComponent({
             aria-modal='true'>
             {showArrow && <div class={ns.e('arrow')} style={position.arrowStyle.value} />}
             {showClose && (
-              <button type='button' class={ns.e('close')} aria-label='关闭引导' onClick={() => close(true)}>
+              <button type='button' class={ns.e('close')} aria-label={t('el.tour.close')} onClick={() => close(true)}>
                 {slots.close?.({ current: activeIndex() }) ??
                   ((currentStep.closeIcon ?? props.closeIcon) ? <Icon icon={currentStep.closeIcon ?? props.closeIcon} aria-hidden='true' /> : '×')}
               </button>
@@ -304,12 +305,12 @@ export default defineComponent({
               {activeIndex() > 0 && (
                 <Button {...buttonAttributes(currentStep.prevButtonProps)} class={ns.e('prev')} onClick={prev}>
                   {slots['prev-btn']?.({ current: activeIndex() }) ??
-                    (currentStep.prevButtonProps?.children ?? currentStep.prevButtonText ?? props.prevButtonText ?? '上一步')}
+                    (currentStep.prevButtonProps?.children ?? currentStep.prevButtonText ?? props.prevButtonText ?? t('el.tour.previous'))}
                 </Button>
               )}
               <Button {...buttonAttributes(currentStep.nextButtonProps)} class={ns.e('next')} onClick={next}>
                 {slots['next-btn']?.({ current: activeIndex() }) ??
-                  (currentStep.nextButtonProps?.children ?? currentStep.nextButtonText ?? props.nextButtonText ?? (isLast() ? '完成' : '下一步'))}
+                  (currentStep.nextButtonProps?.children ?? currentStep.nextButtonText ?? props.nextButtonText ?? (isLast() ? t('el.tour.finish') : t('el.tour.next')))}
               </Button>
             </div>
           </div>

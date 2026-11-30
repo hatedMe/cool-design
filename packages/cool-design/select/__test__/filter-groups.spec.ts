@@ -1,3 +1,4 @@
+import '../../config-provider/__test__/with-zh-cn';
 import { mount } from '@vue/test-utils';
 import { DOMWrapper } from '@vue/test-utils';
 import { Fragment, createCommentVNode, createTextVNode, h, nextTick, ref } from 'vue';

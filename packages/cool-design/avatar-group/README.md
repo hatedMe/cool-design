@@ -21,7 +21,7 @@ import { Avatar, AvatarGroup } from 'cool-design';
 
 开启 `collapse-avatars` 后，超出的头像以 `+ N` 显示。将 `max-collapse-avatars` 设为 `0` 可只显示计数。开启 `collapse-avatars-tooltip` 后，可悬停或聚焦计数头像查看折叠内容，也可使用 Enter 或空格键操作。
 
-如果以前在组外使用 Avatar，迁入后需要固定原有大小或形状时，可在头像上显式传入 `size="default"` 或 `shape="circle"`。Element Plus 的 `ElAvatarGroup` 可直接使用同名兼容导出。
+如果以前在组外使用 Avatar，迁入后需要固定原有大小或形状时，可在头像上显式传入 `size="default"` 或 `shape="circle"`。也可以使用 `ElAvatarGroup` 别名。
 
 `Avatar.AvatarGroup` 和 `ElAvatar.AvatarGroup` 都指向 AvatarGroup。按需执行 `app.use(Avatar)` 时会同时注册头像组。
 

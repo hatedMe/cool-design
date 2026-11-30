@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import { computed, defineComponent, normalizeClass, normalizeStyle, ref, resolveDynamicComponent, watch, type Component, type PropType, type StyleValue, type VNode } from 'vue';
 import { createBEM } from '../../../src/utils/create';
 import { useNamespace } from '../../hooks/use-namespace';
@@ -83,6 +84,7 @@ const Pagination = defineComponent({
     'next-click': isNumber
   },
   setup(props, { emit, slots }) {
+    const { t } = useLocale();
     const ns = useNamespace('pagination');
     const bem = createBEM(ns.b);
     const config = useConfig();
@@ -105,7 +107,7 @@ const Pagination = defineComponent({
       [...new Set([...props.pageSizes, pageSize.value])]
         .filter((size) => size > 0)
         .sort((a, b) => a - b)
-        .map((size) => ({ value: size, label: `${size} 条/页` }))
+        .map((size) => ({ value: size, label: `${size} ${t('el.pagination.pagesize')}` }))
     );
 
     const pageItems = computed<Array<number | 'ellipsis'>>(() => {
@@ -165,10 +167,10 @@ const Pagination = defineComponent({
     watch(pages, clampPage);
     watch([currentPage, pageSize], ([page, size]) => emit('change', page, size), { flush: 'post' });
 
-    const renderTotal = () => <span class={bem('total')}>共 {props.total ?? 0} 条</span>;
+    const renderTotal = () => <span class={bem('total')}>{t('el.pagination.total', { total: props.total ?? 0 })}</span>;
     const renderSizes = () => (
       <Select
-        aria-label='每页条数'
+        aria-label={t('el.pagination.pagesize')}
         modelValue={pageSize.value}
         options={sizeOptions.value}
         size={controlSize.value}
@@ -190,7 +192,7 @@ const Pagination = defineComponent({
       <button
         type='button'
         class={bem('prev')}
-        aria-label='上一页'
+        aria-label={t('el.pagination.prev')}
         disabled={props.disabled || safeCurrent.value <= 1}
         onClick={() => changePage(safeCurrent.value - 1, 'prev')}>
         {props.prevText || renderIcon(props.prevIcon)}
@@ -200,7 +202,7 @@ const Pagination = defineComponent({
       <button
         type='button'
         class={bem('next')}
-        aria-label='下一页'
+        aria-label={t('el.pagination.next')}
         disabled={props.disabled || safeCurrent.value >= pages.value}
         onClick={() => changePage(safeCurrent.value + 1, 'next')}>
         {props.nextText || renderIcon(props.nextIcon)}
@@ -218,7 +220,7 @@ const Pagination = defineComponent({
               key={page}
               type='button'
               class={{ 'is-active': page === safeCurrent.value }}
-              aria-label={`第 ${page} 页`}
+              aria-label={t('el.pagination.currentPage', { pager: page })}
               aria-current={page === safeCurrent.value ? 'page' : undefined}
               disabled={props.disabled}
               onClick={() => changePage(page)}>
@@ -230,12 +232,12 @@ const Pagination = defineComponent({
     );
     const renderJumper = () => (
       <span class={bem('jumper')}>
-        前往
+        {t('el.pagination.goto')}
         <input
           type='text'
           inputmode='numeric'
           autocomplete='off'
-          aria-label='前往第几页'
+          aria-label={t('el.pagination.goto')}
           disabled={props.disabled}
           value={jumperValue.value}
           placeholder={String(safeCurrent.value)}
@@ -247,7 +249,7 @@ const Pagination = defineComponent({
             if (event.key === 'Enter') commitJumper();
           }}
         />
-        页
+        {t('el.pagination.pageClassifier')}
       </span>
     );
 
@@ -284,7 +286,7 @@ const Pagination = defineComponent({
             [ns.m(controlSize.value)]: true,
             'is-disabled': props.disabled
           }}
-          aria-label='列表分页'>
+          aria-label={t('el.pagination.page')}>
           {layoutItems.value.map(renderItem)}
         </nav>
       );

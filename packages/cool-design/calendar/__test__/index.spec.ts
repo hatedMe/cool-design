@@ -1,3 +1,8 @@
+import { defaultConfig, zhCn } from '../../config-provider/context';
+import { beforeEach, afterEach } from 'vitest';
+const originalLocale = defaultConfig.locale;
+beforeEach(() => { defaultConfig.locale = zhCn; });
+afterEach(() => { defaultConfig.locale = originalLocale; });
 import { flushPromises, mount } from '@vue/test-utils';
 import { expect, test, vi } from 'vitest';
 import { h, nextTick } from 'vue';
@@ -75,11 +80,11 @@ test('范围模式并排双月，非法范围回退单月', async () => {
 
 test('按钮模式提供上一年与下一年导航', async () => {
   const w = mount(Calendar, { props: { modelValue: new Date(2026, 10, 5) } });
-  await w.get('[aria-label="上一年"]').trigger('click');
+  await w.get('[aria-label="前一年"]').trigger('click');
   const prevPanel = w.emitted('panel-change')![0][0] as Date;
   expect(prevPanel.getFullYear()).toBe(2025);
   expect(prevPanel.getMonth()).toBe(10);
-  await w.get('[aria-label="下一年"]').trigger('click');
+  await w.get('[aria-label="后一年"]').trigger('click');
   const nextPanel = w.emitted('panel-change')!.at(-1)![0] as Date;
   expect(nextPanel.getFullYear()).toBe(2026);
 });

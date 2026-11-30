@@ -23,7 +23,7 @@ Form 与 FormItem 组合 Input、Select、Checkbox、Switch 等控件，使用 `
 | 参数            | 说明                                                       | 类型                            | 默认值 |
 | --------------- | ---------------------------------------------------------- | ------------------------------- | ------ |
 | `model`         | 表单模型，必填，支持 `user.name`、`items[0].name` 深层路径 | `Record<string, unknown>`       | —      |
-| `rules`         | 字段校验规则                                               | `Record<string, FormRule[]>`    | `{}`   |
+| `rules`         | 字段校验规则                                               | `FormRules`    | `{}`   |
 | `inline`        | 是否使用行内布局                                           | `boolean`                       | `false` |
 | `label-position` | 标签位置：`left` / `right` / `top`                         | `string`                        | `right` |
 | `label-width`    | 标签宽度，数字按 `px` 处理                                 | `string \| number`              | —      |
@@ -86,11 +86,13 @@ Form 与 FormItem 组合 Input、Select、Checkbox、Switch 等控件，使用 `
 | `whitespace`      | 必填字符串是否拒绝空白                      | `boolean`                                  |
 | `transform`       | 校验前转换值                                | `(value: unknown) => unknown`              |
 
-`FormRule`、`FormInstance` 可从 `cool-design` 导入。自定义校验可以调用 `callback()` 或兑现 `Promise` 来标记成功，调用 `callback(new Error('错误信息'))`、抛出 `Error` 或拒绝 `Promise` 来标记失败。每条规则以最先完成的结果为准，同一字段按规则顺序校验并在首次失败时结束。单参数 `validator(value)` 直接接收字段值，可同步返回或返回 `Promise`。
+`FormRule`、`FormItemRule`、`FormRules<T>`、`FormProps`、`FormInstance` 可从 `cool-design` 导入。自定义校验可以调用 `callback()` 或兑现 `Promise` 来标记成功，调用 `callback(new Error('错误信息'))`、抛出 `Error` 或拒绝 `Promise` 来标记失败。每条规则以最先完成的结果为准，同一字段按规则顺序校验并在首次失败时结束。单参数 `validator(value)` 直接接收字段值，可同步返回或返回 `Promise`。
 
 ## 使用说明
 
 `model` 为必填的响应式对象，`rules` 以字段路径作为键。`prop` 支持 `user.name`、`items[0].name` 和 `['items', '0', 'name']`。括号路径与数组路径在 `fields` 和错误映射中使用点分隔键，例如 `items.0.name`。
+
+`FormRules<T>` 支持字符串属性、数字属性和数字索引。例如模型为 `{ quantities: Record<number, { count: number }> }` 时，可声明 `'quantities.42.count'` 规则；索引后的字段名仍按模型类型检查。
 
 模型属性名含点号时，可以用 `['contact.email']` 保留该名称，且其重置初值与 `['contact', 'email']` 分别保存。重置已卸载的字面点号字段时，可传入 `resetFields([['contact.email']])`。
 

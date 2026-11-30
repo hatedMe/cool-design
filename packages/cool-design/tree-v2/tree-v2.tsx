@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import { computed, defineComponent, nextTick, ref, watch, type Component, type PropType, type VNode } from 'vue';
 import { useNamespace } from '../../hooks/use-namespace';
 import type {
@@ -28,7 +29,7 @@ const TreeV2 = defineComponent({
   name: 'i-tree-v2',
   props: {
     data: { type: Array as PropType<TreeV2Data[]>, default: () => [] },
-    emptyText: { type: String, default: '暂无数据' },
+    emptyText: String,
     props: Object as PropType<TreeV2PropsMapping>,
     highlightCurrent: Boolean,
     expandOnClickNode: { type: Boolean, default: true },
@@ -49,6 +50,7 @@ const TreeV2 = defineComponent({
   emits: ['node-click', 'node-contextmenu', 'check-change', 'check', 'current-change', 'node-expand', 'node-collapse', 'node-drop'],
 
   setup(props, { emit, slots: providedSlots, expose }) {
+    const { t } = useLocale();
     const slots: TreeV2Slots = providedSlots;
     const ns = useNamespace('tree-v2');
     const version = ref(0);
@@ -421,7 +423,7 @@ const TreeV2 = defineComponent({
         class={[ns.b(), props.scrollbarAlwaysOn && 'has-scrollbar']}
         role='tree'
         aria-multiselectable={props.showCheckbox ? 'true' : undefined}>
-        {rows.value.length === 0 && <div class={ns.e('empty')}>{slots.empty?.() ?? props.emptyText}</div>}
+        {rows.value.length === 0 && <div class={ns.e('empty')}>{slots.empty?.() ?? (props.emptyText ?? t('el.tree.emptyText'))}</div>}
         {rows.value.length > 0 && (
           <div
             ref={listRef}
@@ -464,7 +466,7 @@ const TreeV2 = defineComponent({
                         <button
                           type='button'
                           class={[ns.e('expand'), node.expanded && 'is-expanded']}
-                          aria-label={node.expanded ? '收起' : '展开'}
+                          aria-label={node.expanded ? t('el.common.collapse') : t('el.common.expand')}
                           onClick={(event: MouseEvent) => {
                             event.stopPropagation();
                             setExpanded(node, !node.expanded);

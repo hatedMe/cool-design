@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import { computed, defineComponent, inject, nextTick, ref, watch, type CSSProperties, type PropType } from 'vue';
 import { Teleport } from 'vue';
 import dayjs from 'dayjs';
@@ -39,7 +40,7 @@ export default defineComponent({
     clearIcon: { type: [String, Object, Function] as PropType<string | Component>, default: 'icon-close' },
     minTime: { type: String, default: '' },
     maxTime: { type: String, default: '' },
-    placeholder: { type: String, default: '请选择' },
+    placeholder: String,
     disabled: Boolean,
     clearable: { type: Boolean, default: true },
     size: String as PropType<Size>,
@@ -56,6 +57,7 @@ export default defineComponent({
   },
   emits: ['update:modelValue', 'change', 'blur', 'focus', 'clear', 'visible-change'],
   setup(props, { attrs, emit, expose }) {
+    const { t } = useLocale();
     const field = useFieldControl((fallback) => (attrs.id as string) || fallback);
     const form = inject(formKey, undefined);
     const config = useConfig();
@@ -199,7 +201,7 @@ export default defineComponent({
           aria-describedby={fieldDescription(field, attrs['aria-describedby'])}
           id={getInputId()}
           value={query.value ?? (hasValue.value ? String(props.modelValue) : '')}
-          placeholder={props.placeholder}
+          placeholder={props.placeholder ?? t('el.select.placeholder')}
           aria-haspopup='listbox'
           aria-expanded={open.value}
           aria-controls={open.value ? getListId() : undefined}
@@ -224,7 +226,7 @@ export default defineComponent({
           <button
             type='button'
             class={ns.e('clear')}
-            aria-label='清空'
+            aria-label={t('el.colorpicker.clear')}
             onMousedown={(event: MouseEvent) => event.preventDefault()}
             onClick={(event: MouseEvent) => {
               event.stopPropagation();

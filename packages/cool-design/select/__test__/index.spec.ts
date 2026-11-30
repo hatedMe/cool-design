@@ -1,3 +1,4 @@
+import '../../config-provider/__test__/with-zh-cn';
 import { h, nextTick } from 'vue';
 import { DOMWrapper, mount } from '@vue/test-utils';
 import { expect, test, vi, beforeEach } from 'vitest';

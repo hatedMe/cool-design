@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import { computed, defineComponent, inject, nextTick, onBeforeUnmount, ref, watch, type CSSProperties, type PropType, type Component } from 'vue';
 import { formKey, useField } from '../form/context';
 import { useConfig, type Size } from '../config-provider/context';
@@ -54,6 +55,7 @@ export default defineComponent({
   },
   emits: ['update:modelValue', 'input', 'change', 'select', 'clear', 'focus', 'blur'],
   setup(props, { emit, slots, expose }) {
+    const { t } = useLocale();
     const field = useField();
     const form = inject(formKey, undefined);
     const config = useConfig();
@@ -215,7 +217,7 @@ export default defineComponent({
             <button
               type='button'
               class={ns.e('clear')}
-              aria-label='清空'
+              aria-label={t('el.common.clear')}
               onMousedown={(event: MouseEvent) => event.preventDefault()}
               onClick={() => {
                 query('', true);
@@ -236,7 +238,7 @@ export default defineComponent({
             {slots.header && <li role='presentation'>{slots.header()}</li>}
             {loading.value && !props.hideLoading && (
               <li class={ns.e('loading')} role='presentation'>
-                {slots.loading?.() ?? '加载中…'}
+                {slots.loading?.() ?? t('el.common.loading')}
               </li>
             )}
             {(!loading.value || props.hideLoading) && items.value.map((item, index) => (

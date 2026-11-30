@@ -51,7 +51,7 @@ DateTimePicker 在一个控件中选择日期和时间，底层对应 DatePicker
 | cell-class-name    | 日期单元格自定义类名                                 | `string` / `(date: Date) => string`    | —            |
 | empty-values       | 视为空的输入值                                       | `Array<string \| number>`             | —            |
 | value-on-clear     | 清空时的回退值                                       | `string` / `number` / `null`           | —            |
-| show-confirm       | 草稿确认扩展（项目扩展）                             | `boolean`                              | `false`      |
+| show-confirm       | 在日期时间和多选模式显示确认按钮；选择即更新绑定值，关闭时触发 change | `boolean`                              | `true` |
 | id                 | 原生 id                                              | `string` / `string[]`                  | —            |
 | name               | 原生名称                                             | `string`                               | —            |
 | prefix-icon        | 前置图标                                             | `string` / `Component`                 | —            |

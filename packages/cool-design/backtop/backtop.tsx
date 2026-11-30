@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import { defineComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useNamespace } from '../../hooks/use-namespace';
 
@@ -11,6 +12,7 @@ export default defineComponent({
   },
   emits: ['click'],
   setup(props, { emit, slots }) {
+    const { t } = useLocale();
     const ns = useNamespace('backtop');
     const visible = ref(false);
     let container: HTMLElement | Window | null = null;
@@ -98,7 +100,7 @@ export default defineComponent({
           type='button'
           class={ns.b()}
           style={{ right: `${props.right}px`, bottom: `${props.bottom}px` }}
-          aria-label='回到顶部'
+          aria-label={t('el.common.backtop')}
           onClick={(event: MouseEvent) => {
             scrollToTop();
             emit('click', event);

@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import {
   Teleport,
   computed,
@@ -59,6 +60,7 @@ export default defineComponent({
   },
   emits: ['close', 'switch'],
   setup(props, { attrs, emit, slots, expose }) {
+    const { t } = useLocale();
     const ns = useNamespace('image-viewer');
     const target = computed(() => props.teleported ? 'body' : undefined);
     const theme = useFloatingTheme(target, () => !!target.value);
@@ -253,7 +255,7 @@ export default defineComponent({
         'data-theme': theme.value.theme,
         role: 'dialog',
         'aria-modal': 'true',
-        'aria-label': '图片预览',
+        'aria-label': t('el.common.imagePreview'),
         onWheel,
         onPointerdownCapture: (event: PointerEvent) => {
           pointerDownTarget = event.target;
@@ -265,14 +267,14 @@ export default defineComponent({
       return (
         <div {...maskProps}>
           <div ref={contentEl} class={ns.e('content')}>
-            <button type='button' class={ns.e('close')} aria-label='关闭预览' onClick={close}>
+            <button type='button' class={ns.e('close')} aria-label={t('el.common.closePreview')} onClick={close}>
               ×
             </button>
             {total.value > 1 && (
               <button
                 type='button'
                 class={ns.e('prev')}
-                aria-label='上一张'
+                aria-label={t('el.common.previousImage')}
                 disabled={!props.infinite && index.value <= 0}
                 onClick={prev}>
                 ‹
@@ -328,7 +330,7 @@ export default defineComponent({
               <button
                 type='button'
                 class={ns.e('next')}
-                aria-label='下一张'
+                aria-label={t('el.common.nextImage')}
                 disabled={!props.infinite && index.value >= total.value - 1}
                 onClick={next}>
                 ›
@@ -341,20 +343,20 @@ export default defineComponent({
                 </div>
               ))}
             {slots.toolbar?.(toolbarActions()) ?? (
-              <div class={ns.e('toolbar')} role='toolbar' aria-label='预览操作'>
-                <button type='button' aria-label='缩小' onClick={zoomOut}>
+              <div class={ns.e('toolbar')} role='toolbar' aria-label={t('el.common.previewActions')}>
+                <button type='button' aria-label={t('el.common.zoomOut')} onClick={zoomOut}>
                   −
                 </button>
-                <button type='button' aria-label='放大' onClick={zoomIn}>
+                <button type='button' aria-label={t('el.common.zoomIn')} onClick={zoomIn}>
                   ＋
                 </button>
-                <button type='button' aria-label='重置' onClick={reset}>
+                <button type='button' aria-label={t('el.common.reset')} onClick={reset}>
                   ⟲
                 </button>
-                <button type='button' aria-label='逆时针旋转' onClick={() => rotate(false)}>
+                <button type='button' aria-label={t('el.common.rotateLeft')} onClick={() => rotate(false)}>
                   ↺
                 </button>
-                <button type='button' aria-label='顺时针旋转' onClick={() => rotate(true)}>
+                <button type='button' aria-label={t('el.common.rotateRight')} onClick={() => rotate(true)}>
                   ↻
                 </button>
               </div>

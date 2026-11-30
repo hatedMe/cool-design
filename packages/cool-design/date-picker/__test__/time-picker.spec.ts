@@ -1,3 +1,8 @@
+import { defaultConfig, zhCn } from '../../config-provider/context';
+import { beforeEach, afterEach } from 'vitest';
+const originalLocale = defaultConfig.locale;
+beforeEach(() => { defaultConfig.locale = zhCn; });
+afterEach(() => { defaultConfig.locale = originalLocale; });
 import { h, ref } from 'vue';
 import ConfigProvider from '../../config-provider';
 import { mount } from '@vue/test-utils';
@@ -30,7 +35,7 @@ test('TimePicker showConfirm 选择后仅确认时提交，取消回滚草稿', 
   await wrapper.get('[role="option"][data-value="10"][data-unit="hour"]').trigger('click');
   await wrapper.get('[role="option"][data-value="20"][data-unit="minute"]').trigger('click');
   expect(wrapper.emitted('change')).toBeUndefined();
-  expect(wrapper.find('button[aria-label="确认"]').exists()).toBe(true);
+  expect(wrapper.find('button[aria-label="确定"]').exists()).toBe(true);
   await wrapper.get('button[aria-label="取消"]').trigger('click');
   expect(wrapper.find('.i-time-picker__dropdown').exists()).toBe(false);
 });
@@ -69,7 +74,7 @@ test('TimePicker 范围 showConfirm 确认提交完整两个端点', async () =>
   await wrapper.get('[role="option"][data-value="30"][data-unit="minute"]').trigger('click');
   await wrapper.get('[role="option"][data-value="18"][data-unit="hour"]').trigger('click');
   await wrapper.get('[role="option"][data-value="00"][data-unit="minute"]').trigger('click');
-  await wrapper.get('button[aria-label="确认"]').trigger('click');
+  await wrapper.get('button[aria-label="确定"]').trigger('click');
   expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([['09:30', '18:00']]);
 });
 

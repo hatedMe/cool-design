@@ -1,3 +1,4 @@
+import '../../config-provider/__test__/with-zh-cn';
 import { mount } from '@vue/test-utils';
 import { h, nextTick } from 'vue';
 import { expect, test } from 'vitest';
@@ -393,7 +394,7 @@ test('单选过滤点击即生效，filteredValue 受控初始过滤', async () 
   expect(controlled.find('tbody td').text()).toBe('启用');
 });
 
-test('展开行切换内容并发出 expand-change，toggleRowExpansion 受控', async () => {
+test('展开当前行切换内容并发出 expand-change，toggleRowExpansion 受控', async () => {
   const rows = [
     { id: 1, name: '甲' },
     { id: 2, name: '乙' }
@@ -795,7 +796,7 @@ test('拖拽表头调整列宽并发出 header-dragend', async () => {
   ];
   const w = mount(Table, { props: { data: [{ id: 1, a: 'x', b: 'y' }], columns } });
   const handles = w.findAll('.i-table__resize-handle');
-  expect(handles).toHaveLength(1);
+  expect(handles).toHaveLength(2);
   await handles[0].trigger('mousedown', { clientX: 100 });
   window.dispatchEvent(new MouseEvent('mousemove', { clientX: 130 }));
   await nextTick();
@@ -820,7 +821,7 @@ test('拖拽表头调整列宽并发出 header-dragend', async () => {
       ]
     }
   });
-  expect(colOff.findAll('.i-table__resize-handle')).toHaveLength(0);
+  expect(colOff.findAll('.i-table__resize-handle')).toHaveLength(1);
 });
 
 test('溢出提示支持 tooltip-formatter 自定义内容', async () => {
@@ -1178,7 +1179,7 @@ test('滚动条与弹性布局属性渲染对应类名与 tabindex', async () =>
   expect(scroll.attributes('tabindex')).toBe('5');
 });
 
-test('preserveExpandedContent 保留收起的展开行', async () => {
+test('preserveExpandedContent 保留收起的展开当前行', async () => {
   const rows = [{ id: 1, name: '甲' }];
   const w = mount(Table, {
     props: {

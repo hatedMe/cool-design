@@ -1,4 +1,5 @@
 import { computed, defineComponent, type PropType } from 'vue';
+import { useLocale } from '../config-provider/context';
 import { useNamespace } from '../../hooks/use-namespace';
 import { createBEM } from '../../../src/utils/create';
 import type { TimeParts } from './date';
@@ -19,6 +20,7 @@ export default defineComponent({
   },
   emits: ['select'],
   setup(props, { emit }) {
+    const { t } = useLocale();
     const ns = useNamespace('time-picker');
     const bem = createBEM(ns.b);
     const units = computed<TimeUnit[]>(() => {
@@ -36,7 +38,7 @@ export default defineComponent({
       return props.disabledSeconds?.(props.value.hour, props.value.minute)?.includes(value) || false;
     };
     const selected = (unit: TimeUnit) => unit === 'hour' && (props.format.includes('hh') || props.format.includes('h')) ? ((props.value.hour % 12) || 12) : props.value[unit];
-    const label = { hour: '小时', minute: '分钟', second: '秒' };
+    const label = (action: 'increase' | 'decrease', unit: TimeUnit) => t(`el.timepicker.${action}${unit[0].toUpperCase()}${unit.slice(1)}`, `${action === 'increase' ? 'Increase' : 'Decrease'} ${unit}`);
     return () => (
       <div class={bem('panel')} role='dialog'>
         {props.arrowControl && units.value.map((unit) => {
@@ -44,9 +46,9 @@ export default defineComponent({
           const previous = options.filter((value) => value < selected(unit) && !disabled(unit, value)).pop();
           const next = options.find((value) => value > selected(unit) && !disabled(unit, value));
           return <div key={unit} class={bem('column')}>
-            <button type='button' aria-label={`增加${label[unit]}`} disabled={next == null} onClick={() => next != null && emit('select', unit, next)}>↑</button>
+            <button type='button' aria-label={label('increase', unit)} disabled={next == null} onClick={() => next != null && emit('select', unit, next)}>↑</button>
             <span>{String(selected(unit)).padStart(2, '0')}</span>
-            <button type='button' aria-label={`减少${label[unit]}`} disabled={previous == null} onClick={() => previous != null && emit('select', unit, previous)}>↓</button>
+            <button type='button' aria-label={label('decrease', unit)} disabled={previous == null} onClick={() => previous != null && emit('select', unit, previous)}>↓</button>
           </div>;
         })}
         {!props.arrowControl && units.value.map((unit) => (

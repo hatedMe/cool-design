@@ -26,7 +26,7 @@ export default defineComponent({
     color: { type: String, default: 'rgba(0,0,0,.15)' },
     rotate: { type: Number, default: -22 },
     gap: { type: Array as unknown as PropType<[number, number]>, default: () => [100, 100] },
-    offset: { type: Array as unknown as PropType<[number, number]>, default: () => [0, 0] },
+    offset: Array as unknown as PropType<[number, number]>,
     width: { type: Number, default: undefined },
     height: { type: Number, default: undefined },
     zIndex: { type: Number, default: 9 }
@@ -77,17 +77,25 @@ export default defineComponent({
       const autoHeight =
         props.gap[1] + Math.max(80, fontSize * 3) + (Math.max(1, lines.value.length) - 1) * lineStep;
       return {
-        width: props.width ?? props.gap[0] + 160,
-        height: props.height ?? autoHeight,
+        width: (props.width ?? 160) + props.gap[0],
+        height: props.height === undefined ? autoHeight : props.height + props.gap[1],
         lineStep
       };
     });
     const backgroundImage = computed(() => `url("data:image/svg+xml;charset=utf-8,${encodeSvg(svg.value)}")`);
-    const layerStyle = computed(() => ({
-      zIndex: props.zIndex,
-      backgroundImage: backgroundImage.value,
-      backgroundPosition: `${props.offset[0]}px ${props.offset[1]}px`
-    }));
+    const layerStyle = computed(() => {
+      const left = (props.offset?.[0] ?? props.gap[0] / 2) - props.gap[0] / 2;
+      const top = (props.offset?.[1] ?? props.gap[1] / 2) - props.gap[1] / 2;
+      return {
+        zIndex: props.zIndex,
+        backgroundImage: backgroundImage.value,
+        backgroundPosition: `${Math.min(0, left)}px ${Math.min(0, top)}px`,
+        left: `${Math.max(0, left)}px`,
+        top: `${Math.max(0, top)}px`,
+        width: left > 0 ? `calc(100% - ${left}px)` : '100%',
+        height: top > 0 ? `calc(100% - ${top}px)` : '100%'
+      };
+    });
     const svg = computed(() => {
       if (imageData.value) {
         const width = props.width ?? 120;
@@ -101,14 +109,14 @@ export default defineComponent({
       const size = tileSize.value;
       const common =
         `fill='${escapeXml(font.color ?? props.color)}' ` +
-        `transform='rotate(${props.rotate} 80 40)' font-size='${fontSize}' ` +
+        `transform='rotate(${props.rotate} ${size.width / 2} ${size.height / 2})' font-size='${fontSize}' ` +
         `font-family='${escapeXml(font.fontFamily ?? 'sans-serif')}' ` +
         `font-weight='${escapeXml(font.fontWeight ?? 'normal')}' ` +
         `font-style='${escapeXml(font.fontStyle ?? 'normal')}'`;
       const texts = lines.value
         .map((line, index) => {
-          const baseline = 34 + fontSize + index * size.lineStep;
-          return `<text x='20' y='${baseline}' ${common}>${escapeXml(line)}</text>`;
+          const baseline = props.gap[1] / 2 + fontSize + index * size.lineStep;
+          return `<text x='${props.gap[0] / 2}' y='${baseline}' ${common}>${escapeXml(line)}</text>`;
         })
         .join('');
       return (
@@ -137,6 +145,9 @@ export default defineComponent({
       }
       if (layer.style.backgroundPosition !== layerStyle.value.backgroundPosition)
         layer.style.backgroundPosition = layerStyle.value.backgroundPosition;
+      for (const key of ['left', 'top', 'width', 'height'] as const) {
+        if (layer.style[key] !== layerStyle.value[key]) layer.style[key] = layerStyle.value[key];
+      }
       if (layer.style.zIndex !== String(props.zIndex)) layer.style.zIndex = String(props.zIndex);
     };
     let observer: MutationObserver | undefined;

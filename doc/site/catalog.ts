@@ -146,7 +146,9 @@ export const pages: Page[] = [
     'radio',
     'Radio 单选框',
     '表单组件',
-    [['basic', '单选组', '使用 RadioGroup 管理受控值、名称和禁用选项。']],
+    [['basic', '单选组', '使用 RadioGroup 管理受控值、名称和禁用选项。'],
+    ['advanced', '边框、选项数据与按钮组', '可交互的边框单选、字段映射、按钮组以及尺寸对照。']
+  ],
     ['Radio', 'RadioGroup']
   ),
   component(
@@ -182,14 +184,20 @@ export const pages: Page[] = [
   ]),
   component('text', 'Text 文本', '基础组件', [
     ['basic', '基础用法', '语义色、尺寸与多行省略的行内文本。']
+  ,
+    ['types', '语义、尺寸与混合内容', '自定义文本标签并组合图标与不同语义的文本。']
   ]),
   component('scrollbar', 'Scrollbar 滚动条', '基础组件', [
     ['compatibility', '兼容接口演示', '展示本次补齐的组件参数与交互。'],
     ['basic', '基础用法', '自绘滚动条的滚动容器。']
+  ,
+    ['advanced', '滚动方法与横向滚动', '程序化滚动、滚动位置事件、最大高度、常显滚动条及横向滚动。']
   ]),
   component('splitter', 'Splitter 分割面板', '基础组件', [
     ['basic', '基础用法', '可拖拽调整大小的分割面板。'],
     ['collapsible', '折叠与尺寸约束', 'v-model:size、min/max 与折叠按钮。']
+  ,
+    ['advanced', '垂直、禁用拖拽与延迟调整', '切换拖拽开关，拖动垂直分隔条并在结束时更新尺寸。']
   ]),
   {
     imports: ['SplitterPanel'],
@@ -211,7 +219,9 @@ export const pages: Page[] = [
     ['basic', '图标与自定义 SVG', '装饰图标无需名称；表达独立含义时通过 label 提供可访问名称。'],
     ['catalog', '图标目录', '搜索全部内置图标，点击复制完整用法。']
   ]),
-  component('space', 'Space 间距', '基础组件', [['basic', '工具栏间距', '使用水平或垂直间距组织桌面工具栏与操作组。']]),
+  component('space', 'Space 间距', '基础组件', [['basic', '工具栏间距', '使用水平或垂直间距组织桌面工具栏与操作组。'],
+    ['advanced', '换行、分隔与填满容器', '限制容器宽度演示换行，使用文本和 VNode 分隔，并按比例填充。']
+  ]),
   component('divider', 'Divider 分割线', '其他组件', [
     ['basic', '内容分隔', '横向分割章节，支持文字、虚线和竖向分隔行内操作。']
   ]),
@@ -299,6 +309,9 @@ export const pages: Page[] = [
   component('footer', 'Footer 页脚', '布局组件', [['basic', '自定义页脚高度', '页脚区域支持数字与 CSS 长度。']]),
   component('config-provider', 'ConfigProvider 全局配置', '配置组件', [
     ['basic', '主题与尺寸', '局部配置作用于内部控件，切换主题也会作用于内部浮层。']
+  ,
+    ['locale', '动态切换语言', '切换中英文，观察选择器、分页和日期面板文案。'],
+    ['options', '组件配置与空值策略', '全局链接、对话框、消息合并、表格提示和清空行为。']
   ]),
   component('input', 'Input 输入框', '表单组件', [
     ['basic', '基础用法', 'v-model 绑定字符串，支持占位文本。'],
@@ -307,27 +320,45 @@ export const pages: Page[] = [
     ['textarea', '文本域与长度统计', '使用 textarea、rows 和 show-word-limit 输入多行内容。'],
     ['formatter', '格式化与自适应', '使用 formatter/parser 和 autosize 处理金额与多行文本。'],
     ['sizes', '尺寸与图标', '使用 small、default、large 和前后缀图标。']
+  ,
+    ['advanced', '复合输入与自定义字符统计', '前置选择器、后置按钮、自定义清空图标，以及按字素统计中文及组合表情。']
   ]),
-  component('input-number', 'InputNumber 计数器', '表单组件', [['basic', '基础用法', '输入数值并使用步长控制。']]),
+  component('input-number', 'InputNumber 计数器', '表单组件', [['basic', '基础用法', '输入数值并使用步长控制。'],
+    ['advanced', '严格步长、尺寸与自定义控制', '禁用、严格步长、尺寸、自定义加减按钮、前后缀及金额格式化。']
+  ]),
   component('input-tag', 'InputTag 标签输入框', '表单组件', [
-    ['basic', '基础用法', '输入后回车创建标签，支持删除与拖拽排序。']
+    ['basic', '基础用法', '输入后回车创建标签；拖拽排序见下方高级示例。']
+  ,
+    ['advanced', '触发方式、拖拽与自定义标签', '空格触发、数量上限、逗号分隔、标签折叠、拖拽排序、尺寸、禁用和清空。']
   ]),
   component('date-picker', 'DatePicker 日期选择器', '表单组件', [
-    ['basic', '日期选择', '选择日期、日期时间以及日期范围。']
+    ['basic', '日期选择', '选择单日期，并对照时间、日期时间和日历组件。']
+  ,
+    ['range', '日期范围与快捷选项', '日期、月份、年份和季度范围，快捷选项与单面板范围。'],
+    ['types', '按周、月、年与多选', '选择不同日期粒度，并观察实际绑定值。'],
+    ['custom', '格式化、禁用与自定义内容', '显示与绑定格式、时间戳、默认月份、禁用日期和自定义图标。']
   ]),
   component('date-picker-panel', 'DatePickerPanel 日期选择面板', '表单组件', [
     ['basic', '独立日期面板', '直接选择日期或范围，并用插槽自定义日期单元格。']
+  ,
+    ['types', '面板类型、边框与禁用', '动态切换日期类型、边框与禁用状态。']
   ]),
   component('time-picker', 'TimePicker 时间选择器', '表单组件', [['basic', '时间选择', '选择时间或时间范围。']]),
   component('time-select', 'TimeSelect 时间选择', '表单组件', [
     ['basic', '基础用法', '在 start/step/end 生成的固定时间点中选择。']
+  ,
+    ['range', '联动范围与十二小时制', '开始与结束时间相互约束，自定义显示格式。']
   ]),
   component('date-time-picker', 'DateTimePicker 日期时间选择器', '表单组件', [
     ['basic', '日期时间选择', '在同一个控件中选择日期和时间。']
+  ,
+    ['range', '时间范围、默认时间与格式', '双面板与单面板范围、默认起止时间、快捷选项和面板格式。']
   ]),
   component('calendar', 'Calendar 日历', '数据展示', [
     ['basic', '日历选择', '按月浏览并选择日期，支持自定义单元格。'],
     ['range', '范围与选择器', '使用固定周范围或年月选择器切换面板。']
+  ,
+    ['header', '自定义日历头部', '通过日历实例切换上月、今天与下月。']
   ]),
   component(
     'menu',
@@ -337,7 +368,9 @@ export const pages: Page[] = [
       ['compatibility', '外部点击收起', '开启配置后点击菜单外部收起子菜单。'],
       ['basic', '页面导航', '使用菜单项切换页面区域。'],
       ['element', '子组件用法', '使用 MenuItem/SubMenu/MenuItemGroup 构建导航。']
-    ],
+    ,
+    ['horizontal', '水平导航与溢出', '左右导航、自定义溢出图标、浮层间距和选中结果。']
+  ],
     ['Menu', 'MenuItem', 'SubMenu', 'MenuItemGroup']
   ),
   {
@@ -421,7 +454,9 @@ export const pages: Page[] = [
     [
       ['basic', '内容切换', '在多个面板之间切换。'],
       ['element', '子组件用法', '使用 TabPane 构建标签页。']
-    ],
+    ,
+    ['advanced', '卡片、位置与动态页签', '对照边框卡片和左侧页签，动态新增、关闭以及自定义标题和新增按钮。']
+  ],
     ['Tabs', 'TabPane']
   ),
   {
@@ -447,7 +482,9 @@ export const pages: Page[] = [
     [
       ['basic', '操作菜单', '收纳常用操作。'],
       ['element', '子组件用法', '使用 DropdownMenu/DropdownItem 构建菜单。']
-    ],
+    ,
+    ['options', '位置、触发方式与菜单方法', '位置对照、右键触发、保留菜单、分裂按钮、尺寸与外部触发元素。']
+  ],
     ['Dropdown', 'DropdownMenu', 'DropdownItem']
   ),
   {
@@ -489,7 +526,9 @@ export const pages: Page[] = [
     [
       ['basic', '流程步骤', '展示当前流程进度。'],
       ['element', '子组件用法', '使用 Step 构建步骤条。']
-    ],
+    ,
+    ['styles', '状态、居中、纵向与简单步骤', '点击步骤或下一步按钮更新当前流程。']
+  ],
     ['Steps', 'Step']
   ),
   {
@@ -511,12 +550,18 @@ export const pages: Page[] = [
   component('page-header', 'PageHeader 页头', '导航组件', [
     ['basic', '详情页头', '提供返回、标题和扩展操作。'],
     ['element', '插槽用法', '使用面包屑与默认插槽扩展页头。']
+  ,
+    ['custom', '自定义图标、标题与操作', '隐藏返回图标、复合标题和保存操作，并展示结果。']
   ]),
   component('affix', 'Affix 固钉', '导航组件', [
     ['basic', '基础用法', '滚动时将元素固定在视口顶部。']
+  ,
+    ['target', '指定边界与底部固定', '滚动页面，观察目标边界内的视口固定，并切换固定方向。']
   ]),
   component('anchor', 'Anchor 锚点', '导航组件', [
     ['basic', '基础用法', '滚动定位与自动高亮的锚点导航。']
+  ,
+    ['advanced', '水平锚点、容器与固钉', '在指定容器内滚动，使用下划线风格并展示当前锚点变化。']
   ]),
   {
     imports: ['AnchorLink'],
@@ -536,28 +581,46 @@ export const pages: Page[] = [
   },
   component('backtop', 'Backtop 回到顶部', '导航组件', [
     ['basic', '滚动回顶', '滚动容器后显示按钮，点击平滑回到顶部。']
+  ,
+    ['custom', '自定义回顶内容', '指定滚动容器、按钮位置与可见阈值，显示回顶次数。']
   ]),
-  component('alert', 'Alert 警告', '反馈组件', [['basic', '提示信息', '展示不同类型的提示。']]),
+  component('alert', 'Alert 警告', '反馈组件', [['basic', '提示信息', '展示不同类型的提示。'],
+    ['advanced', '类型、主题与自定义关闭', '成功、信息、警告和错误类型，浅深主题、居中、图标及自定义关闭文字和关闭结果。']
+  ]),
   component('drawer', 'Drawer 抽屉', '反馈组件', [
     ['basic', '抽屉内容', '从边缘打开内容面板。'],
     ['resizable', '拖拽调整', '拖拽边缘或使用键盘调整抽屉尺寸，无遮罩穿透。']
+  ,
+    ['advanced', '方向、嵌套与关闭拦截', '四个方向、自定义标题、嵌套抽屉、关闭拦截和生命周期结果。']
   ]),
-  component('notification', 'Notification 通知', '反馈组件', [['basic', '全局通知', '通过 Notify 展示操作反馈。']]),
-  component('popover', 'Popover 弹出框', '反馈组件', [['basic', '补充说明', '展示目标元素的补充内容。']]),
-  component('watermark', 'Watermark 水印', '其他组件', [['basic', '内容水印', '为内容添加重复水印。']]),
-  component('card', 'Card 卡片', '数据展示', [['basic', '卡片内容', '使用标题、内容和底部插槽组织信息。']]),
+  component('notification', 'Notification 通知', '反馈组件', [['basic', '全局通知', '通过 Notify 展示操作反馈。'],
+    ['advanced', '通知类型、位置与任务进度', '四种类型、四角位置、偏移、自定义内容插槽、组合进度条和隐藏关闭按钮。']
+  ]),
+  component('popover', 'Popover 弹出框', '反馈组件', [['basic', '补充说明', '展示目标元素的补充内容。'],
+    ['advanced', '受控、自定义内容与虚拟触发', '受控显示、自定义订单内容、悬停触发和外部 DOM 虚拟触发。']
+  ]),
+  component('watermark', 'Watermark 水印', '其他组件', [['basic', '内容水印', '为内容添加重复水印。'],
+    ['advanced', '多行水印与配置', '动态调整水印旋转、间距和字体颜色，展示多行保密信息。']
+  ]),
+  component('card', 'Card 卡片', '数据展示', [['basic', '卡片内容', '使用标题、内容和底部插槽组织信息。'],
+    ['styles', '阴影与图片卡片', '对照阴影策略、无标题卡片和内嵌图片。']
+  ]),
   component(
     'carousel',
     'Carousel 走马灯',
     '数据展示',
-    [['basic', '自动轮播', '展示多张幻灯片，支持箭头、指示器、键盘与悬停暂停。']],
+    [['basic', '自动轮播', '展示多张幻灯片，支持箭头、指示器、键盘与悬停暂停。'],
+    ['advanced', '轮播模式与切换策略', '卡片、垂直、内容高度、动感过渡及指示器与箭头策略。']
+  ],
     ['Carousel', 'CarouselItem']
   ),
   component(
     'collapse',
     'Collapse 折叠面板',
     '数据展示',
-    [['basic', '展开收起', '点击标题展开内容，支持受控、手风琴与禁用。']],
+    [['basic', '展开收起', '点击标题展开内容，支持受控、手风琴与禁用。'],
+    ['advanced', '手风琴、自定义图标与拦截', '自定义标题和左侧图标，开启保护开关后阻止切换。']
+  ],
     ['Collapse', 'CollapseItem']
   ),
   {
@@ -600,7 +663,9 @@ export const pages: Page[] = [
       ['basic', '详情信息', '以标签和值的形式展示详情。'],
       ['item', '子组件与边框', '使用 DescriptionsItem 配置标签、跨列和自定义标签。'],
       ['vertical', '纵向排列', '纵向展示标签与内容，并控制列数和尺寸。']
-    ],
+    ,
+    ['advanced', '尺寸、跨行与对齐', '切换尺寸，展示跨行单元格、标签宽度和内容对齐。']
+  ],
     ['Descriptions', 'DescriptionsItem']
   ),
   {
@@ -626,7 +691,9 @@ export const pages: Page[] = [
     [
       ['basic', '图片展示', '展示图片、懒加载占位、失败回退和多图预览。'],
       ['preview', '程序化预览', '调用 showPreview 打开预览，支持起始索引。']
-    ],
+    ,
+    ['advanced', '适应方式、懒加载与失败占位', '使用内嵌图片对照五种 fit；在指定滚动容器内加载，并展示失败插槽。']
+  ],
     ['Image', 'ImageViewer']
   ),
   {
@@ -658,7 +725,9 @@ export const pages: Page[] = [
       ['basic', '加载占位', '数据加载时展示骨架，加载完成后切换为真实内容。'],
       ['loading', '节流与数量', '使用 throttle 避免短暂加载闪烁，使用 count 渲染多块骨架。'],
       ['item', '自定义模板', '使用 template 插槽和 SkeletonItem 组合占位形状。']
-    ],
+    ,
+    ['advanced', '静态、动画与加载耗时', '比较静态与动画骨架，通过短请求和长请求观察节流效果。']
+  ],
     ['Skeleton', 'SkeletonItem']
   ),
   {
@@ -677,10 +746,14 @@ export const pages: Page[] = [
       )
     ]
   },
-  component('tree', 'Tree 树形控件', '数据展示', [['basic', '层级数据', '展开并勾选树节点。']]),
+  component('tree', 'Tree 树形控件', '数据展示', [['basic', '层级数据', '展开并勾选树节点。'],
+    ['advanced', '字段映射、严格勾选与节点操作', '映射业务字段，演示手风琴、父子独立勾选、自定义图标以及追加删除节点。']
+  ]),
   component('tree-v2', 'TreeV2 虚拟化树', '数据展示', [
     ['basic', '基础用法', '大数据量树形控件的窗口化渲染。'],
     ['checkbox', '复选框', '勾选级联与已选汇总。']
+  ,
+    ['advanced', '过滤与自定义节点', '使用实例过滤、字段映射、自定义展开图标和节点样式。']
   ]),
   component(
     'timeline',
@@ -689,7 +762,9 @@ export const pages: Page[] = [
     [
       ['basic', '事件记录', '按时间展示事件，支持类型、位置和空心节点。'],
       ['element', '子组件用法', '使用 TimelineItem、交错模式、自定义节点和隐藏时间戳。']
-    ],
+    ,
+    ['styles', '排列方式与自定义节点', '切换正序倒序和排列方式，使用自定义节点与多行内容。']
+  ],
     ['Timeline', 'TimelineItem']
   ),
   {
@@ -714,9 +789,13 @@ export const pages: Page[] = [
   component('tour', 'Tour 漫游式引导', '数据展示', [
     ['compatibility', '兼容接口演示', '展示本次补齐的组件参数与交互。'],
     ['basic', '基础用法', '分步骤聚焦页面元素的引导。']
+  ,
+    ['advanced', '自定义引导与受控步骤', '受控步骤、函数定位目标、主题、遮罩、聚光间距和自定义步骤指示。']
   ]),
   component('segmented', 'Segmented 分段控制器', '数据展示', [
     ['basic', '基础用法', '在互斥选项间切换的分段按钮。']
+  ,
+    ['advanced', '纵向、禁用、块级与业务字段', '将业务字段映射为选项，使用插槽提供图文内容并自定义主题。']
   ]),
   component('countdown', 'Countdown 倒计时', '数据展示', [
     ['basic', '基础用法', '按格式展示剩余时间，结束时触发 finish。']
@@ -727,20 +806,32 @@ export const pages: Page[] = [
   ]),
   component('autocomplete', 'Autocomplete 自动补全', '表单组件', [
     ['basic', '建议项补全', '根据输入内容展示静态建议项。']
+  ,
+    ['advanced', '远程建议与自定义面板', '模拟远程搜索，展示加载、自定义候选、头部、底部和选中结果。']
   ]),
   component('color-picker-panel', 'ColorPickerPanel 颜色面板', '表单组件', [
     ['basic', '独立颜色面板', '预览并立即更新当前颜色。']
+  ,
+    ['advanced', '面板边框、禁用与自定义操作', '切换边框和禁用，透明度编辑、预定义颜色以及底部重置。']
   ]),
   component('color-picker', 'ColorPicker 颜色选择器', '表单组件', [
     ['basic', '选择颜色', '选择颜色并使用预定义色板。']
+  ,
+    ['advanced', '透明度与尺寸', '可调整透明度的 RGB 颜色，三种尺寸和禁用状态。']
   ]),
-  component('slider', 'Slider 滑块', '表单组件', [['basic', '数值滑块', '通过滑块选择数值。']]),
+  component('slider', 'Slider 滑块', '表单组件', [['basic', '数值滑块', '通过滑块选择数值。'],
+    ['advanced', '离散步长、尺寸与提示位置', '步长停靠点、仅在刻度间选择、输入框限制范围、尺寸和提示位置。']
+  ]),
   component('rate', 'Rate 评分', '表单组件', [['basic', '评分用法', '支持整数、半星、辅助文字、分数和清零。']]),
   component('progress', 'Progress 进度条', '数据展示', [
     ['basic', '进度条用法', '展示线形、环形和仪表盘进度，并支持状态、颜色和动画。']
   ]),
-  component('transfer', 'Transfer 穿梭框', '表单组件', [['basic', '选项转移', '在两个列表之间移动选项。']]),
-  component('tree-select', 'TreeSelect 树形选择', '表单组件', [['basic', '树形选择', '从层级数据中选择节点。']]),
+  component('transfer', 'Transfer 穿梭框', '表单组件', [['basic', '选项转移', '在两个列表之间移动选项。'],
+    ['advanced', '自定义空态与虚拟列表', '左右空态、过滤和五百条数据虚拟滚动，展示实际移动结果。']
+  ]),
+  component('tree-select', 'TreeSelect 树形选择', '表单组件', [['basic', '树形选择', '从层级数据中选择节点。'],
+    ['advanced', '多选、字段映射与懒加载', '父子勾选与任意层选择、禁用节点、node-key、自定义节点和异步加载。']
+  ]),
   component('upload', 'Upload 上传', '表单组件', [
     ['basic', '基础上传与自定义请求', '组合受控文件列表、拖拽区域、手动提交和自定义请求。'],
     ['limit', '限制上传数量', '通过 limit 限制文件数量，并在超出时替换之前的文件。'],
@@ -748,6 +839,9 @@ export const pages: Page[] = [
     ['drag', '拖拽上传', '启用拖拽区域，支持多文件选择和上传进度。'],
     ['directory', '目录上传', '选择目录并在列表中展示目录内的文件。'],
     ['avatar', '头像上传', '使用 before-upload 校验文件类型和大小，并隐藏文件列表。']
+  ,
+    ['dragger', '独立拖拽上传组件', '使用 UploadDragger 选择或拖拽图片，支持多选并展示文件数量。'],
+    ['picture-card', '照片墙与自定义缩略图', 'picture-card 列表、自定义缩略图、图片预览与移除，本地文件 URL 在卸载时释放。']
   ]),
   {
     id: 'components/upload-dragger',
@@ -757,9 +851,9 @@ export const pages: Page[] = [
       '# UploadDragger 拖拽上传区\n\n### 介绍\n\n拖拽上传的独立形态，内部即 Upload 的 `drag` 模式，文件悬停时区域高亮；插槽与属性透传给 Upload。\n\n## 用法\n\n```vue\n<UploadDragger multiple action="/api/upload">\n  <p>将文件拖到此处，或点击选择</p>\n</UploadDragger>\n```\n\n## API\n\n### Attributes\n\n除 `drag`（恒为 `true`）外，其余属性与 `Upload` 一致，见 [Upload](#/components/upload)。\n\n### Slot\n\n| 插槽 | 说明 |\n| ---- | ---- |\n| `default` | 区域内容 |\n| `tip` | 底部提示 |\n',
     demos: [
       demo(
-        '../../packages/cool-design/upload/demo/drag.vue',
+        '../../packages/cool-design/upload/demo/dragger.vue',
         'basic',
-        '拖拽区域即组件本体',
+        '独立拖拽上传组件',
         '使用 UploadDragger 免去手动声明 drag，拖入文件即上传。'
       )
     ]
@@ -768,12 +862,18 @@ export const pages: Page[] = [
     ['basic', '基础用法', '从级联数据中选择单个值，支持 emitPath 与路径展示。'],
     ['multiple', '多选与过滤', '多选级联勾选、标签折叠和关键字过滤。'],
     ['searchable', '搜索与选择', 'filterable 过滤匹配路径并选中。']
+  ,
+    ['advanced', '任意层、懒加载与虚拟列表', '禁用选项、任意层级、多选勾选策略、异步加载、自定义节点/标签/头尾和虚拟滚动。']
   ]),
   component('input-otp', 'InputOtp 验证码输入', '表单组件', [
     ['basic', '基础用法', '分格输入一次性验证码，自动前进与粘贴分发。']
+  ,
+    ['advanced', '长度、样式、掩码与校验', '四位数字校验、完成反馈、三种样式和尺寸、禁用、只读与分隔符。']
   ]),
   component('mention', 'Mention 提及', '表单组件', [
     ['basic', '基础用法', '输入触发符唤起候选并插入提及内容。']
+  ,
+    ['advanced', '字段映射、远程提及与表单', '文本域、自定义触发符与候选、远程加载、整体删除和必填校验。']
   ]),
   component('cascader-panel', 'CascaderPanel 级联面板', '表单组件', [
     ['basic', '基础用法', '纯面板级联选择，可嵌入自定义交互。']
@@ -784,11 +884,15 @@ export const pages: Page[] = [
     ['multiple', '多选', '使用 multiple 和数组模型选择多个值。'],
     ['remote', '远程与虚拟选项', '按查询词加载远程选项，并可用于大数据量列表。'],
     ['sizes', '尺寸', '使用 small、default、large 控制选择器高度。']
+  ,
+    ['advanced', '分组、创建、对象值与插槽', '分组选项、创建标签、对象值、清空策略和自定义下拉内容。']
   ]),
   component('select-v2', 'SelectV2 虚拟化选择器', '表单组件', [
     ['dynamic-height', '兼容接口演示', '展示本次补齐的组件参数与交互。'],
     ['basic', '基础用法', '大数据量选项的窗口化渲染选择器。'],
     ['grouped', '分组与多选', '分组 options 与多选过滤。']
+  ,
+    ['advanced', '远程查询、创建与自定义展示', '模拟远程查询、加载、头尾插槽、创建、折叠标签、对象值和空值策略。']
   ]),
   component('select-option', 'SelectOption 选项', '表单组件', [
     ['basic', '选项与禁用项', '在 Select 中使用，默认插槽优先于 label。']
@@ -821,6 +925,8 @@ export const pages: Page[] = [
     ['inline', '行内表单与对齐', '使用 inline、labelPosition 和 labelWidth 控制布局。'],
     ['validation', '表单校验', '展示必填、触发时机、异步规则和重置。'],
     ['nested', '嵌套路径校验', '使用 user.name 这样的 prop 校验嵌套模型。']
+  ,
+    ['advanced', '动态字段、数值校验与可访问表单', '增删联系人字段、数值类型校验、尺寸切换和带分组名称的多控件表单项。']
   ]),
   component('form-item', 'FormItem 字段', '表单组件', [
     ['basic', '字段关联与校验提示', 'prop 对应 model 和 rules 中的同名字段，标签与错误自动关联输入框。']
@@ -829,13 +935,19 @@ export const pages: Page[] = [
     ['basic', '选择、排序与操作列', '表头可排序，行可勾选；排序由页面处理。列插槽用于状态与操作。'],
     ['states', '空态与加载', '无数据时显示空态，loading 遮罩阻止数据区域交互。'],
     ['advanced', '拖拽列宽、编辑与列显隐', '拖拽表头边缘调整列宽，双击编辑单元格，编程式控制列显示与顺序。']
+  ,
+    ['features', '筛选、合计与当前行', '点击表头筛选部门；点击数据行查看高亮状态，并显示金额合计。'],
+    ['merge-tree', '合并单元格与树形懒加载', '合并相邻部门单元格，展开树节点加载下级数据。']
   ]),
   component('auto-resizer', 'AutoResizer 自动尺寸', '数据展示', [
     ['basic', '自动测量虚拟表格', '由外部容器约束尺寸。']
   ]),
   component('table-v2', 'TableV2 虚拟表格', '数据展示', [
     ['compatibility', '兼容接口演示', '展示本次补齐的组件参数与交互。'],
-    ['basic', '万行数据流畅滚动', '虚拟滚动只渲染可视行；列级 fixed 或 fixedColumns 可固定首尾列。']
+    ['basic', '两千行数据虚拟滚动', '虚拟滚动只渲染可视行；列级 fixed 或 fixedColumns 可固定首尾列。']
+  ,
+    ['interaction', '勾选、编辑与筛选', '自定义复选框列和编辑单元格，输入姓名筛选，并显示勾选计数、空态、页脚和加载遮罩。'],
+    ['merge-detail', '合并行列与详情行', '通过 row 插槽组合单元格、跨行展示同组数据，并按详情行调整高度。']
   ]),
   component('table-column', 'TableColumn 表格列', '数据展示', [
     ['index', '声明式列与作用域插槽', '使用 TableColumn 声明字段、分组及自定义单元格。']
@@ -850,6 +962,8 @@ export const pages: Page[] = [
   component('tag', 'Tag 标签', '数据展示', [
     ['basic', '状态与可关闭标签', 'close 事件仅通知页面，由页面移除对应标签。'],
     ['styles', '圆角与边框标签', '展示 round、hit、尺寸和自定义颜色。']
+  ,
+    ['advanced', '动态标签与尺寸对照', '输入新标签，关闭时移除标签，并对照三种尺寸与禁用状态。']
   ]),
   component('empty', 'Empty 空状态', '数据展示', [
     ['basic', '空态与后续操作', '提供清晰描述，并为用户安排重置或重新加载操作。'],
@@ -857,6 +971,9 @@ export const pages: Page[] = [
   ]),
   component('loading', 'Loading 加载', '反馈组件', [
     ['basic', '区域加载', '切换开关观察遮罩；加载期间内部内容无法点击或通过键盘操作。']
+  ,
+    ['directive', '真实指令与全屏加载服务', '使用 v-loading 切换区域遮罩，配置 SVG 与背景，服务式全屏加载自动关闭。'],
+    ['infinite', '无限滚动追加与禁用加载', '使用 v-infinite-scroll 追加列表，展示加载中、无更多数据、暂停加载和重置。']
   ]),
   {
     id: 'components/directives',
@@ -866,30 +983,98 @@ export const pages: Page[] = [
       '# Directives 指令\n\n### 介绍\n\n提供常用 Vue 3 指令：加载遮罩、点击外部、无限滚动与浮层挂载，全量安装时自动注册；按需使用时可导入 `installDirectives` 或单独导入 `LoadingDirective`、`ClickOutside`、`InfiniteScroll`、`VPopover`。\n\n## 用法\n\n```vue\n<div v-loading="pending" />\n<div v-click-outside="close">内容</div>\n<div v-infinite-scroll="loadMore" infinite-scroll-distance="20">列表</div>\n<button v-popover="\'悬停显示的说明\'">查看</button>\n```\n\n## API\n\n### Attributes\n\n| 指令 | 值 | 说明 |\n| --- | --- | --- |\n| `v-loading` | `boolean` / `{ text?; background?; fullscreen?; lock?; body?; spinner?; svg?; svgViewBox?; svgSize? }` | 显示或隐藏遮罩；支持 `fullscreen` / `lock` / `body` modifiers 与 `element-loading-*` 元素属性 |\n| `v-click-outside` | `(event: Event) => void` | 点击元素外部时触发 |\n| `v-infinite-scroll` | `() => void` | 滚动到底部指定距离时触发 |\n| `v-popover` | `string` / `PopoverDirectiveValue` | 为任意元素挂载浮层，值更新自动重建 |\n\n### v-infinite-scroll 元素属性\n\n| 属性 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `infinite-scroll-disabled` | 是否禁用加载 | `boolean` | `false` |\n| `infinite-scroll-delay` | 节流间隔（毫秒） | `number` | `200` |\n| `infinite-scroll-distance` | 底部触发距离（像素） | `number` | `0` |\n| `infinite-scroll-immediate` | 内容未填满时是否立即触发 | `boolean` | `true` |\n',
     demos: [
       demo(
-        '../../packages/cool-design/loading/demo/basic.vue',
-        'basic',
+        '../../packages/cool-design/loading/demo/directive.vue',
+        'directive',
         'v-loading 区域加载',
-        '切换开关观察指令遮罩；其余指令见 Popover 与各列表组件文档。'
+        '切换开关观察真实指令遮罩，也可体验全屏加载服务。'
       )
     ]
   },
   component('tooltip', 'Tooltip 文字提示', '反馈组件', [
     ['compatibility', '兼容接口演示', '展示本次补齐的组件参数与交互。'],
     ['basic', '悬停与键盘聚焦', '将鼠标移到按钮上或用 Tab 聚焦，按 Esc 关闭提示。']
+  ,
+    ['advanced', '位置、自定义内容与延迟', '八种位置、浅色内容插槽、显示隐藏延迟、自动关闭及虚拟触发。']
   ]),
   component('popconfirm', 'Popconfirm 气泡确认', '反馈组件', [
     ['basic', '就近确认操作', '用于简单确认，支持取消、外部点击和 Esc 关闭。']
+  ,
+    ['advanced', '自定义图标、操作与禁用', '自定义图标与操作插槽、禁用确认框和归档结果。']
   ]),
   component('dialog', 'Dialog 对话框', '反馈组件', [
     ['basic', '桌面编辑弹窗', '点击打开编辑窗口，体验尺寸、表单、页脚操作与关闭后的焦点恢复。']
+  ,
+    ['advanced', '嵌套、拖拽与弹窗生命周期', '自定义头部、嵌套弹窗、可拖拽、全屏与垂直居中，并展示 open/opened/close/closed 事件。']
   ]),
   component('message', 'Message 消息反馈', '反馈组件', [
     ['basic', '操作结果反馈', '使用声明式组件显示成功、警告或错误信息，关闭时由页面移除。']
+  ,
+    ['advanced', '消息合并、位置与自定义内容', '重复消息合并计数、六种位置、朴素样式、固定 HTML 和 VNode 内容。']
   ]),
   component('message-box', 'MessageBox 消息确认框', '反馈组件', [
     ['basic', '确认与异步失败重试', '勾选模拟失败，确认时显示错误并保持窗口，取消勾选后可重试。']
+  ,
+    ['service', '命令式调用与输入校验', 'alert、confirm、prompt、邮箱正则与自定义校验，区分取消和关闭，并使用默认插槽自定义内容。']
   ])
 ];
+
+// 复用已有组合示例，让主组件页面也能直接发现相关用法。
+pages
+  .find((page) => page.id === 'components/table')!
+  .demos.push(
+    demo(
+      '../../packages/cool-design/table-column/demo/index.vue',
+      'columns',
+      '声明式列、分组表头与展开行',
+      '使用 TableColumn 声明多级表头、自定义表头与单元格以及展开内容。'
+    )
+  );
+pages
+  .find((page) => page.id === 'components/select')!
+  .demos.push(
+    demo(
+      '../../packages/cool-design/select-option-group/demo/basic.vue',
+      'option-group',
+      '声明式选项分组',
+      '使用 SelectOptionGroup 分组选项并禁用整组。'
+    )
+  );
+pages
+  .find((page) => page.id === 'components/directives')!
+  .demos.push(
+    demo(
+      '../../packages/cool-design/loading/demo/infinite.vue',
+      'infinite',
+      '无限滚动指令',
+      '真实滚动追加、暂停、重置和无更多数据。'
+    )
+  );
+pages
+  .find((page) => page.id === 'components/scrollbar')!
+  .demos.push(
+    demo(
+      '../../packages/cool-design/scrollbar/demo/infinite.vue',
+      'infinite',
+      '滚动到边缘加载更多',
+      '通过 end-reached 追加列表，并处理加载锁、暂停和无更多数据。'
+    )
+  );
+pages.push({
+  id: 'components/infinite-scroll',
+  title: 'InfiniteScroll 无限滚动',
+  group: '数据展示',
+  imports: ['InfiniteScroll'],
+  markdown:
+    '# InfiniteScroll 无限滚动\n\n## 组件介绍\n\n滚动到列表底部时加载更多数据。可使用 `v-infinite-scroll` 指令，或使用 [Scrollbar](#/components/scrollbar) 的 `end-reached` 事件。\n\n## 基础用法\n\n通过局部导入 `InfiniteScroll as vInfiniteScroll` 注册指令，绑定加载函数，并将加载中与无更多数据状态合并为禁用条件。完整可运行用法见本页演示。\n\n## API\n\n### 指令属性\n\n| 参数 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `v-infinite-scroll` | 到底部执行的加载函数 | `() => void` | — |\n| `infinite-scroll-disabled` | 暂停加载 | `boolean` | `false` |\n| `infinite-scroll-delay` | 节流毫秒数 | `number` | `200` |\n| `infinite-scroll-distance` | 距底部触发距离 | `number` | `0` |\n| `infinite-scroll-immediate` | 初始未填满时加载 | `boolean` | `true` |\n\n### 事件与插槽\n\n指令没有专用事件或插槽，列表内容由使用方声明。\n',
+  demos: [
+    demo(
+      '../../packages/cool-design/loading/demo/infinite.vue',
+      'basic',
+      '无限滚动与禁用加载',
+      '滚动追加列表，展示加载中、无更多数据、暂停和重置。'
+    )
+  ]
+});
 
 // Popper 子组件共享组件族的契约与组合演示，保留各自可访问的文档地址。
 const popperPage = pages.find((page) => page.id === 'components/popper')!;
@@ -897,7 +1082,7 @@ for (const [id, name] of [['popper-trigger', 'PopperTrigger'], ['popper-content'
   pages.push({ ...popperPage, id: `components/${id}`, title: `${name} 底层浮层子组件`, imports: [name] });
 }
 
-// 侧边栏按 Element Plus 的主组件组织；子组件文档保留独立地址。
+// 侧边栏按主组件组织；子组件文档保留独立地址。
 const componentNavigation: { title: string; ids: string[] }[] = [
   {
     title: '基础组件',
@@ -916,7 +1101,7 @@ const componentNavigation: { title: string; ids: string[] }[] = [
     title: '数据展示',
     ids: [
       'avatar', 'avatar-group', 'badge', 'calendar', 'card', 'carousel', 'collapse', 'descriptions', 'empty', 'image',
-      'pagination', 'progress', 'result', 'skeleton', 'table', 'table-v2', 'auto-resizer', 'tag', 'check-tag', 'timeline', 'tour',
+      'pagination', 'progress', 'result', 'skeleton', 'infinite-scroll', 'table', 'table-v2', 'auto-resizer', 'tag', 'check-tag', 'timeline', 'tour',
       'tree', 'tree-v2', 'statistic', 'segmented'
     ]
   },

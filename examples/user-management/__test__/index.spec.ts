@@ -1,3 +1,4 @@
+import '../../../packages/cool-design/config-provider/__test__/with-zh-cn';
 import { DOMWrapper, flushPromises, mount } from '@vue/test-utils';
 import { afterEach, expect, test, vi } from 'vitest';
 import UserManagement from '../index.vue';
@@ -42,7 +43,7 @@ test('查询、重置和分页各请求一次，查询条件按提交值保持',
   await flushPromises();
   expect(api.listUsers).toHaveBeenLastCalledWith(expect.objectContaining({ name: '', page: 1 }));
   expect(api.listUsers).toHaveBeenCalledTimes(4);
-  await w.get('[role="combobox"][aria-label="每页条数"]').trigger('click');
+  await w.get('[role="combobox"][aria-label="条/页"]').trigger('click');
   await new DOMWrapper(document.body)
     .get('[role="listbox"]:not([aria-hidden="true"]) [role="option"][data-value="20"]')
     .trigger('click');
@@ -128,7 +129,7 @@ test('新查询先完成时，旧结果不会覆盖；失败可重试', async ()
   expect(w.text()).toContain('加载失败');
   await w.get('[data-test="retry"]').trigger('click');
   await flushPromises();
-  expect(w.text()).toContain('没有符合条件的数据');
+  expect(w.text()).toContain('暂无数据');
 });
 
 test('保存成功但刷新失败时区分提示，不保留可重复提交的编辑窗口', async () => {

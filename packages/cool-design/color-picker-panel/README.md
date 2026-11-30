@@ -39,3 +39,5 @@
 | `footer` | 文本输入下方的自定义操作 |
 
 实例公开 `color`、`inputRef` 和 `update()`。
+
+内置文案默认使用英文，可通过 `ConfigProvider` 的 `locale` 切换为 `zhCn`，显式文案属性和插槽优先于语言包。

@@ -4,6 +4,7 @@ import Component, { tableProps } from './table';
 import { resolveColumns } from './declarative-columns';
 
 import type { TableSortOrder } from './types';
+export type TableProps<T extends object = Record<string, unknown>> = Omit<InstanceType<typeof Component>['$props'], 'data'> & { data?: T[] };
 
 export interface TableInstance {
   clearSelection(): void;

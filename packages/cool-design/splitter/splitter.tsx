@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import {
   Fragment,
   h,
@@ -52,6 +53,7 @@ export default defineComponent({
       validResize(index, sizes) && (type === 'start' || type === 'end')
   },
   setup(props, { slots, emit }) {
+    const { t } = useLocale();
     const ns = useNamespace('splitter');
     const root = ref<HTMLElement>();
     const panels = reactive(new Map<number, PanelEntry>());
@@ -273,7 +275,7 @@ export default defineComponent({
               type='button'
               class={[ns.e('collapse'), 'is-start', { 'is-collapsed': leftFolded }]}
               onMousedown={(event: MouseEvent) => event.stopPropagation()}
-              aria-label={leftFolded ? '恢复起始面板' : '折叠起始面板'}
+              aria-label={leftFolded ? t('el.common.restoreStart') : t('el.common.collapseStart')}
               onClick={(event: MouseEvent) => {
                 event.stopPropagation();
                 collapse(position, 'start');
@@ -286,7 +288,7 @@ export default defineComponent({
               type='button'
               class={[ns.e('collapse'), 'is-end', { 'is-collapsed': rightFolded }]}
               onMousedown={(event: MouseEvent) => event.stopPropagation()}
-              aria-label={rightFolded ? '恢复结束面板' : '折叠结束面板'}
+              aria-label={rightFolded ? t('el.common.restoreEnd') : t('el.common.collapseEnd')}
               onClick={(event: MouseEvent) => {
                 event.stopPropagation();
                 collapse(position, 'end');

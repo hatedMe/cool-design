@@ -198,6 +198,28 @@ const columns: TableColumn[] = [{ key: 'name', title: '姓名' }];
 
 `FormInstance` 用于模板 ref，`FormRule` 用于表单规则，`SortChange` 用于表格排序回调；各组件文档提供对应的完整示例。
 
+## 导入与配置说明
+
+根入口提供 `ElButton` 等组件别名，常用 `ButtonProps`、`InputProps`、`InputNumberProps`、`DatePickerProps`、`FormProps`、`FormItemProps`、`SelectProps`、`TableProps`、`FormRules<T>` 和 `FormItemRule` 也可从根入口导入。
+
+```ts
+import CoolDesign, { zhCn } from 'cool-design';
+import type { FormRules } from 'cool-design';
+import 'cool-design/style.css';
+
+app.use(CoolDesign, { locale: zhCn, size: 'small', zIndex: 3000 });
+
+const rules: FormRules<{ name: string }> = {
+  name: { required: true, message: '请输入姓名' }
+};
+```
+
+默认语言为英文。中英文语言包可通过根入口的 `en`、`zhCn` 或 `cool-design/es/locale/lang/en`、`cool-design/es/locale/lang/zh-cn` 引入。局部语言设置使用 ConfigProvider。
+
+样式入口使用 `cool-design/style.css` 或 `cool-design/button/style.css` 等组件入口。暗色通过 ConfigProvider 的 `theme="dark"` 开启。项目默认类名前缀为 `i`，主题变量与样式配置详见[自定义主题](#/guide/theme)。`namespace` 只改变命名空间，不会自动转换已有的样式覆盖和主题变量。
+
+使用时请注意：FormItem 的局部规则与表单规则合并，`required` 参与校验；InputNumber 严格步长限制为 step 的整数倍；TableV2 的排序参数只控制指示，业务通过 `column-sort` 处理并更新 `data`。使用旧版本自有排序行为的页面需相应调整。
+
 ## 下一步
 
 - [Form 表单](#/components/form)：校验、提交和重置。
@@ -214,4 +236,4 @@ const columns: TableColumn[] = [{ key: 'name', title: '姓名' }];
 
 事件保留实际协议，例如 `update:modelValue`。服务选项、列配置、字段映射等 JavaScript 对象字段继续使用 camelCase，例如 `ElMessage({ showClose: true })` 和 `{ dataKey: 'name', cellRenderer }`。
 
-文档以当前实现为准；本库扩展及与 Element Plus 默认值不同的项目会单独说明。未列出的上游 API 不视为已经支持，迁移时请核对具体组件的支持范围。
+文档以当前实现为准，属性默认值与支持范围以各组件 API 表为准。未列出的接口不视为已经支持。

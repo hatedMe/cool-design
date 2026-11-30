@@ -82,7 +82,7 @@ Menu 用于页面导航和分组操作，支持水平/垂直模式、折叠、�
 | `hide-timeout` | 悬停收起延时，单位毫秒 | `number` | `300` |
 | `persistent` | 从首次渲染起挂载浮层内容，关闭时保留内容 | `boolean` | `true` |
 
-当前 `popper-effect` 默认为 `light`，Element Plus `2.14.8` 默认为 `dark`；迁移时如需原版默认观感，请显式设置 `popper-effect="dark"`。
+`popper-effect` 默认为 `light`。需要深色浮层时，请显式设置 `popper-effect="dark"`。
 
 `MenuPopperClass` 接受字符串、布尔值、类名对象或这些值组成的嵌套数组。可在子菜单设置 `false` 清除继承的类名或样式。
 

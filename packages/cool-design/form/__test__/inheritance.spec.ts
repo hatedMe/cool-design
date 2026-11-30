@@ -78,7 +78,7 @@ const validationCases = [
   ['TimeSelect', UI.TimeSelect, { modelValue: '09:00' }, 'button[aria-label="清空"]', 'click'],
   ['Checkbox', UI.Checkbox, { modelValue: false }, 'input[type="checkbox"]', 'change'],
   ['Switch', UI.Switch, { modelValue: false }, 'input[type="checkbox"]', 'change'],
-  ['InputNumber', UI.InputNumber, { modelValue: 1 }, 'button[aria-label="增加"]', 'click'],
+  ['InputNumber', UI.InputNumber, { modelValue: 1 }, 'button.i-input-number__increase', 'click'],
   ['ColorPicker', UI.ColorPicker, { modelValue: '#409eff', teleported: false }, '.i-color-picker__clear', 'click', '.i-color-picker__trigger'],
   ['CheckboxGroup', UI.CheckboxGroup, { modelValue: [], options: [{ value: 'a', label: 'A' }] }, 'input[type="checkbox"]', 'change'],
   ['RadioGroup', RadioGroupWithItem, { modelValue: 'b' }, 'input[type="radio"]', 'change'],
@@ -139,3 +139,4 @@ test.each([
     wrapper.unmount();
   }
 });
+import '../../config-provider/__test__/with-zh-cn';

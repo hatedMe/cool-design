@@ -165,3 +165,5 @@ MessageBox.confirm('确定吗？', '确认', {}, getCurrentInstance()?.appContex
 | `useMessageBox()` | 组合式，返回 `{ msgbox, alert, confirm, prompt }`，继承上下文并在作用域销毁时清理 | `() => { msgbox, alert, confirm, prompt }` |
 
 复用 Dialog 的主题宿主、焦点管理、滚动锁与层级能力。点击遮罩默认关闭并触发 `close`（可用 `close-on-click-modal` 关闭该行为），普通状态下 Esc 与关闭按钮触发 `close`，取消按钮触发 `cancel`。关闭或卸载后旧异步结果不再触发事件。
+
+内置文案默认使用英文，可通过 `ConfigProvider` 的 `locale` 切换为 `zhCn`，显式文案属性和插槽优先于语言包。

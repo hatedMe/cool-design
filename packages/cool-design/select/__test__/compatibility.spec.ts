@@ -1,3 +1,4 @@
+import '../../config-provider/__test__/with-zh-cn';
 import { Fragment, h, ref } from 'vue';
 import { DOMWrapper, flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -96,7 +97,7 @@ test('继承全局空值、清空函数和动态语言配置', async () => {
   await select.get('[role="combobox"]').trigger('click');
   expect(doc().get('.i-select__empty').text()).toBe('No data');
   await wrapper.setProps({ locale: zhCn });
-  expect(doc().get('.i-select__empty').text()).toBe('暂无数据');
+  expect(doc().get('.i-select__empty').text()).toBe('无数据');
   await select.get('button[aria-label="清空"]').trigger('click');
   expect(select.emitted('update:modelValue')?.at(-1)).toEqual([null]);
   expect(valueOnClear).toHaveBeenCalledTimes(1);

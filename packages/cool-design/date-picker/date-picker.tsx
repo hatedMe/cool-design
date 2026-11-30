@@ -4,7 +4,7 @@ import { useId } from '../../hooks/use-id';
 import { createBEM } from '../../../src/utils/create';
 import dayjs from 'dayjs';
 import { useEmptyValues } from '../../hooks/use-empty-values';
-import { useConfig, type Size } from '../config-provider/context';
+import { useConfig, useLocale, type Size } from '../config-provider/context';
 import { fieldDescription, formKey, useFieldControl } from '../form/context';
 import { emitValue, formatDate, getPickerIds, getWeekStart, parseFormattedDate, parseTimeParts, toDate, type DateModelValue, type DateValue, type TimeParts } from './date';
 import DatePickerPanel, { type DatePanelType } from './date-picker-panel';
@@ -59,7 +59,7 @@ const createDatePicker = (inline: boolean) => defineComponent({
     popperOptions: Object as PropType<FloatingOptions>,
     shortcuts: Array as PropType<Shortcut[]>,
     defaultTime: { type: [Object, Array] as PropType<DateModelValue>, default: null },
-    showConfirm: Boolean,
+    showConfirm: { type: Boolean, default: true },
     showNow: Boolean,
     automaticDropdown: { type: Boolean, default: true },
     size: String as PropType<Size>,
@@ -79,6 +79,7 @@ const createDatePicker = (inline: boolean) => defineComponent({
     const controlNs = useNamespace('control');
     const panelNs = useNamespace('date-picker-panel');
     const config = useConfig();
+    const { locale, t } = useLocale();
     const field = useFieldControl(() => inline || isRange.value ? undefined : inputRef.value?.id);
     const form = inject(formKey, undefined);
     const disabledOf = () => props.disabled || !!(field?.disabled?.() ?? form?.disabled?.());
@@ -92,7 +93,9 @@ const createDatePicker = (inline: boolean) => defineComponent({
     const floating = ref<HTMLElement>();
     const inputRef = ref<HTMLInputElement>();
     const open = ref(inline);
-    const manualOpen = ref(false);
+    const pendingChange = ref(false);
+    // 收到父组件回写后使用受控值；没有回写时保留面板内的连续选择。
+    const modelUpdatedWhileOpen = ref(false);
     const draftValue = ref<DateValue | Array<DateValue | null> | null>(null);
     const activeIndex = ref(0);
     const rangeDraft = ref<Array<DateValue | null>>([null, null]);
@@ -139,19 +142,20 @@ const createDatePicker = (inline: boolean) => defineComponent({
     });
     const isDisabled = (date: Date) => Boolean(props.disabledDate?.(date));
     const mergeDateTime = (date: Date, time: TimeParts) => new Date(date.getFullYear(), date.getMonth(), date.getDate(), time.hour, time.minute, time.second);
-    const commit = (value: DateValue | null | Array<DateValue | null>) => {
+    const commit = (value: DateValue | null | Array<DateValue | null>, keepOpen = false) => {
       if (disabledOf() || props.readonly) return;
-      if (inline) {
+      if (inline || isMultiple.value || hasTime.value || keepOpen) {
         draftValue.value = value;
-      } else if (props.showConfirm) {
-        draftValue.value = value;
-        return;
       }
+      // 先记录本次提交，避免同步回写的规范化结果被旧草稿覆盖。
+      if (!inline) pendingChange.value = isMultiple.value || hasTime.value || keepOpen;
       emit('update:modelValue', value);
       if (!inline) {
-        emit('change', value);
-        validate('change');
-        if (!isRange.value && !isMultiple.value) close();
+        if (!pendingChange.value) {
+          emit('change', value);
+          validate('change');
+          close();
+        }
       }
     };
     const timeFor = (index: number, value?: DateValue | null) =>
@@ -203,7 +207,7 @@ const createDatePicker = (inline: boolean) => defineComponent({
         (unit === 'minute' && !formatValue.value.includes('ss')) ||
         (unit === 'hour' && !formatValue.value.includes('mm'));
       if (!complete) return;
-      const date = toDate(rangeDraft.value[activeIndex.value] || (Array.isArray(model.value) ? model.value[activeIndex.value] : model.value));
+      const date = toDate(modelUpdatedWhileOpen.value ? currentValues()[activeIndex.value] : rangeDraft.value[activeIndex.value] || currentValues()[activeIndex.value]);
       if (!date) return;
       const next = output(mergeDateTime(date, timeDraft.value));
       if (isRange.value) {
@@ -264,12 +268,6 @@ const createDatePicker = (inline: boolean) => defineComponent({
         }
         return;
       }
-      if (draftValue.value !== null) {
-        const value = draftValue.value;
-        draftValue.value = null;
-        emit('update:modelValue', value);
-        emit('change', value); validate('change');
-      }
       close();
     };
     const choose = (date: Date) => {
@@ -287,17 +285,21 @@ const createDatePicker = (inline: boolean) => defineComponent({
         if (isRange.value) {
           rangeDraft.value[activeIndex.value] = output(merged);
           emit('calendar-change', rangeDraft.value);
+          const [start, end] = rangeDraft.value.map(toDate);
+          if (start && end && start <= end) commit([...rangeDraft.value]);
         } else {
           const next = output(merged);
           rangeDraft.value = [next, null];
           open.value = true;
           nextTick(() => position.update());
-          if (props.showConfirm) draftValue.value = next;
+          commit(next);
         }
         return;
       }
       if (isMultiple.value) {
-        const dates = [...dateDraft.value];
+        const dates = !inline && modelUpdatedWhileOpen.value
+          ? currentValues().filter((item): item is DateValue => item != null)
+          : [...dateDraft.value];
         const unit = panelType.value === 'date' || panelType.value === 'dates' || panelType.value === 'week' ? 'day' : panelType.value;
         const existing = dates.findIndex((item) => inline ? dayjs(item).isSame(date, unit) : toDate(item)?.getTime() === date.getTime());
         if (existing >= 0) dates.splice(existing, 1);
@@ -354,10 +356,10 @@ const createDatePicker = (inline: boolean) => defineComponent({
     const shiftCursor = (date: Date, months: number) => new Date(date.getFullYear(), date.getMonth() + months, 1);
     const setOpen = (value: boolean) => {
       if (open.value === value || (value && (disabledOf() || props.readonly))) return;
-      if (value && props.automaticDropdown === false && !manualOpen.value) return;
       open.value = value;
       emit('visible-change', value);
       if (value) {
+        modelUpdatedWhileOpen.value = false;
         const values = currentValues();
         rangeDraft.value = [values[0] ?? null, values[1] ?? null];
         const base = toDate(values[0] ?? (Array.isArray(props.defaultValue) ? props.defaultValue[0] : props.defaultValue)) || new Date();
@@ -371,7 +373,7 @@ const createDatePicker = (inline: boolean) => defineComponent({
         nextTick(() => position.update());
       }
     };
-    const close = () => { manualOpen.value = false; draftValue.value = null; hoverPreview.value = null; setOpen(false); };
+    const close = () => { if (pendingChange.value) { emit('change', modelUpdatedWhileOpen.value ? model.value : draftValue.value); validate('change'); pendingChange.value = false; } draftValue.value = null; hoverPreview.value = null; setOpen(false); };
     watch(disabledOf, (disabled) => {
       if (!disabled) return;
       pendingInputs.length = 0;
@@ -382,6 +384,8 @@ const createDatePicker = (inline: boolean) => defineComponent({
     };
     const clearValue = () => {
       if (disabledOf() || props.readonly) return;
+      pendingChange.value = false;
+      draftValue.value = null;
       lastInputValues.length = 0;
       pendingInputs.length = 0;
       const value = getValueOnClear(null);
@@ -407,7 +411,7 @@ const createDatePicker = (inline: boolean) => defineComponent({
         return;
       }
       if (value === lastInputValues[index ?? 0]) return;
-      const date = parseFormattedDate(value, formatValue.value) || toDate(value) || new Date(value);
+      const date = parseFormattedDate(value, formatValue.value, locale.value.name) || toDate(value) || new Date(value);
       const time = props.type === 'datetime' || props.type === 'datetimerange' ? (date ? { hour: date.getHours(), minute: date.getMinutes(), second: date.getSeconds() } : null) : null;
       const disabledTime = time && (props.disabledHours?.()?.includes(time.hour) || props.disabledMinutes?.(time.hour)?.includes(time.minute) || props.disabledSeconds?.(time.hour, time.minute)?.includes(time.second));
       if (Number.isNaN(date.getTime()) || isDisabled(date) || disabledTime) return;
@@ -423,7 +427,7 @@ const createDatePicker = (inline: boolean) => defineComponent({
     const renderInput = (ids: ReturnType<typeof getPickerIds>, value: DateValue | null | undefined, index?: number) => (
       <>
         {index === 0 && props.prefixIcon && <span class={bem('prefix-icon')}>{renderIcon(props.prefixIcon as string | Component, bem('icon'))}</span>}
-        <input {...attrs} ref={index === 0 || index == null ? inputRef : undefined} class={bem('input')} type='text' value={value != null ? formatDate(value, formatValue.value) : ''} placeholder={index === 0 ? props.startPlaceholder || props.placeholder : props.endPlaceholder || props.placeholder} disabled={disabledOf()} id={index === 1 ? ids.endId : ids.inputId} aria-describedby={fieldDescription(field, attrs['aria-describedby'])} name={props.name} readonly={props.readonly || !props.editable} role='combobox' aria-haspopup='dialog' aria-expanded={open.value} aria-controls={open.value ? ids.panelId : undefined} aria-disabled={disabledOf() || undefined} onClick={() => { if (index != null) activeIndex.value = index; setOpen(true); }} onInput={(event: Event) => updateInput(index, (event.target as HTMLInputElement).value)} onChange={() => commitInput(index)} onFocus={(event: FocusEvent) => emit('focus', event)} onBlur={(event: FocusEvent) => { commitInput(index); emit('blur', event); validate('blur'); }} onKeydown={(event: KeyboardEvent) => { if (event.key === 'Escape') close(); if (event.key === 'Enter') setOpen(!open.value); }} />
+        <input {...attrs} ref={index === 0 || index == null ? inputRef : undefined} class={bem('input')} type='text' value={value != null ? formatDate(value, formatValue.value, locale.value.name) : ''} placeholder={index === 0 ? props.startPlaceholder || props.placeholder : props.endPlaceholder || props.placeholder} disabled={disabledOf()} id={index === 1 ? ids.endId : ids.inputId} aria-describedby={fieldDescription(field, attrs['aria-describedby'])} name={props.name} readonly={props.readonly || !props.editable} role='combobox' aria-haspopup='dialog' aria-expanded={open.value} aria-controls={open.value ? ids.panelId : undefined} aria-disabled={disabledOf() || undefined} onClick={() => { if (index != null) activeIndex.value = index; setOpen(true); }} onInput={(event: Event) => updateInput(index, (event.target as HTMLInputElement).value)} onChange={() => commitInput(index)} onFocus={(event: FocusEvent) => { if (index != null) activeIndex.value = index; if (props.automaticDropdown) setOpen(true); emit('focus', event); }} onBlur={(event: FocusEvent) => { commitInput(index); emit('blur', event); validate('blur'); }} onKeydown={(event: KeyboardEvent) => { if (event.key === 'Escape') close(); if (event.key === 'Enter') { if (open.value) close(); else setOpen(true); } if (event.key === 'ArrowDown') { event.preventDefault(); setOpen(true); nextTick(() => floating.value?.querySelector<HTMLElement>('[role=gridcell][tabindex="0"]')?.focus()); } }} />
       </>
     );
     const clear = clearValue;
@@ -454,10 +458,16 @@ const createDatePicker = (inline: boolean) => defineComponent({
         firstDayOfWeek={props.firstDayOfWeek}
         cellClassName={props.cellClassName}
         defaultValue={props.defaultValue}
-        modelValue={!inline && props.showConfirm && draftValue.value !== null ? draftValue.value : inline && !isRange.value && !isMultiple.value && !hasTime.value ? draftValue.value ?? selected : selected}
+        modelValue={!inline && modelUpdatedWhileOpen.value && !isRange.value ? model.value : !inline && props.showConfirm && draftValue.value !== null ? draftValue.value : inline && !isRange.value && !isMultiple.value && !hasTime.value ? draftValue.value ?? selected : selected}
         type={panelType.value}
         disabledDate={props.disabledDate}
         onSelect={chooseCalendar}
+        onNavigate={(date: Date) => {
+          if (isMultiple.value || isRange.value) return;
+          const value = output(hasTime.value ? mergeDateTime(date, inline ? timeFor(0, rangeDraft.value[0]) : timeDraft.value) : date);
+          if (hasTime.value) rangeDraft.value = [value, null];
+          commit(value, true);
+        }}
         hoverValue={hoverPreview.value}
         onHover={(date: Date | null) => (hoverPreview.value = date)}
         onPanel-change={(date: Date, mode: 'month' | 'year', view: string) => movePanel(index, date, mode, view)}
@@ -477,10 +487,11 @@ const createDatePicker = (inline: boolean) => defineComponent({
     };
     const renderInlineTime = (index: number) => {
       const current = rangeDraft.value[index];
-      const prefix = isRange.value ? (index === 0 ? '开始' : '结束') : '';
+      const dateLabel = t(`el.datepicker.${isRange.value ? (index === 0 ? 'startDate' : 'endDate') : 'selectDate'}`);
+      const timeLabel = t(`el.datepicker.${isRange.value ? (index === 0 ? 'startTime' : 'endTime') : 'selectTime'}`);
       return <div class={panelNs.e('time')}>
-        <input aria-label={prefix + '日期'} value={formatDate(current, props.dateFormat || 'YYYY-MM-DD')} readonly={!props.editable} disabled={disabledOf()} onChange={(event: Event) => updateInlineInput(index, (event.target as HTMLInputElement).value, 'date')} />
-        <input aria-label={prefix + '时间'} value={formatDate(current, timePanelFormat.value)} readonly={!props.editable} disabled={disabledOf()} onChange={(event: Event) => updateInlineInput(index, (event.target as HTMLInputElement).value, 'time')} />
+        <input aria-label={dateLabel} value={formatDate(current, props.dateFormat || 'YYYY-MM-DD')} readonly={!props.editable} disabled={disabledOf()} onChange={(event: Event) => updateInlineInput(index, (event.target as HTMLInputElement).value, 'date')} />
+        <input aria-label={timeLabel} value={formatDate(current, timePanelFormat.value)} readonly={!props.editable} disabled={disabledOf()} onChange={(event: Event) => updateInlineInput(index, (event.target as HTMLInputElement).value, 'time')} />
         <TimePickerPanel
           value={timeFor(index, current)}
           format={timePanelFormat.value}
@@ -496,14 +507,15 @@ const createDatePicker = (inline: boolean) => defineComponent({
       if (!props.showFooter) return null;
       const showNow = props.showNow && !isRange.value && !isMultiple.value && (inline ? hasTime.value : props.type === 'date' || props.type === 'datetime');
       const showClear = inline && isRange.value && hasTime.value && props.clearable;
-      const showConfirm = props.showConfirm && (!inline || isMultiple.value || hasTime.value);
+      const showConfirm = props.showConfirm && (isMultiple.value || hasTime.value);
       if (inline && !showNow && !showClear && !showConfirm) return null;
-      const incomplete = inline && isRange.value && rangeDraft.value.some((item) => item == null);
+      const [start, end] = rangeDraft.value.map(toDate);
+      const incomplete = isRange.value && (!start || !end || start > end);
       return <div class={bem('footer')}>
-        {showNow && <button type='button' aria-label='现在' disabled={inline && disabledOf()} onClick={chooseNow}>现在</button>}
+        {showNow && <button type='button' aria-label={t('el.datepicker.now', 'Now')} disabled={inline && disabledOf()} onClick={chooseNow}>{t('el.datepicker.now', 'Now')}</button>}
         {!inline && renderShortcuts()}
-        {showClear && <button type='button' aria-label='清空' disabled={disabledOf()} onClick={clear}>清空</button>}
-        {showConfirm && <button type='button' aria-label='确认' disabled={inline && (incomplete || disabledOf())} onClick={confirm}>确认</button>}
+        {showClear && <button type='button' aria-label={t('el.datepicker.clear', 'Clear')} disabled={disabledOf()} onClick={clear}>{t('el.datepicker.clear', 'Clear')}</button>}
+        {showConfirm && <button type='button' aria-label={t('el.datepicker.confirm', 'OK')} disabled={incomplete || disabledOf()} onClick={confirm}>{t('el.datepicker.confirm', 'OK')}</button>}
       </div>;
     };
     if (inline) {
@@ -517,10 +529,19 @@ const createDatePicker = (inline: boolean) => defineComponent({
         }
       });
     } else {
+      watch(model, (value) => {
+        if (!open.value) return;
+        modelUpdatedWhileOpen.value = true;
+        draftValue.value = value;
+        const values = Array.isArray(value) ? value : [value];
+        rangeDraft.value = [values[0] ?? null, values[1] ?? null];
+        dateDraft.value = values.filter((item): item is DateValue => item != null);
+        timeDraft.value = timeFor(activeIndex.value, values[activeIndex.value]);
+      });
       onMounted(() => document.addEventListener('mousedown', onOutside));
       onBeforeUnmount(() => document.removeEventListener('mousedown', onOutside));
     }
-    expose({ focus: () => inputRef.value?.focus(), blur: () => inputRef.value?.blur(), handleOpen: () => { manualOpen.value = true; setOpen(true); }, handleClose: close });
+    expose({ focus: () => inputRef.value?.focus(), blur: () => inputRef.value?.blur(), handleOpen: () => setOpen(true), handleClose: close });
     return () => {
       const ids = baseId && getPickerIds(baseId.value, isRange.value, props.id, field?.id, field?.availableId);
       const value = model.value;
@@ -536,7 +557,7 @@ const createDatePicker = (inline: boolean) => defineComponent({
       if (!ids) return panel;
 
       const content = props.teleported && panel ? <Teleport to={position.target.value}>{panel}</Teleport> : panel;
-      return <span ref={root} class={[bem(), controlNs.m(props.size ?? field?.size?.() ?? form?.size?.() ?? config.value.size), isRange.value && 'is-range']}><div ref={reference}>{isRange.value ? <>{renderInput(ids, Array.isArray(value) ? value[0] : null, 0)}<span class={bem('separator')}>{props.rangeSeparator}</span>{renderInput(ids, Array.isArray(value) ? value[1] : null, 1)}</> : renderInput(ids, value as DateValue | null)}</div>{props.clearable && (Array.isArray(value) ? value.some((item) => item != null && !isEmptyValue(item)) : value != null) && <button type='button' class={bem('clear')} aria-label='清空' disabled={disabledOf() || props.readonly} onClick={clear}>{props.clearIcon ? <span class={bem('clear-icon')}>{renderIcon(props.clearIcon as string | Component, bem('icon'))}</span> : '×'}</button>}{content}</span>;
+      return <span ref={root} class={[bem(), controlNs.m(props.size ?? field?.size?.() ?? form?.size?.() ?? config.value.size), isRange.value && 'is-range']}><div ref={reference}>{isRange.value ? <>{renderInput(ids, Array.isArray(value) ? value[0] : null, 0)}<span class={bem('separator')}>{props.rangeSeparator}</span>{renderInput(ids, Array.isArray(value) ? value[1] : null, 1)}</> : renderInput(ids, value as DateValue | null)}</div>{props.clearable && (Array.isArray(value) ? value.some((item) => item != null && !isEmptyValue(item)) : value != null) && <button type='button' class={bem('clear')} aria-label={t('el.datepicker.clear', 'Clear')} disabled={disabledOf() || props.readonly} onClick={clear}>{props.clearIcon ? <span class={bem('clear-icon')}>{renderIcon(props.clearIcon as string | Component, bem('icon'))}</span> : '×'}</button>}{content}</span>;
     };
   }
 });

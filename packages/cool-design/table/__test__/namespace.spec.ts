@@ -1,3 +1,4 @@
+import '../../config-provider/__test__/with-zh-cn';
 import { mount } from '@vue/test-utils';
 import { h, nextTick, ref } from 'vue';
 import { expect, test } from 'vitest';
@@ -57,7 +58,7 @@ test('数组列的外置筛选面板响应最近 Provider 并保留复选草稿'
     )
   }, { attachTo: document.body });
   try {
-    await wrapper.get('button[aria-label="筛选标题"]').trigger('click');
+    await wrapper.get('button[aria-label="按 标题 过滤"]').trigger('click');
     const panel = document.querySelector<HTMLElement>('body > .user-filter')!;
     expect(panel.dataset.theme).toBe('dark');
     expect(panel.classList.contains('acme-theme-scope')).toBe(true);

@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import { computed, defineComponent, getCurrentInstance, inject, onBeforeUnmount, type PropType } from 'vue';
 import { useNamespace } from '../../hooks/use-namespace';
 import { carouselKey } from './context';
@@ -9,6 +10,7 @@ export default defineComponent({
     label: { type: [String, Number] as PropType<string | number>, default: '' }
   },
   setup(props, { slots }) {
+    const { t } = useLocale();
     const ns = useNamespace('carousel');
     const context = inject(carouselKey);
     if (!context) throw new Error('CarouselItem must be used inside Carousel.');
@@ -32,7 +34,7 @@ export default defineComponent({
         }
         role='group'
         aria-roledescription='slide'
-        aria-label={props.label !== '' ? String(props.label) : `第 ${index.value + 1} 张`}
+        aria-label={props.label !== '' ? String(props.label) : t('el.carousel.indicator', { index: index.value + 1 })}
         aria-hidden={isActive.value ? undefined : 'true'}>
         {slots.default?.()}
       </div>

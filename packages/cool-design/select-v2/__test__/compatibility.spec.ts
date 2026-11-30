@@ -64,7 +64,7 @@ test('语言切换与显式文案优先级', async () => {
   expect(doc().get('.i-select-v2__empty').text()).toBe('No data');
   locale.value = zhCn; await nextTick();
   expect(wrapper.get('input').attributes('placeholder')).toBe('请选择');
-  expect(doc().get('.i-select-v2__empty').text()).toBe('暂无数据');
+  expect(doc().get('.i-select-v2__empty').text()).toBe('无数据');
   custom.value = { placeholder: '自定义', noDataText: '没有选项' }; await nextTick();
   expect(wrapper.get('input').attributes('placeholder')).toBe('自定义');
   expect(doc().get('.i-select-v2__empty').text()).toBe('没有选项');

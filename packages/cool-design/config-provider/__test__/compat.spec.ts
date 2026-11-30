@@ -1,3 +1,4 @@
+import './with-zh-cn';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
 import { expect, test } from 'vitest';

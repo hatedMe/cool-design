@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import { defineComponent, onBeforeUnmount, onMounted, type PropType } from 'vue';
 import { useNamespace } from '../../hooks/use-namespace';
 import { useSize } from '../../hooks/use-size';
@@ -17,6 +18,7 @@ export default defineComponent({
   },
   emits: ['click', 'close'],
   setup(props, { emit, slots }) {
+    const { t } = useLocale();
     const ns = useNamespace('notification');
     const size = useSize();
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -66,7 +68,7 @@ export default defineComponent({
         {props.showClose && (
           <button
             type='button'
-            aria-label='关闭通知'
+            aria-label={t('el.common.closeNotification')}
             onClick={(event: MouseEvent) => {
               event.stopPropagation();
               emit('close');

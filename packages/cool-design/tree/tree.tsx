@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import {
   computed,
   defineComponent,
@@ -63,14 +64,14 @@ export default defineComponent({
     highlightCurrent: Boolean,
     filterNodeMethod: Function as PropType<TreeFilterMethod>,
     filterable: Boolean,
-    filterPlaceholder: { type: String, default: '请输入关键字进行过滤' },
+    filterPlaceholder: String,
     lazy: Boolean,
     load: Function as PropType<TreeLoadFunction>,
     draggable: Boolean,
     allowDrag: Function as PropType<TreeAllowDrag>,
     allowDrop: Function as PropType<TreeAllowDrop>,
     disabled: Boolean,
-    emptyText: { type: String, default: '暂无数据' },
+    emptyText: String,
     renderAfterExpand: { type: Boolean, default: true },
     renderContent: Function as PropType<TreeRenderContent>
   },
@@ -90,6 +91,7 @@ export default defineComponent({
     'node-drop'
   ],
   setup(props, { emit, slots, expose }) {
+    const { t } = useLocale();
     const ns = useNamespace('tree');
     const bem = createBEM(ns.b);
     const instance = getCurrentInstance();
@@ -1120,7 +1122,7 @@ export default defineComponent({
           )}
           {node.loading && (
             <div class={bem('children')}>
-              <span class={bem('loading-text')}>加载中...</span>
+              <span class={bem('loading-text')}>{t('el.common.loading')}</span>
             </div>
           )}
         </div>
@@ -1137,8 +1139,8 @@ export default defineComponent({
               class={bem('filter')}
               type="text"
               value={filterQuery.value}
-              placeholder={props.filterPlaceholder}
-              aria-label={props.filterPlaceholder}
+              placeholder={(props.filterPlaceholder ?? t('el.transfer.filterPlaceholder'))}
+              aria-label={(props.filterPlaceholder ?? t('el.transfer.filterPlaceholder'))}
               disabled={props.disabled}
               onInput={(event: Event) => {
                 filterQuery.value = (event.target as HTMLInputElement).value;
@@ -1146,7 +1148,7 @@ export default defineComponent({
             />
           )}
           {isEmpty
-            ? slots.empty?.() ?? <div class={bem('empty')}>{props.emptyText}</div>
+            ? slots.empty?.() ?? <div class={bem('empty')}>{(props.emptyText ?? t('el.tree.emptyText'))}</div>
             : visibleRoots.map((node) => renderNode(node))}
         </div>
       );

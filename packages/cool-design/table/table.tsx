@@ -16,7 +16,7 @@ import {
   type PropType
 } from 'vue';
 import Checkbox from '../checkbox';
-import { overlayKey, useConfig } from '../config-provider/context';
+import { overlayKey, useConfig, useLocale } from '../config-provider/context';
 import Tooltip from '../tooltip';
 import { useNamespace } from '../../hooks/use-namespace';
 import { createBEM } from '../../../src/utils/create';
@@ -74,7 +74,7 @@ export const tableProps = {
   loading: Boolean,
   height: { type: [String, Number] as PropType<string | number>, default: undefined },
   maxHeight: { type: [String, Number] as PropType<string | number>, default: undefined },
-  emptyText: { type: String, default: '没有符合条件的数据' },
+  emptyText: String,
   stripe: Boolean,
   border: Boolean,
   showHeader: { type: Boolean, default: true },
@@ -85,7 +85,7 @@ export const tableProps = {
   tableLayout: { type: String as PropType<'fixed' | 'auto'>, default: 'fixed' },
   showOverflowTooltip: { type: [Boolean, Object] as PropType<boolean | TableOverflowTooltipOptions>, default: undefined },
   showSummary: Boolean,
-  sumText: { type: String, default: '合计' },
+  sumText: String,
   summaryMethod: { type: Function as PropType<TableSummaryMethod>, default: undefined },
   spanMethod: { type: Function as PropType<TableSpanMethod>, default: undefined },
   rowClassName: { type: [String, Function] as PropType<TableRowClassName>, default: undefined },
@@ -96,7 +96,7 @@ export const tableProps = {
   lazy: Boolean,
   load: { type: Function as PropType<TableLoadMethod>, default: undefined },
   resizable: { type: Boolean, default: true },
-  allowDragLastColumn: Boolean,
+  allowDragLastColumn: { type: Boolean, default: true },
   tooltipFormatter: { type: Function as PropType<TableTooltipFormatter>, default: undefined },
   rowStyle: { type: [Object, Function] as PropType<TableRowStyle>, default: undefined },
   cellClassName: { type: [String, Function] as PropType<TableCellClassName>, default: undefined },
@@ -115,7 +115,7 @@ export const tableProps = {
   scrollbarAlwaysOn: Boolean,
   scrollbarTabindex: { type: Number, default: undefined },
   flexible: Boolean,
-  nativeScrollbar: { type: Boolean, default: true },
+  nativeScrollbar: { type: Boolean, default: false },
   preserveExpandedContent: Boolean,
   tooltipEffect: String,
   tooltipOptions: Object as PropType<TableOverflowTooltipOptions>,
@@ -151,6 +151,7 @@ export default defineComponent({
     'scroll'
   ],
   setup(props, { emit, slots, expose }) {
+    const { t } = useLocale();
     const config = useConfig();
     const ns = useNamespace('table');
     const bem = createBEM(ns.b);
@@ -879,7 +880,7 @@ export default defineComponent({
     const sums = computed<Array<string | number>>(() => {
       if (props.summaryMethod) return props.summaryMethod({ columns: visibleLeaves.value, data: props.data });
       return visibleLeaves.value.map((column, i) => {
-        if (i === 0) return props.sumText;
+        if (i === 0) return props.sumText ?? t('el.table.sumText');
         const field = fieldOf(column);
         if (!field) return 'N/A';
         const values = props.data.map((row) => (row as Record<string, unknown>)[field]);
@@ -1112,7 +1113,7 @@ export default defineComponent({
         <>
           {kind === 'selection' ? (
             <Checkbox
-              aria-label='选择当前页全部'
+              aria-label={t('el.table.selectAllLabel')}
               modelValue={allSelected.value}
               indeterminate={someViewSelected.value && !allSelected.value}
               disabled={props.loading || !visibleRows.value.length}
@@ -1123,7 +1124,7 @@ export default defineComponent({
               {kind === 'default' && column.sortable ? (
                 <>
                   {column.renderHeader && label}
-                  <button type='button' aria-label={`排序${titleOf(column)}`} onClick={() => cycleSort(column)}>
+                  <button type='button' aria-label={t('el.table.sortLabel', { column: titleOf(column) })} onClick={() => cycleSort(column)}>
                     {!column.renderHeader && label}{' '}
                     <span aria-hidden='true'>{!active ? '↕' : sortState.value!.order === 'ascending' ? '↑' : '↓'}</span>
                   </button>
@@ -1139,7 +1140,7 @@ export default defineComponent({
                       [bem('filter-trigger')]: true,
                       'is-active': (activeFilters.value[filterKey] ?? []).length > 0
                     }}
-                    aria-label={`筛选${titleOf(column)}`}
+                    aria-label={t('el.table.filterLabel', { column: titleOf(column) })}
                     aria-expanded={openFilter.value === filterKey}
                     onClick={(event: MouseEvent) => {
                       event.stopPropagation();
@@ -1167,7 +1168,7 @@ export default defineComponent({
                         style={[filterTheme.value.style ?? {}, filterPosition.style.value]}
                         data-placement={filterPosition.placement.value}
                         role='dialog'
-                        aria-label={`${titleOf(column)}筛选`}
+                        aria-label={t('el.table.filterLabel', { column: titleOf(column) })}
                         onClick={stop}>
                         {column.filterMultiple === false ? (
                           column.filters.map((opt, i) => (
@@ -1199,13 +1200,13 @@ export default defineComponent({
                             ))}
                             <div class={bem('filter-actions')}>
                               <button type='button' onClick={() => commitFilter(column, [])}>
-                                重置
+                                {t('el.table.resetFilter')}
                               </button>
                               <button
                                 type='button'
                                 class='is-primary'
                                 onClick={() => commitFilter(column, draftFilters.value)}>
-                                确定
+                                {t('el.table.confirmFilter')}
                               </button>
                             </div>
                           </>
@@ -1264,7 +1265,7 @@ export default defineComponent({
                           rowspan={headerRows.value.length > 1 ? headerRows.value.length : undefined}
                           style={{ ...columnStyle(selectionColumn, 0), ...headerCellStyleOf(0, selectionColumn, 0) }}>
                           <Checkbox
-                            aria-label='选择当前页全部'
+                            aria-label={t('el.table.selectAllLabel')}
                             modelValue={allSelected.value}
                             indeterminate={someViewSelected.value && !allSelected.value}
                             disabled={props.loading || !visibleRows.value.length}
@@ -1328,7 +1329,7 @@ export default defineComponent({
                                 role='separator'
                                 tabindex={props.loading ? undefined : 0}
                                 aria-orientation='horizontal'
-                                aria-label={`调整${titleOf(cell.column)}列宽`}
+                                aria-label={t('el.common.resizeColumn', { column: titleOf(cell.column) })}
                                 aria-valuenow={resizeWidthOf(cell.column)}
                                 onMousedown={(event: MouseEvent) => startResize(event, cell.column)}
                                 onClick={stop}
@@ -1409,7 +1410,7 @@ export default defineComponent({
                               <input
                                 class={bem('editor')}
                                 value={editingDraft.value}
-                                aria-label={`编辑${titleOf(column)}`}
+                                aria-label={t('el.common.edit', { column: titleOf(column) })}
                                 ref={(el: unknown) => {
                                   if (el instanceof HTMLInputElement) el.focus();
                                 }}
@@ -1452,7 +1453,7 @@ export default defineComponent({
                             onMouseleave={(event: MouseEvent) => onCellMouseLeave(event, row, column)}>
                             {kind === 'selection' ? (
                               <Checkbox
-                                aria-label={`选择第 ${index + 1} 行`}
+                                aria-label={t('el.table.selectRowLabel')}
                                 modelValue={selected.value.includes(key(row))}
                                 indeterminate={halfKeys.value.has(key(row)) && !selected.value.includes(key(row))}
                                 disabled={props.loading || !selectableOf(row, index)}
@@ -1466,7 +1467,7 @@ export default defineComponent({
                                 class={bem('expand-toggle')}
                                 disabled={!canExpandDetail(row)}
                                 aria-expanded={detailExpanded(row)}
-                                aria-label={detailExpanded(row) ? '收起行' : '展开行'}
+                                aria-label={detailExpanded(row) ? t('el.table.collapseRowLabel') : t('el.table.expandRowLabel')}
                                 onClick={(event: MouseEvent) => {
                                   stop(event);
                                   toggleRowExpansion(row);
@@ -1498,7 +1499,7 @@ export default defineComponent({
                                     class={bem('expand-toggle')}
                                     disabled={loadingKeys.value.includes(key(row))}
                                     aria-expanded={treeExpandedKeys.value.includes(key(row))}
-                                    aria-label={treeExpandedKeys.value.includes(key(row)) ? '收起子行' : '展开子行'}
+                                    aria-label={treeExpandedKeys.value.includes(key(row)) ? t('el.common.collapseChildren') : t('el.common.expandChildren')}
                                     onClick={(event: MouseEvent) => {
                                       event.stopPropagation();
                                       toggleTreeNode(row);
@@ -1549,7 +1550,7 @@ export default defineComponent({
                 {!visibleRows.value.length && !props.loading && (
                   <tr>
                     <td class={bem('empty')} colspan={renderColumns.value.length}>
-                      {slots.empty?.() ?? <Empty description={props.emptyText} />}
+                      {slots.empty?.() ?? <Empty description={props.emptyText ?? t('el.table.emptyText')} />}
                     </td>
                   </tr>
                 )}

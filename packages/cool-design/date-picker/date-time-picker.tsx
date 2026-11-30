@@ -32,7 +32,7 @@ export default defineComponent({
     emptyValues: Array as PropType<unknown[]>,
     valueOnClear: { type: [String, Number, Boolean, Date, Array, Function] as PropType<DateModelValue | boolean | (() => unknown)>, default: undefined },
     defaultTime: { type: [Object, Array] as PropType<DateModelValue>, default: null },
-    showConfirm: Boolean,
+    showConfirm: { type: Boolean, default: true },
     automaticDropdown: { type: Boolean, default: true },
     showNow: { type: Boolean, default: true },
     showWeekNumber: Boolean,

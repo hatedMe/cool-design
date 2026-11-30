@@ -46,7 +46,7 @@ const value = ref<DatePickerPanelModelValue>(null);
 | `editable` | 允许手动编辑日期时间输入框 | `boolean` | `true` |
 | `clearable` | 在日期时间范围底栏显示清空按钮 | `boolean` | `true` |
 | `show-footer` | 多选、日期时间及日期时间范围模式允许显示底栏 | `boolean` | `false` |
-| `show-confirm` | 在支持底栏的模式中显示确认按钮。完整选择会更新模型 | `boolean` | `false` |
+| `show-confirm` | 在日期时间和多选模式显示确认按钮；选择即更新绑定值 | `boolean` | `true` |
 | `show-now` | 在单值日期时间底栏显示现在按钮 | `boolean` | `true` |
 | `show-week-number` | 显示周数 | `boolean` | `false` |
 | `is-range` | 启用范围选择 | `boolean` | `false` |

@@ -1,3 +1,4 @@
+import '../../config-provider/__test__/with-zh-cn';
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import { expect, test, vi } from 'vitest';

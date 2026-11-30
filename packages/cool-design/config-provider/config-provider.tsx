@@ -50,7 +50,7 @@ export default defineComponent({
     }));
     const host = ref<HTMLElement>();
     const instance = getCurrentInstance();
-    if (instance && !inject(configKey, undefined)) onBeforeUnmount(registerAppConfig(instance.appContext, config));
+    if (instance && inject(configKey, undefined) === instance.appContext.provides[configKey as symbol]) onBeforeUnmount(registerAppConfig(instance.appContext, config));
     provide(configKey, config);
     provide(namespaceKey, namespace);
     provide(

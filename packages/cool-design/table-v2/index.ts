@@ -27,11 +27,13 @@ export type {
   TableV2RowExpandParams,
   TableV2RowHeight,
   TableV2RowParams,
+  TableV2RowSlotParams,
   TableV2RowsRenderedParams,
   TableV2ScrollOptions,
   TableV2ScrollStrategy,
   TableV2Slots,
   TableV2SortBy,
   TableV2SortOrder,
+  TableV2SortParams,
   TableV2SortState
 } from './types';

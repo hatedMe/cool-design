@@ -29,7 +29,7 @@ import { ConfigProvider, en } from 'cool-design/config-provider';
 | theme     | 主题：`light` / `dark`        | `string`                       | 继承父级，根级 `light` |
 | size      | 尺寸：`small` / `default` / `large` | `string`                  | 继承父级，根级 `default` |
 | theme-vars | CSS 变量，使用完整变量名      | `Record<string, string>`       | 与父级变量合并         |
-| locale | 语言对象，兼容 Element Plus 的 `{ name, el }` 结构 | `Language` | 继承父级，根级中文 |
+| locale | 语言对象，采用 `{ name, el }` 结构 | `Language` | 继承父级，根级 `en` |
 | z-index | `useZIndex` 使用的基础层级 | `number` | 继承父级，根级 `2000` |
 | empty-values | `useEmptyValues` 使用的空值集合 | `unknown[]` | 继承父级，未配置时 `['', undefined, null]` |
 | value-on-clear | 清空后的值，每次实际清空时调用函数一次，函数形式可返回 `undefined` | `string / number / boolean / null / (() => unknown)` | 继承父级，根级 `undefined` |
@@ -42,7 +42,7 @@ import { ConfigProvider, en } from 'cool-design/config-provider';
 
 ### 组件配置字段
 
-字段基于 Element Plus `2.14.8`。嵌套 Provider 逐字段继承，更新配置会重算后代组件的默认值。组件自身的属性优先，包括显式的 `false` 和 `0`。
+各组件配置如下。嵌套 Provider 逐字段继承，更新配置会重算后代组件的默认值。组件自身的属性优先，包括显式的 `false` 和 `0`。
 
 | 配置 | 可选字段 |
 | --- | --- |
@@ -80,7 +80,7 @@ import { ConfigProvider, en } from 'cool-design/config-provider';
 
 ### 语言与支持范围
 
-从 `cool-design/config-provider` 可导入 `zhCn`、`en` 和 `useLocale`。内置语言对象仅包含 Select、Table、ColorPicker、Empty 的基础文案；也可以直接传入 Element Plus 的语言对象。`useLocale().t('el.select.placeholder', '请选择')` 按路径读取字符串，缺失路径使用后备文案。具体组件须调用该工具才会响应语言切换。
+从 `cool-design/config-provider` 可导入 `zhCn`、`en` 和 `useLocale`，也可以传入符合 `Language` 类型的自定义语言对象。用户传入的词条优先；中英文包缺少本项目扩展词条时，按 `name` 回退到同名内置语言。其他语言缺失的词条使用显式后备文案或英文，避免组件显示内部翻译键。`useLocale().t('el.select.placeholder', '请选择')` 按路径读取字符串，`t('el.pagination.total', { total: 12 })` 支持占位符。未知路径在没有任何后备时返回路径本身。
 
 ### 自定义 CSS 前缀
 
@@ -205,4 +205,15 @@ createPage({
 
 ### 实验配置
 
-`experimental-features` 的类型为 `Record<string, never>`，默认为未设置，支持嵌套继承。Element Plus `2.14.8` 的该配置仍为空的预留接口，没有可启用的实验功能；不会虚构开关或改变 SelectV2 行为。
+`experimental-features` 的类型为 `Record<string, never>`，默认为未设置，支持嵌套继承。该配置是预留接口，目前没有可启用的实验功能，不会改变 SelectV2 行为。
+
+### 全局安装配置与国际化
+
+`app.use(CoolDesign, options)` 接受 `Partial<Config>`，包括 `size`、`namespace`、`zIndex`、`locale` 及组件配置。配置仅作用于当前应用；嵌套 `ConfigProvider` 继承安装配置并覆盖显式字段。应用绑定的消息服务读取该应用当前配置，卸载顶层 Provider 后恢复安装配置。
+
+```ts
+import CoolDesign, { zhCn } from 'cool-design'
+app.use(CoolDesign, { size: 'small', zIndex: 3000, locale: zhCn })
+```
+
+默认语言为 `en`，可从根入口或 `cool-design/config-provider` 导入 `en` 和 `zhCn`。组件内置文案随 `locale` 更新；显式传入文案或插槽优先。`useLocale().t(path, { total: 10 })` 支持 `{total}` 占位符，第二参数传字符串时作为缺失词条的后备文案。

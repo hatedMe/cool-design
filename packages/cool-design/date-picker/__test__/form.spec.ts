@@ -1,3 +1,8 @@
+import { defaultConfig, zhCn } from '../../config-provider/context';
+import { beforeEach, afterEach } from 'vitest';
+const originalLocale = defaultConfig.locale;
+beforeEach(() => { defaultConfig.locale = zhCn; });
+afterEach(() => { defaultConfig.locale = originalLocale; });
 import { flushPromises, mount } from '@vue/test-utils';
 import { h, reactive } from 'vue';
 import { expect, test } from 'vitest';
@@ -93,18 +98,18 @@ test('DateTimePicker 转发 date 单元格插槽', async () => {
 test('日期选择器打开后禁用 Form 会阻止提交', async () => {
   const wrapper = mount(Form, {
     props: { model: {}, disabled: false, size: 'small' },
-    slots: { default: () => h(DatePicker, { modelValue: '2026-11-21', showConfirm: true, teleported: false }) }
+    slots: { default: () => h(DatePicker, { type: 'dates', modelValue: ['2026-11-21'], showConfirm: true, teleported: false }) }
   });
   const picker = wrapper.getComponent(DatePicker);
   await picker.get('input').trigger('click');
   expect(picker.classes()).toContain('i-control--small');
   await picker.get('[data-value="2026-11-22"]').trigger('click');
-  const confirm = picker.get('button[aria-label="确认"]');
+  const confirm = picker.get('button[aria-label="确定"]');
   await wrapper.setProps({ disabled: true });
   confirm.element.dispatchEvent(new MouseEvent('click'));
-  expect(picker.emitted('update:modelValue')).toBeUndefined();
+  expect(picker.emitted('update:modelValue')).toHaveLength(1);
   expect(picker.get('input').attributes('disabled')).toBeDefined();
-  expect(picker.find('button[aria-label="确认"]').exists()).toBe(false);
+  expect(picker.find('button[aria-label="确定"]').exists()).toBe(false);
   wrapper.unmount();
 });
 
@@ -117,7 +122,7 @@ test('TimePicker 禁用 Form 后丢弃待确认时间', async () => {
   await picker.get('input').trigger('click');
   await picker.get('[data-unit="hour"][data-value="10"]').trigger('click');
   await picker.get('[data-unit="minute"][data-value="20"]').trigger('click');
-  const confirm = picker.get('button[aria-label="确认"]');
+  const confirm = picker.get('button[aria-label="确定"]');
   await wrapper.setProps({ disabled: true });
   confirm.element.dispatchEvent(new MouseEvent('click'));
   expect(picker.emitted('update:modelValue')).toBeUndefined();

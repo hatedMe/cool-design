@@ -1,3 +1,4 @@
+import '../../config-provider/__test__/with-zh-cn';
 import { flushPromises, mount } from '@vue/test-utils';
 import { defineComponent, h, reactive } from 'vue';
 import { describe, expect, test } from 'vitest';
@@ -122,7 +123,7 @@ describe('Transfer', () => {
     expect(wrapper.emitted('left-check-change')).toBeUndefined();
     await selectAll(wrapper, 0).trigger('change');
     expect(wrapper.emitted('left-check-change')).toEqual([[[1, 2, 3], [1, 2, 3]]]);
-    expect(countText(wrapper, 0)).toBe('3/4');
+    expect(countText(wrapper, 0)).toBe('已选 3/4 项');
     await toRight(wrapper).trigger('click');
     expect(wrapper.emitted('change')).toEqual([[[1, 2, 3], 'right', [1, 2, 3]]]);
   });
@@ -131,25 +132,25 @@ describe('Transfer', () => {
     const wrapper = mount(Transfer, {
       props: { modelValue: [2], data: basicData(), leftDefaultChecked: [1, 2], rightDefaultChecked: [2] }
     });
-    expect(countText(wrapper, 0)).toBe('1/3');
-    expect(countText(wrapper, 1)).toBe('1/1');
+    expect(countText(wrapper, 0)).toBe('已选 1/3 项');
+    expect(countText(wrapper, 1)).toBe('已选 1/1 项');
     expect(toRight(wrapper).attributes('disabled')).toBeUndefined();
     expect(toLeft(wrapper).attributes('disabled')).toBeUndefined();
   });
 
   test('全选半选状态与计数', async () => {
     const wrapper = mount(Transfer, { props: { modelValue: [], data: basicData() } });
-    expect(countText(wrapper, 0)).toBe('4');
+    expect(countText(wrapper, 0)).toBe('共 4 项');
     const all = selectAll(wrapper, 0);
     await itemsOf(wrapper, 0)[0].get('input').setValue(true);
     expect((all.element as HTMLInputElement).indeterminate).toBe(true);
-    expect(countText(wrapper, 0)).toBe('1/4');
+    expect(countText(wrapper, 0)).toBe('已选 1/4 项');
     await all.trigger('change');
-    expect(countText(wrapper, 0)).toBe('3/4');
+    expect(countText(wrapper, 0)).toBe('已选 3/4 项');
     expect((all.element as HTMLInputElement).indeterminate).toBe(false);
     expect((all.element as HTMLInputElement).checked).toBe(true);
     await all.trigger('change');
-    expect(countText(wrapper, 0)).toBe('4');
+    expect(countText(wrapper, 0)).toBe('共 4 项');
   });
 
   test('搜索过滤与无匹配文案', async () => {
@@ -400,7 +401,7 @@ test('bounds both virtual panels while select-all uses all filtered data', async
   });
   expect(wrapper.findAll('[role="option"]').length).toBeLessThan(60);
   await wrapper.findAll('.i-transfer__select-all')[0].setValue(true);
-  expect(wrapper.findAll('.i-transfer__count')[0].text()).toBe('2000/2000');
+  expect(wrapper.findAll('.i-transfer__count')[0].text()).toBe('已选 2000/2000 项');
 });
 
 test.each([false, true])('普通与虚拟面板兼容两种渲染函数 (%s)', async (virtualScroll) => {
@@ -415,18 +416,18 @@ test.each([false, true])('普通与虚拟面板兼容两种渲染函数 (%s)', a
 test('两侧替换默认数组只同步有效键，搜索和移动保留正确计数', async () => {
   const wrapper = mount(Transfer, { props: { data: basicData(), modelValue: [3], filterable: true } });
   await wrapper.setProps({ leftDefaultChecked: [1, 3, 4], rightDefaultChecked: [1, 3] });
-  expect(countText(wrapper, 0)).toBe('1/3');
-  expect(countText(wrapper, 1)).toBe('1/1');
+  expect(countText(wrapper, 0)).toBe('已选 1/3 项');
+  expect(countText(wrapper, 1)).toBe('已选 1/1 项');
   expect(wrapper.emitted('left-check-change')).toBeUndefined();
   expect(wrapper.emitted('right-check-change')).toBeUndefined();
   await panels(wrapper)[0].get('.i-transfer__filter').setValue('选项二');
-  expect(countText(wrapper, 0)).toBe('1/3');
+  expect(countText(wrapper, 0)).toBe('已选 1/3 项');
   await selectAll(wrapper, 0).trigger('change');
   await selectAll(wrapper, 0).trigger('change');
   expect(wrapper.emitted('left-check-change')).toEqual([[[1, 2], [2]], [[1], [2]]]);
   await toRight(wrapper).trigger('click');
   expect(wrapper.emitted('change')).toEqual([[[1, 3], 'right', [1]]]);
-  expect(countText(wrapper, 0)).toBe('3');
+  expect(countText(wrapper, 0)).toBe('共 3 项');
 });
 
 test('等值默认集合与顺序变化保留两侧用户选择，原地更新按新集合生效', async () => {
@@ -439,12 +440,12 @@ test('等值默认集合与顺序变化保留两侧用户选择，原地更新�
   await itemsOf(wrapper, 1)[2].get('input').setValue(true);
   keys.reverse();
   await wrapper.setProps({ rightDefaultChecked: [5, 4] });
-  expect(countText(wrapper, 0)).toBe('3/3');
-  expect(countText(wrapper, 1)).toBe('3/3');
+  expect(countText(wrapper, 0)).toBe('已选 3/3 项');
+  expect(countText(wrapper, 1)).toBe('已选 3/3 项');
   keys.pop();
   await wrapper.setProps({ rightDefaultChecked: [5] });
-  expect(countText(wrapper, 0)).toBe('1/3');
-  expect(countText(wrapper, 1)).toBe('1/3');
+  expect(countText(wrapper, 0)).toBe('已选 1/3 项');
+  expect(countText(wrapper, 1)).toBe('已选 1/3 项');
   expect(wrapper.emitted('left-check-change')).toHaveLength(1);
   expect(wrapper.emitted('right-check-change')).toHaveLength(1);
 });

@@ -2,7 +2,7 @@
 
 ### 介绍
 
-分步骤聚焦页面元素的引导组件。支持 Element Plus 风格的 TourStep 声明、受控步骤、目标聚光、浮层样式和按钮定制。
+分步骤聚焦页面元素的引导组件。支持 TourStep 声明、受控步骤、目标聚光、浮层样式和按钮定制。
 
 ## 基础用法
 
@@ -42,14 +42,14 @@ const current = ref(0);
 | show-close | 显示关闭按钮 | `boolean` | `true` |
 | close-icon | 关闭图标 | `string` / `Component` | — |
 | content-style | 内容面板样式，步骤配置优先 | `CSSProperties` | — |
-| z-index | 遮罩基础层级，内容面板在其上 | `number` | `2000` |
+| z-index | 遮罩基础层级，内容面板在其上 | `number` | `2001` |
 | gap | 聚光留白，可分别指定水平/垂直 offset 和圆角 | `number` / `{ offset?: number \| [number, number]; radius?: number }` | 本库为 `10` |
 | append-to | 浮层挂载容器 | `string` / `HTMLElement` | 最近 Provider 的浮层宿主，缺省为 `body` |
 | close-on-press-escape | Escape 关闭引导 | `boolean` | `true` |
 | target-area-clickable | 聚光区域是否允许指针操作 | `boolean` | `true` |
 | scroll-into-view-options | 切换步骤时滚动目标；`false` 关闭，`true` 使用浏览器默认 | `boolean` / `ScrollIntoViewOptions` | 使用浏览器默认 |
 
-`gap` 的本库默认值为数字 `10`，与 Element Plus `2.14.8` 的 `{ offset: 6, radius: 2 }` 不同。需要对应留白时请显式传入对象。
+`gap` 默认值为数字 `10`。需要分别控制留白和圆角时，可显式传入对象，例如 `{ offset: 6, radius: 2 }`。
 
 ### Tour 扩展属性
 
@@ -109,3 +109,5 @@ const current = ref(0);
 | `go(index: number)` | 跳转至有效范围内的步骤 |
 | `prev()` | 上一步 |
 | `next()` | 下一步；末步触发完成 |
+
+内置文案默认使用英文，可通过 `ConfigProvider` 的 `locale` 切换为 `zhCn`，显式文案属性和插槽优先于语言包。

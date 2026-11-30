@@ -2,7 +2,7 @@ import { Teleport, computed, defineComponent, h, inject, markRaw, nextTick, onBe
 import { useNamespace } from '../../hooks/use-namespace';
 import { useId } from '../../hooks/use-id';
 import { createBEM } from '../../../src/utils/create';
-import { useConfig, type Size } from '../config-provider/context';
+import { useConfig, useLocale, type Size } from '../config-provider/context';
 import { useEmptyValues } from '../../hooks/use-empty-values';
 import { fieldDescription, formKey, useFieldControl } from '../form/context';
 import { useFloating, useFloatingTheme, type FloatingOptions, type Placement } from '../../../src/utils/use-floating';
@@ -55,6 +55,7 @@ export default defineComponent({
     const bem = createBEM(ns.b);
     const controlNs = useNamespace('control');
     const config = useConfig();
+    const { t } = useLocale();
     const field = useFieldControl(() => range.value ? undefined : inputRefs.value[0]?.id);
     const form = inject(formKey, undefined);
     const disabledOf = () => props.disabled || !!(field?.disabled?.() ?? form?.disabled?.());
@@ -266,10 +267,10 @@ export default defineComponent({
       const panel = open.value ? (
         <div ref={floating} id={ids.panelId} role='dialog' class={[bem('dropdown'), panelTheme.value.scopeClass, props.popperClass]} data-theme={panelTheme.value.theme} style={[panelTheme.value.style ?? {}, position.style.value, props.popperStyle as Record<string, string>]}>
           {props.arrowControl && <div class={bem('arrows')}>
-            {(['hour', 'minute', 'second'] as TimeUnit[]).filter((unit) => props.format.includes(unit === 'hour' ? 'HH' : unit === 'minute' ? 'mm' : 'ss')).map((unit) => <><button type='button' aria-label={`增加${unit === 'hour' ? '小时' : unit === 'minute' ? '分钟' : '秒'}`} onClick={() => choose(unit, Math.min(unit === 'hour' ? 23 : 59, draft.value[unit] + 1))}>↑</button><button type='button' aria-label={`减少${unit === 'hour' ? '小时' : unit === 'minute' ? '分钟' : '秒'}`} onClick={() => choose(unit, Math.max(0, draft.value[unit] - 1))}>↓</button></>)}
+            {(['hour', 'minute', 'second'] as TimeUnit[]).filter((unit) => props.format.includes(unit === 'hour' ? 'HH' : unit === 'minute' ? 'mm' : 'ss')).map((unit) => <><button type='button' aria-label={t(`el.timepicker.increase${unit[0].toUpperCase()}${unit.slice(1)}`, `Increase ${unit}`)} onClick={() => choose(unit, Math.min(unit === 'hour' ? 23 : 59, draft.value[unit] + 1))}>↑</button><button type='button' aria-label={t(`el.timepicker.decrease${unit[0].toUpperCase()}${unit.slice(1)}`, `Decrease ${unit}`)} onClick={() => choose(unit, Math.max(0, draft.value[unit] - 1))}>↓</button></>)}
           </div>}
           <TimePickerPanel value={draft.value} format={props.format} disabledHours={props.disabledHours} disabledMinutes={props.disabledMinutes} disabledSeconds={props.disabledSeconds} onSelect={choose} />
-          {props.showConfirm && <div class={bem('footer')}><button type='button' aria-label='确认' onClick={confirm}>确认</button><button type='button' aria-label='取消' onClick={cancel}>取消</button></div>}
+          {props.showConfirm && <div class={bem('footer')}><button type='button' aria-label={t('el.datepicker.confirm', 'OK')} onClick={confirm}>{t('el.datepicker.confirm', 'OK')}</button><button type='button' aria-label={t('el.datepicker.cancel', 'Cancel')} onClick={cancel}>{t('el.datepicker.cancel', 'Cancel')}</button></div>}
         </div>
       ) : null;
       const content = props.teleported && panel ? <Teleport to={position.target.value}>{panel}</Teleport> : panel;
@@ -277,7 +278,7 @@ export default defineComponent({
       return (
         <span ref={root} class={[bem(), controlNs.m(props.size ?? field?.size?.() ?? form?.size?.() ?? config.value.size), range.value && 'is-range']}>
           {range.value ? <><div ref={reference}>{props.prefixIcon && <span class={bem('prefix-icon')}>{renderIcon(props.prefixIcon as string | Component, bem('icon'))}</span>}{renderInput(ids, Array.isArray(value) ? value[0] : null, 0)}</div><span class={bem('separator')}>{props.rangeSeparator}</span><div>{renderInput(ids, Array.isArray(value) ? value[1] : null, 1)}</div></> : <div ref={reference}>{props.prefixIcon && <span class={bem('prefix-icon')}>{renderIcon(props.prefixIcon as string | Component, bem('icon'))}</span>}{renderInput(ids, value as DateValue | null)}</div>}
-          {props.clearable && (range.value ? Array.isArray(value) && value.some((item) => item != null && !isEmptyValue(item)) : value != null) && <button type='button' class={bem('clear')} disabled={disabledOf() || props.readonly} aria-label='清空' onClick={() => clear()}>{props.clearIcon ? <span class={bem('clear-icon')}>{renderIcon(props.clearIcon as string | Component, bem('icon'))}</span> : '×'}</button>}
+          {props.clearable && (range.value ? Array.isArray(value) && value.some((item) => item != null && !isEmptyValue(item)) : value != null) && <button type='button' class={bem('clear')} disabled={disabledOf() || props.readonly} aria-label={t('el.datepicker.clear', 'Clear')} onClick={() => clear()}>{props.clearIcon ? <span class={bem('clear-icon')}>{renderIcon(props.clearIcon as string | Component, bem('icon'))}</span> : '×'}</button>}
           {content}
         </span>
       );

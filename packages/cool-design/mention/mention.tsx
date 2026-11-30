@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import {
   computed,
   defineComponent,
@@ -62,6 +63,7 @@ export default defineComponent({
   },
   emits: ['update:modelValue', 'change', 'input', 'search', 'select', 'whole-remove', 'focus', 'blur', 'clear'],
   setup(props, { emit, slots, expose }) {
+    const { t } = useLocale();
     const field = useField();
     const form = inject(formKey, undefined);
     const config = useConfig();
@@ -264,7 +266,7 @@ export default defineComponent({
           ]}>
           {h(props.type === 'textarea' ? 'textarea' : 'input', shared)}
           {props.clearable && props.modelValue && !isDisabled() && (
-            <button type='button' class={ns.e('clear')} aria-label='清空' onClick={clear}>
+            <button type='button' class={ns.e('clear')} aria-label={t('el.common.clear')} onClick={clear}>
               ×
             </button>
           )}
@@ -279,9 +281,9 @@ export default defineComponent({
               <div class={ns.e('list')}>
                 {slots.header?.()}
                 {props.loading && (
-                  <div class={ns.e('loading')}>{slots.loading?.() ?? '加载中…'}</div>
+                  <div class={ns.e('loading')}>{slots.loading?.() ?? t('el.common.loading')}</div>
                 )}
-                {!props.loading && !list.length && <div class={ns.e('empty')}>暂无数据</div>}
+                {!props.loading && !list.length && <div class={ns.e('empty')}>{t('el.common.noData')}</div>}
                 {!props.loading &&
                   list.map((option, index) => (
                     <div

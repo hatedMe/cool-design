@@ -8,4 +8,5 @@ export interface SelectInstance {
 }
 export const Select = withInstall<typeof Component, SelectInstance>(Component);
 export default Select;
+export type SelectProps = InstanceType<typeof Component>['$props'];
 export type { SelectRemoteOption, SelectPropsMapping, SelectTagType } from './select';

@@ -20,7 +20,7 @@ const oppositeDirection = {
   right: 'left'
 } as const;
 
-// 浏览器计算滚动位置时可能有亚像素误差，与 Element Plus 的边界容差一致。
+// 浏览器计算滚动位置时可能有亚像素误差，边界判断保留容差。
 const edgeTolerance = 0.03;
 
 export default defineComponent({

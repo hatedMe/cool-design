@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import { cloneVNode, defineComponent, provide, ref, shallowRef, type ExtractPropTypes, type PropType } from 'vue';
 import { defaultNamespace, useNamespace } from '../../hooks/use-namespace';
 import { dropdownKey, type DropdownCommand, type DropdownTrigger } from './context';
@@ -63,6 +64,7 @@ export default defineComponent({
     'visible-change': (visible: boolean) => typeof visible === 'boolean'
   },
   setup(props, { slots, emit, expose }) {
+    const { t } = useLocale();
     const ns = useNamespace('dropdown');
     const open = ref(false);
     const tooltip = shallowRef<TooltipInstance>();
@@ -174,7 +176,7 @@ export default defineComponent({
         const child = children?.[0];
         return children?.length === 1 && child && typeof child.type !== 'symbol'
           ? cloneVNode(child, triggerAttrs)
-          : <span {...triggerAttrs}>{children ?? '更多'}</span>;
+          : <span {...triggerAttrs}>{children ?? t('el.common.more')}</span>;
       };
       const isVirtual = props.virtualTriggering || props.splitButton;
       const buttonType = props.type || undefined;
@@ -229,7 +231,7 @@ export default defineComponent({
                 disabled={props.disabled || props.buttonProps?.disabled === true}
                 class={ns.e('button')}
                 onClick={(event: MouseEvent) => emit('click', event)}>
-                {slots.default?.() ?? '更多'}
+                {slots.default?.() ?? t('el.common.more')}
               </Button>
               <Button
                 {...props.buttonProps}
@@ -241,7 +243,7 @@ export default defineComponent({
                 type={buttonType}
                 size={props.size || undefined}
                 disabled={props.disabled || props.buttonProps?.disabled === true}
-                aria-label='展开下拉菜单'
+                aria-label={t('el.common.toggleDropdown')}
                 onClick={() => {
                   // 保留 hover 模式中点击分裂箭头的旧用法。
                   if (props.virtualRef || !props.trigger.includes('hover') || props.trigger.includes('click')) return;

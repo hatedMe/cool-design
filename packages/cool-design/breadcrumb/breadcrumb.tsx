@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import { defineComponent, provide, ref, type PropType } from 'vue';
 import { useNamespace } from '../../hooks/use-namespace';
 import { breadcrumbKey } from './context';
@@ -18,6 +19,7 @@ export default defineComponent({
   },
   emits: ['click'],
   setup(props, { emit, slots }) {
+    const { t } = useLocale();
     const ns = useNamespace('breadcrumb');
     const order = ref<number[]>([]);
 
@@ -51,7 +53,7 @@ export default defineComponent({
     return () => {
       const useSlotChildren = !!slots.default && props.items.length === 0;
       return (
-        <nav class={ns.b()} data-breadcrumb='' aria-label='面包屑'>
+        <nav class={ns.b()} data-breadcrumb='' aria-label={t('el.common.breadcrumb')}>
           <ol class={ns.e('list')}>
             {useSlotChildren
               ? slots.default?.()

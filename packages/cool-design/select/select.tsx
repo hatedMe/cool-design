@@ -132,9 +132,9 @@ export default defineComponent({
     const controlNs = useNamespace('control');
     const { t } = useLocale();
     const placeholder = computed(() => props.placeholder ?? t('el.select.placeholder', '请选择'));
-    const noDataText = computed(() => props.noDataText ?? t('el.select.noData', '暂无数据'));
-    const noMatchText = computed(() => props.noMatchText ?? t('el.select.noMatch', '无匹配数据'));
-    const loadingText = computed(() => props.loadingText ?? t('el.select.loading', '加载中…'));
+    const noDataText = computed(() => props.noDataText ?? t('el.select.noData', t('el.common.noData')));
+    const noMatchText = computed(() => props.noMatchText ?? t('el.select.noMatch', t('el.common.noMatch')));
+    const loadingText = computed(() => props.loadingText ?? t('el.select.loading', t('el.common.loading')));
     const clearedValue = () => {
       const value = props.valueOnClear !== undefined ? props.valueOnClear : config.value.valueOnClear;
       return typeof value === 'function' ? value() : value;
@@ -545,7 +545,7 @@ export default defineComponent({
             {props.multiple ? displayRecords.map((item) => (
               <span class={[ns.e('tag'), props.tagType && ns.em('tag', props.tagType), ns.em('tag', props.tagEffect)]} key={String(keyOf(item.value))}>
                 {slots.tag ? slots.tag({ data: item }) : item.label}
-                <button type='button' aria-label={`移除 ${item.label}`} onClick={(event) => { event.stopPropagation(); removeTag(item.value); }}>×</button>
+                <button type='button' aria-label={t('el.common.remove', { label: item.label })} onClick={(event) => { event.stopPropagation(); removeTag(item.value); }}>×</button>
               </span>
             )) : !props.filterable && !props.remote && comboboxValue}
             {props.multiple && props.collapseTags && selectedRecords.value.length > displayRecords.length && <span
@@ -553,10 +553,10 @@ export default defineComponent({
               title={props.collapseTagsTooltip ? selectedRecords.value.map((item) => item.label).join('、') : undefined}>
               +{selectedRecords.value.length - displayRecords.length}
             </span>}
-            {(props.filterable || props.remote) && <input ref={input} value={query.value} autocomplete={props.autocomplete} aria-label='筛选选项' disabled={isDisabled()} placeholder={!props.multiple && selectedRecords.value[0] ? selectedRecords.value[0].label : selectedRecords.value.length ? '' : placeholder.value} onClick={(event: MouseEvent) => { event.stopPropagation(); setOpen(true); }} onInput={(event: Event) => {
+            {(props.filterable || props.remote) && <input ref={input} value={query.value} autocomplete={props.autocomplete} aria-label={t('el.common.filterOptions')} disabled={isDisabled()} placeholder={!props.multiple && selectedRecords.value[0] ? selectedRecords.value[0].label : selectedRecords.value.length ? '' : placeholder.value} onClick={(event: MouseEvent) => { event.stopPropagation(); setOpen(true); }} onInput={(event: Event) => {
               if (!isDisabled() && !(event as InputEvent).isComposing) loadRemote((event.target as HTMLInputElement).value);
             }} onCompositionend={(event: CompositionEvent) => { if (!isDisabled()) loadRemote((event.target as HTMLInputElement).value); }} />}
-            {props.clearable && selectedValues.value.length > 0 && <button type='button' aria-label='清空' onClick={(event) => { event.stopPropagation(); clear(); }}><Icon icon={props.clearIcon} aria-hidden='true' /></button>}
+            {props.clearable && selectedValues.value.length > 0 && <button type='button' aria-label={t('el.common.clear')} onClick={(event) => { event.stopPropagation(); clear(); }}><Icon icon={props.clearIcon} aria-hidden='true' /></button>}
             {slots.suffix?.() ?? ((!props.remote || !props.filterable || props.remoteShowSuffix) && (props.suffixIcon ? <Icon class={[ns.e('suffix-icon'), !props.suffixTransition && 'no-transition']} icon={props.suffixIcon} aria-hidden='true' /> : <span class={[ns.e('suffix-caret'), !props.suffixTransition && 'no-transition']} aria-hidden='true' />))}
           </div>}
           <select

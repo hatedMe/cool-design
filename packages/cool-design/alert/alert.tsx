@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import { defineComponent, ref, type PropType } from 'vue';
 import { useNamespace } from '../../hooks/use-namespace';
 export type AlertType = 'primary' | 'success' | 'warning' | 'info' | 'error';
@@ -17,6 +18,7 @@ export default defineComponent({
   },
   emits: ['close'],
   setup(props, { slots, emit }) {
+    const { t } = useLocale();
     const ns = useNamespace('alert');
     const visible = ref(true);
     const onClose = () => {
@@ -44,7 +46,7 @@ export default defineComponent({
             {hasDesc && <p class={ns.e('description')}>{slots.default?.() ?? props.description}</p>}
           </div>
           {props.closable && (
-            <button type='button' class={ns.e('close')} aria-label='关闭提示' onClick={onClose}>
+            <button type='button' class={ns.e('close')} aria-label={t('el.common.closeAlert')} onClick={onClose}>
               {props.closeText ?? '×'}
             </button>
           )}

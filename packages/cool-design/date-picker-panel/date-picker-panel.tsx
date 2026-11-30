@@ -47,7 +47,7 @@ export const datePickerPanelProps = {
   defaultValue: [Date, Array] as PropType<Date | [Date, Date]>,
   defaultTime: [Date, Array] as PropType<Date | [Date, Date]>,
   showFooter: Boolean,
-  showConfirm: Boolean,
+  showConfirm: { type: Boolean, default: true },
   showNow: { type: Boolean, default: true },
   showWeekNumber: Boolean,
   singlePanel: Boolean,

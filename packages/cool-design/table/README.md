@@ -252,7 +252,7 @@ const columns = [
 | lazy                    | 是否懒加载子节点                                                              | `boolean`                                                              | `false`              |
 | load                    | 懒加载方法，首次展开时调用                                                    | `(row, treeNode: { level: number }, resolve) => void`                  | —                    |
 | resizable               | 是否可拖拽调整列宽，列 `resizable` 可覆盖                                     | `boolean`                                                              | `true`               |
-| allow-drag-last-column     | 是否允许拖拽末列                                                              | `boolean`                                                              | `false`              |
+| allow-drag-last-column     | 是否允许拖拽末列                                                              | `boolean`                                                              | `true`              |
 | tooltip-formatter        | 溢出提示内容格式化，列 `tooltipFormatter` 优先                                | `({ row, column, cellValue, index }) => string \| VNode`                        | —                    |
 | row-style                | 行内联样式，对象或函数                                                        | `object \| (({ row, rowIndex }) => object)`                            | —                    |
 | cell-class-name           | 单元格类名                                                                    | `string \| (({ row, column, rowIndex, columnIndex }) => string)`       | —                    |
@@ -268,7 +268,7 @@ const columns = [
 | scrollbar-always-on       | 滚动条占位常显                                                                | `boolean`                                                              | `false`              |
 | scrollbar-tabindex       | 滚动区 `tabindex`                                                             | `number`                                                               | —                    |
 | flexible                | 表格宽度按内容收缩而非撑满                                                    | `boolean`                                                              | `false`              |
-| native-scrollbar         | 使用原生滚动条，关闭则用细滚动条样式                                          | `boolean`                                                              | `true`               |
+| native-scrollbar         | 使用原生滚动条，关闭则用细滚动条样式                                          | `boolean`                                                              | `false`               |
 | preserve-expanded-content | 收起时保留展开行内容（隐藏不断载）                                            | `boolean`                                                              | `false`              |
 | tooltip-effect | 溢出提示默认主题，内置 `light` 和 `dark` | `string` | `dark` |
 | tooltip-options | 表格的溢出提示选项，支持 `appendTo`、`strategy`、`popperOptions` 等 Tooltip 定位配置 | `TableOverflowTooltipOptions` | — |
@@ -400,3 +400,5 @@ const columns = [
 ## 实现状态
 
 普通 `Table` 已覆盖本组件文档列出的常用属性、事件、插槽、树形数据、展开行、选择、排序、筛选、列宽调整、列移动、编辑与合计能力。
+
+内置文案默认使用英文，可通过 `ConfigProvider` 的 `locale` 切换为 `zhCn`，显式文案属性和插槽优先于语言包。

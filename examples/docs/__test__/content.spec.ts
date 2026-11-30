@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { h, type App, type Component } from 'vue';
+import { describe, expect, it, vi } from 'vitest';
+import { createApp, h, type Component } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { install } from '../../../packages/cool-design/index';
 import { pages } from '../../../doc/site/catalog';
@@ -7,16 +7,26 @@ import DemoBlock from '../../../doc/site/DemoBlock.vue';
 import { renderMarkdown } from '../../../doc/site/markdown';
 
 describe('文档内容与组件覆盖', () => {
+  it('公开文档与演示只介绍本库，不包含其他组件库名称', async () => {
+    const externalLibraryNames = /element[\s_-]*(?:plus|ui)|\bvant\b|\bEP\b/iu;
+    for (const page of pages) {
+      expect(`${page.title}\n${page.markdown}`, page.id).not.toMatch(externalLibraryNames);
+      for (const demo of page.demos) {
+        expect(`${demo.title}\n${demo.description}\n${await demo.loadSource()}`, `${page.id}/${demo.name}`).not.toMatch(externalLibraryNames);
+      }
+    }
+  });
+
   it('每个公开注册的组件都有 API 文档和运行示例', () => {
     const names: string[] = [];
-    install({
-      // 函数型服务（$message 等）也走 use，仅登记组件名。
-      use: (plugin: unknown) => {
-        if (plugin && typeof plugin === 'object' && 'name' in plugin) names.push((plugin as { name: string }).name);
-      },
-      _context: null,
-      config: { globalProperties: {} }
-    } as unknown as App);
+    const app = createApp({});
+    // 仅登记全量入口安装的组件和服务，配置仍使用真实 Vue 应用。
+    const use = vi.spyOn(app, 'use').mockImplementation((plugin) => {
+      if (plugin && typeof plugin === 'object' && 'name' in plugin) names.push((plugin as { name: string }).name);
+      return app;
+    });
+    install(app);
+    use.mockRestore();
     for (const name of names) {
       const page = pages.find((item) => item.id === `components/${name.replace(/^i-/, '')}`);
       expect(page, name).toBeDefined();

@@ -13,10 +13,10 @@
 | `prop`          | 字段路径，支持 `a.b[0].c` 或 `['a', 'b', '0', 'c']`，省略时仅用于布局 | `string \| string[]`            | —      |
 | `for` | 显式关联的原生控件 ID | `string` | — |
 | `label`         | 字段标签，显示 Form 的 `labelSuffix` 后缀                  | `string`                        | —      |
-| `rules`         | 单项校验规则，优先于 Form 的同名字段规则                   | `FormRule \| FormRule[]`        | —      |
+| `rules`         | 单项校验规则，与 Form 同名字段规则合并，先校验局部规则                   | `FormRule \| FormRule[]`        | —      |
 | `validate-status` | 校验状态，可选 `''` / `validating` / `success` / `error` | `FormValidateState` | `''` |
 | `error`         | 手动指定错误信息，优先于校验结果                           | `string`                        | —      |
-| `required`      | 是否显示必填星号（不自动添加校验规则）                     | `boolean`                       | `false` |
+| `required`      | 是否必填；显式设置时覆盖规则中的 required，省略时由规则推导                     | `boolean`                       | — |
 | `label-position` | 覆盖 Form 的标签位置：`left` / `right` / `top`             | `string`                        | —      |
 | `label-width`    | 覆盖 Form 的标签宽度，数字按 `px` 处理                     | `string \| number`              | —      |
 | `show-message`   | 是否显示校验错误信息                                       | `boolean`                       | `true`  |

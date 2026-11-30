@@ -42,7 +42,7 @@ const value = ref(1);
 | `step` | 步长 | `number` | `1` |
 | `step-strictly` | 是否限制为步长的倍数 | `boolean` | `false` |
 | `strictly` | `step-strictly` 的兼容别名，任一开启即限制为步长倍数 | `boolean` | `false` |
-| `precision` | 小数精度 | `number` | 根据 `step` 推导 |
+| `precision` | 小数精度 | `number` | —（保留输入小数；增减运算结合当前值与步长计算精度） |
 | `controls` | 是否显示控制按钮 | `boolean` | `true` |
 | `controls-position` | 控制按钮位置，空字符串表示两侧 | `'' \| 'right'` | `''` |
 | `align` | 输入文字对齐方式：`left` / `center` / `right` | `string` | `center` |

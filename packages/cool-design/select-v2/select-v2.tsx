@@ -46,7 +46,7 @@ export default defineComponent({
     noDataText: String,
     noMatchText: String,
     size: String as PropType<Size>,
-    height: { type: Number, default: 240 },
+    height: { type: Number, default: 274 },
     itemHeight: { type: Number, default: 34 },
     estimatedOptionHeight: Number,
     fitInputWidth: { type: [Boolean, Number], default: true },
@@ -558,7 +558,7 @@ export default defineComponent({
                   {props.multiple && !isDisabled() && (
                     <button
                       type='button'
-                      aria-label={`移除 ${optionLabel(option)}`}
+                      aria-label={t('el.common.remove', { label: optionLabel(option) })}
                       onClick={(event: MouseEvent) => {
                         event.stopPropagation();
                         removeTag(option[valueKey.value]);
@@ -606,7 +606,7 @@ export default defineComponent({
               readonly={!props.filterable}
               disabled={isDisabled()}
               role='combobox'
-              aria-label={(ariaLabel as string) ?? (labelledBy ? undefined : '筛选选项')}
+              aria-label={(ariaLabel as string) ?? (labelledBy ? undefined : t('el.common.filterOptions', 'Filter options'))}
               aria-labelledby={labelledBy as string}
               aria-disabled={isDisabled() || undefined}
               aria-expanded={open.value}
@@ -627,7 +627,7 @@ export default defineComponent({
             {props.clearable && selectedValues.value.length > 0 && (
               <button
                 type='button'
-                aria-label='清空'
+                aria-label={t('el.common.clear', 'Clear')}
                 disabled={isDisabled()}
                 onClick={(event: MouseEvent) => {
                   event.stopPropagation();

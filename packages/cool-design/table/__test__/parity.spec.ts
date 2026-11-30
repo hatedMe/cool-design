@@ -1,3 +1,4 @@
+import '../../config-provider/__test__/with-zh-cn';
 import { flushPromises, mount } from '@vue/test-utils';
 import { defineComponent, h, nextTick, reactive } from 'vue';
 import { expect, test, vi } from 'vitest';
@@ -299,7 +300,7 @@ test('rowExpandable 禁用展开列时树节点仍可独立展开', async () => 
     }
   });
   try {
-    expect(wrapper.get('[aria-label="展开行"]').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('[aria-label="展开当前行"]').attributes('disabled')).toBeDefined();
     await wrapper.get('[aria-label="展开子行"]').trigger('click');
     expect(wrapper.findAll('tbody tr')).toHaveLength(2);
     expect(wrapper.findAll('tbody tr')[1].text()).toContain('子');
@@ -348,7 +349,7 @@ test('详情展开事件保留折叠树中的已展开详情', async () => {
   });
   try {
     await wrapper.get('[aria-label="收起子行"]').trigger('click');
-    await wrapper.get('[aria-label="收起行"]').trigger('click');
+    await wrapper.get('[aria-label="收起当前行"]').trigger('click');
     expect(wrapper.emitted('expand-change')?.at(-1)).toEqual([parent, [child]]);
     await wrapper.get('[aria-label="展开子行"]').trigger('click');
     expect(wrapper.get('.i-table__expanded-row').text()).toBe('子');
@@ -370,7 +371,7 @@ test('详情展开事件保留被筛选的行和排除仍可见但不符合资�
   try {
     expect(wrapper.findAll('.i-table__expanded-row').map((row) => row.text())).toEqual(['A', 'B']);
     await wrapper.setProps({ columns: [columns[0], { ...columns[1], filteredValue: ['B'] }] });
-    await wrapper.get('[aria-label="收起行"]').trigger('click');
+    await wrapper.get('[aria-label="收起当前行"]').trigger('click');
     expect(wrapper.emitted('expand-change')?.at(-1)).toEqual([first, [hidden]]);
   } finally {
     wrapper.unmount();
@@ -389,7 +390,7 @@ test('详情展开事件排除从未出现或满足资格的受控子行', async
     }
   });
   try {
-    await wrapper.get('[aria-label="展开行"]').trigger('click');
+    await wrapper.get('[aria-label="展开当前行"]').trigger('click');
     expect(wrapper.emitted('expand-change')?.at(-1)).toEqual([parent, [parent]]);
     await wrapper.get('[aria-label="展开子行"]').trigger('click');
     expect(wrapper.findAll('.i-table__expanded-row').map((row) => row.text())).toEqual(['父']);
@@ -416,7 +417,7 @@ test('详情展开事件按隐藏行最近的正文索引重新检查资格和�
     await wrapper.get('[aria-label="收起子行"]').trigger('click');
     canExpandHidden.value = false;
     await nextTick();
-    await wrapper.get('[aria-label="收起行"]').trigger('click');
+    await wrapper.get('[aria-label="收起当前行"]').trigger('click');
     expect(wrapper.emitted('expand-change')?.at(-1)).toEqual([parent, []]);
 
     canExpandHidden.value = true;
@@ -425,7 +426,7 @@ test('详情展开事件按隐藏行最近的正文索引重新检查资格和�
     await wrapper.get('[aria-label="收起子行"]').trigger('click');
     const replacement = { ...parent, children: [{ ...hidden, name: '新子行', allowed: false }] };
     await wrapper.setProps({ data: [replacement] });
-    await wrapper.get('[aria-label="展开行"]').trigger('click');
+    await wrapper.get('[aria-label="展开当前行"]').trigger('click');
     expect(wrapper.emitted('expand-change')?.at(-1)).toEqual([replacement, [replacement]]);
 
     await wrapper.get('[aria-label="展开子行"]').trigger('click');
@@ -433,7 +434,7 @@ test('详情展开事件按隐藏行最近的正文索引重新检查资格和�
     await wrapper.get('[aria-label="收起子行"]').trigger('click');
     const withoutChild = { ...parent, children: [] };
     await wrapper.setProps({ data: [withoutChild] });
-    await wrapper.get('[aria-label="收起行"]').trigger('click');
+    await wrapper.get('[aria-label="收起当前行"]').trigger('click');
     expect(wrapper.emitted('expand-change')?.at(-1)).toEqual([withoutChild, []]);
   } finally {
     wrapper.unmount();

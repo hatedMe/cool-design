@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import { computed, defineComponent, getCurrentInstance, inject, nextTick, ref, watch, Teleport, type PropType, type CSSProperties } from 'vue';
 import { useEmptyValues } from '../../hooks/use-empty-values';
 import { useNamespace } from '../../hooks/use-namespace';
@@ -32,6 +33,7 @@ export default defineComponent({
   },
   emits: ['update:modelValue', 'change', 'active-change', 'clear', 'focus', 'blur'],
   setup(props, { attrs, emit, slots, expose }) {
+    const { t } = useLocale();
     const field = useFieldControl((fallback) => (attrs.id as string) || fallback);
     const form = inject(formKey, undefined);
     const config = useConfig();
@@ -125,7 +127,7 @@ export default defineComponent({
           disabled={isDisabled()}
           tabindex={props.tabindex}
           aria-labelledby={(labelledBy as string) || (label ? undefined : field?.getLabelId?.())}
-          aria-label={(label as string) || (labelledBy || field?.getLabelId?.() ? undefined : '选择颜色')}
+          aria-label={(label as string) || (labelledBy || field?.getLabelId?.() ? undefined : t('el.colorpicker.defaultLabel'))}
           aria-expanded={open.value}
           aria-haspopup='dialog'
           aria-invalid={field?.invalid() || undefined}
@@ -147,8 +149,8 @@ export default defineComponent({
               showAlpha={props.showAlpha} colorFormat={props.colorFormat} predefine={props.predefine}
               validateEvent={false} onUpdate:modelValue={update} />
             <div class={bem('actions')}>
-              {props.clearable && <button type='button' class={bem('clear')} onClick={() => commit(null)}>清空</button>}
-              <button type='button' class={bem('confirm')} onClick={() => commit(currentColor.value)}>确定</button>
+              {props.clearable && <button type='button' class={bem('clear')} onClick={() => commit(null)}>{t('el.colorpicker.clear')}</button>}
+              <button type='button' class={bem('confirm')} onClick={() => commit(currentColor.value)}>{t('el.colorpicker.confirm')}</button>
             </div>
           </div>
           </Teleport>

@@ -2,7 +2,7 @@ import { useNamespace } from '../../hooks/use-namespace';
 import { computed, defineComponent, inject, nextTick, ref, type PropType, type StyleValue } from 'vue';
 import { createBEM, createNamespace } from '../../../src/utils/create';
 import { fieldDescription, formKey, useFieldControl } from '../form/context';
-import { useConfig } from '../config-provider/context';
+import { useConfig, useLocale } from '../config-provider/context';
 import './index.scss';
 
 const [componentName] = createNamespace('input-number');
@@ -59,12 +59,13 @@ export default defineComponent({
     const field = useFieldControl((fallback) => props.id || fallback);
     const form = inject(formKey, undefined);
     const config = useConfig();
+    const { t } = useLocale();
     const input = ref<HTMLInputElement>();
     const editing = ref(false);
     const draft = ref('');
     const isStrict = computed(() => props.stepStrictly || props.strictly);
-    const precision = computed(() => props.precision ?? decimalPlaces(props.step));
     const currentValue = computed(() => (props.value !== undefined ? props.value : props.modelValue));
+    const precision = computed(() => props.precision ?? Math.max(decimalPlaces(props.step), decimalPlaces(currentValue.value ?? 0)));
     const displayValue = computed(() => {
       if (editing.value) return draft.value;
       return props.formatter ? props.formatter(currentValue.value) : currentValue.value == null ? '' : String(currentValue.value);
@@ -75,9 +76,9 @@ export default defineComponent({
     const lastCommitted = ref<number | null>(currentValue.value);
     const alignStep = (value: number) => {
       if (!isStrict.value || !props.step) return value;
-      return props.min + Math.round((value - props.min) / props.step) * props.step;
+      return round(Math.round(round(value / props.step, precision.value)) * props.step, precision.value);
     };
-    const normalize = (value: number) => round(clamp(alignStep(value)), precision.value);
+    const normalize = (value: number) => clamp(round(alignStep(value), props.precision));
     const isDisabled = () => props.disabled || !!(field?.disabled?.() ?? form?.disabled?.());
     const emitValue = (value: number | null) => {
       emit('update:modelValue', value);
@@ -105,7 +106,7 @@ export default defineComponent({
     const updateBy = (amount: number) => {
       if (isDisabled() || props.readonly) return;
       const base = currentValue.value ?? 0;
-      emitValue(normalize(base + amount));
+      emitValue(normalize(round(base + amount, precision.value)));
     };
     const clearValue = () => {
       if (isDisabled() || props.readonly) return;
@@ -189,20 +190,20 @@ export default defineComponent({
         <div class={[bem({ disabled }), controlNs.m(props.size ?? field?.size?.() ?? form?.size?.() ?? config.value.size), props.controlsPosition === 'right' && 'is-controls-right']}>
           {slots.prefix?.()}
           {props.controls && props.controlsPosition !== 'right' && (
-            <button type='button' class={buttonClass('decrease')} aria-label='减少' disabled={disabled || currentValue.value! <= props.min} onClick={() => updateBy(-props.step)}>
+            <button type='button' class={buttonClass('decrease')} aria-label={t('el.inputNumber.decrease', 'decrease number')} disabled={disabled || currentValue.value! <= props.min} onClick={() => updateBy(-props.step)}>
               {slots['decrease-icon']?.() ?? '-'}
             </button>
           )}
           {inputNode}
           {props.controls && props.controlsPosition !== 'right' && (
-            <button type='button' class={buttonClass('increase')} aria-label='增加' disabled={disabled || currentValue.value! >= props.max} onClick={() => updateBy(props.step)}>
+            <button type='button' class={buttonClass('increase')} aria-label={t('el.inputNumber.increase', 'increase number')} disabled={disabled || currentValue.value! >= props.max} onClick={() => updateBy(props.step)}>
               {slots['increase-icon']?.() ?? '+'}
             </button>
           )}
           {props.controls && props.controlsPosition === 'right' && (
             <span class={bem('controls')}>
-              <button type='button' class={buttonClass('increase')} aria-label='增加' disabled={disabled || currentValue.value! >= props.max} onClick={() => updateBy(props.step)}>{slots['increase-icon']?.() ?? '+'}</button>
-              <button type='button' class={buttonClass('decrease')} aria-label='减少' disabled={disabled || currentValue.value! <= props.min} onClick={() => updateBy(-props.step)}>{slots['decrease-icon']?.() ?? '-'}</button>
+              <button type='button' class={buttonClass('increase')} aria-label={t('el.inputNumber.increase', 'increase number')} disabled={disabled || currentValue.value! >= props.max} onClick={() => updateBy(props.step)}>{slots['increase-icon']?.() ?? '+'}</button>
+              <button type='button' class={buttonClass('decrease')} aria-label={t('el.inputNumber.decrease', 'decrease number')} disabled={disabled || currentValue.value! <= props.min} onClick={() => updateBy(-props.step)}>{slots['decrease-icon']?.() ?? '-'}</button>
             </span>
           )}
           {slots.suffix?.()}

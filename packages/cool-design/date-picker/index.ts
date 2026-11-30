@@ -6,6 +6,11 @@ import CalendarComponent from './calendar';
 import type { CalendarSelectDateType } from './calendar';
 import type { DateValue } from './date';
 
+export type DatePickerProps = InstanceType<typeof DatePickerComponent>['$props'];
+export type TimePickerProps = InstanceType<typeof TimePickerComponent>['$props'];
+export type DateTimePickerProps = InstanceType<typeof DateTimePickerComponent>['$props'];
+export type CalendarProps = InstanceType<typeof CalendarComponent>['$props'];
+
 export interface DatePickerInstance {
   focus(): void;
   blur(): void;

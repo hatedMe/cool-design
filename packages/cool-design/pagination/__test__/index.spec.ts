@@ -1,3 +1,4 @@
+import '../../config-provider/__test__/with-zh-cn';
 import { mount } from '@vue/test-utils';
 import { expect, test } from 'vitest';
 import Pagination from '..';

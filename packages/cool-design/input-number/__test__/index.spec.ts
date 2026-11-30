@@ -1,3 +1,4 @@
+import '../../config-provider/__test__/with-zh-cn';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h, ref } from 'vue';
 import { describe, expect, test } from 'vitest';
@@ -18,7 +19,7 @@ describe('InputNumber', () => {
   test('支持标准 v-model、默认步长和手动输入', async () => {
     const wrapper = mount(InputNumber, { props: { modelValue: 2 } });
     expect(wrapper.get('input').element.value).toBe('2');
-    await wrapper.get('[aria-label="增加"] ').trigger('click');
+    await wrapper.get('.i-input-number__increase ').trigger('click');
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([3]);
     await wrapper.get('input').setValue('8');
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([8]);
@@ -28,20 +29,20 @@ describe('InputNumber', () => {
     const wrapper = mount(InputNumber, {
       props: { modelValue: 1, min: 0, max: 2, step: 0.1, precision: 2 }
     });
-    await wrapper.get('[aria-label="增加"] ').trigger('click');
+    await wrapper.get('.i-input-number__increase ').trigger('click');
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([1.1]);
     await wrapper.get('input').setValue('3.456');
     await wrapper.get('input').trigger('blur');
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([2]);
   });
 
-  test('step-strictly 按 min 对齐步长', async () => {
+  test('step-strictly 限制为 step 的整数倍', async () => {
     const wrapper = mount(InputNumber, {
       props: { modelValue: 3, min: 3, max: 15, step: 4, stepStrictly: true }
     });
     await wrapper.get('input').setValue('8');
     await wrapper.get('input').trigger('blur');
-    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([7]);
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([8]);
   });
 
   test('支持 controls、readonly、禁用状态和前后缀插槽', async () => {
@@ -49,7 +50,7 @@ describe('InputNumber', () => {
       props: { modelValue: 1, controls: false, readonly: true },
       slots: { prefix: '¥', suffix: '元' }
     });
-    expect(wrapper.find('[aria-label="增加"]').exists()).toBe(false);
+    expect(wrapper.find('.i-input-number__increase').exists()).toBe(false);
     expect(wrapper.text()).toContain('¥');
     expect(wrapper.text()).toContain('元');
     await wrapper.get('input').setValue('2');
@@ -96,11 +97,11 @@ describe('InputNumber', () => {
       })
     );
     const number = wrapper.getComponent(InputNumber);
-    await wrapper.get('[aria-label="增加"]').trigger('click');
+    await wrapper.get('.i-input-number__increase').trigger('click');
     expect(number.emitted('change')!.at(-1)).toEqual([3, 2]);
 
     // 已到上限：继续加不产生 change。
-    await wrapper.get('[aria-label="增加"]').trigger('click');
+    await wrapper.get('.i-input-number__increase').trigger('click');
     expect(number.emitted('change')).toHaveLength(1);
 
     // 未修改直接失焦：不产生 change。
@@ -122,7 +123,7 @@ test('InputNumber 直挂 Form 时继承尺寸和禁用', async () => {
     slots: { default: () => h(InputNumber, { modelValue: 2 }) }
   });
   const control = wrapper.getComponent(InputNumber);
-  control.get('button[aria-label="增加"]').element.dispatchEvent(new MouseEvent('click'));
+  control.get('button.i-input-number__increase').element.dispatchEvent(new MouseEvent('click'));
   expect(control.emitted('update:modelValue')).toBeUndefined();
   expect(control.classes()).toContain('i-control--large');
   expect(control.get('input').attributes('disabled')).toBeDefined();

@@ -26,6 +26,7 @@ import ButtonGroup from './button-group';
 import Row from './row';
 import Col from './col';
 import ConfigProvider from './config-provider';
+import { installConfig, type Config } from './config-provider/context';
 import Input from './input';
 import InputNumber from './input-number';
 import Select from './select';
@@ -109,7 +110,7 @@ import {
 export { ClickOutside, InfiniteScroll, ElInfiniteScroll, LoadingDirective, VPopover, ElPopoverDirective, directives, installDirectives } from './directives';
 export type { PopoverDirectiveValue } from './popover';
 import './style/index.scss';
-export type { FormRule, FormInstance, FormFieldContext, FormItemInstance, FormValidateCallback, FormValidateState, FormItemProp, FormFieldPaths } from './form';
+export type { FormRule, FormRules, FormItemRule, FormInstance, FormFieldContext, FormItemInstance, FormValidateCallback, FormValidateState, FormItemProp, FormFieldPaths } from './form';
 export type { SortChange, TableHeaderRenderParams, TableOverflowTooltipOptions, TableRowExpandable } from './table';
 export const TableColumn = TableColumnComponent;
 export type TableColumn<T extends object = Record<string, unknown>> = import('./table/types').TableColumn<T>;
@@ -130,17 +131,21 @@ export type {
   TableV2RowExpandParams,
   TableV2RowHeight,
   TableV2RowParams,
+  TableV2RowSlotParams,
   TableV2RowsRenderedParams,
   TableV2ScrollOptions,
   TableV2ScrollStrategy,
   TableV2Slots,
   TableV2SortBy,
+  TableV2SortParams,
   TableV2SortOrder,
   TableV2SortState
 } from './table-v2';
 export type { SelectRemoteOption, SelectTagType, SelectPropsMapping } from './select/select';
 export type { CascaderFilterMethod, CascaderModelValue, CascaderNode, CascaderOption, CascaderPropsMapping, CascaderSuggestion, CascaderTag } from './cascader';
 export type { Size, Config, ButtonConfigContext, DialogConfigContext, LinkConfigContext, MessageConfigContext, TableConfigContext } from './config-provider/context';
+export { en, zhCn } from './config-provider/context';
+export type { Language } from './config-provider/context';
 
 export {
   Container,
@@ -378,7 +383,8 @@ const components = [
   Collapse,
   CollapseItem
 ];
-export const install = (app: App) => {
+export const install = (app: App, options: Partial<Config> = {}) => {
+  installConfig(app, options);
   components.forEach((component) => app.use(component));
   installDirectives(app);
   app.use(ElMessage);
@@ -571,7 +577,7 @@ export {
   SelectOptionGroup as ElOptionGroup
 };
 
-export type { InputInstance } from './input';
+export type { InputInstance, InputProps } from './input';
 export type { TreeInstance } from './tree';
 
 import type { RegisteredComponents, RegisteredServices } from './global-types';
@@ -583,7 +589,7 @@ declare module 'vue' {
   interface ComponentCustomProperties extends RegisteredServices {}
 }
 
-export type { InputNumberInstance } from './input-number';
+export type { InputNumberInstance, InputNumberProps } from './input-number';
 export type { InputOtpInstance } from './input-otp';
 export type { InputTagInstance } from './input-tag';
 export type { SwitchInstance } from './switch';
@@ -595,10 +601,10 @@ export type { SelectInstance } from './select';
 export type { SelectV2Instance } from './select-v2';
 export type { TreeSelectInstance } from './tree-select';
 export type { TimeSelectInstance } from './time-select';
-export type { CalendarInstance, DatePickerInstance, DateTimePickerInstance, TimePickerInstance } from './date-picker';
+export type { CalendarInstance, DatePickerInstance, DateTimePickerInstance, TimePickerInstance, DatePickerProps, TimePickerProps, CalendarProps, DateTimePickerProps } from './date-picker';
 export type { AffixInstance, AffixPosition, AffixProps, AffixScrollEvent, AffixTargetContainer } from './affix';
 export type { TextInstance, TextProps, TextSize, TextType } from './text';
-export type { ButtonInstance } from './button';
+export type { ButtonInstance, ButtonProps } from './button';
 export type { SpaceProps } from './space';
 export type { AnchorInstance } from './anchor';
 export type { CarouselInstance } from './carousel';
@@ -627,7 +633,10 @@ export type { PopperOptions, TooltipInstance, TooltipVirtualRef } from './toolti
 export type { TransferInstance, TransferItem, TransferRenderContent, TransferKey } from './transfer';
 export type { TreeV2Instance } from './tree-v2';
 export type { UploadInstance } from './upload';
-export type { TableInstance } from './table';
+export type { TableInstance, TableProps } from './table';
+export type { FormProps } from './form';
+export type { FormItemProps } from './form-item';
+export type { SelectProps } from './select';
 
 export type { AutoResizerSize } from './auto-resizer';
 export type { AvatarGroupInstance, AvatarGroupProps, AvatarGroupSlots } from './avatar-group';

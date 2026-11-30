@@ -143,7 +143,7 @@
 
 ## 远程搜索
 
-`remote-method(query)` 可以返回 `void`，在回调中更新外部响应式选项，与 Element Plus 用法一致。也保留返回选项数组或 Promise 的扩展用法；扩展用法只接受最近一次查询的返回结果，防止旧请求覆盖新结果。
+`remote-method(query)` 可以返回 `void`，在回调中更新外部响应式选项。也保留返回选项数组或 Promise 的扩展用法；扩展用法只接受最近一次查询的返回结果，防止旧请求覆盖新结果。
 
 ```vue
 <Select v-model="value" filterable remote :remote-method="search">

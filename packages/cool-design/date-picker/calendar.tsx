@@ -1,7 +1,8 @@
 import { computed, defineComponent, ref, watch, type PropType } from 'vue';
 import { useNamespace } from '../../hooks/use-namespace';
+import { useLocale } from '../config-provider/context';
 import { createBEM } from '../../../src/utils/create';
-import { formatDate, monthLabel, pad, sameDay, toDate, type DateValue } from './date';
+import { formatDate, pad, sameDay, toDate, type DateValue } from './date';
 
 export type CalendarSelectDateType = 'prev-month' | 'next-month' | 'prev-year' | 'next-year' | 'today';
 export type CalendarControllerType = 'button' | 'select';
@@ -21,7 +22,7 @@ export interface CalendarDateCellSlotParams {
   date: Date;
 }
 
-const WEEK_NAMES = ['日', '一', '二', '三', '四', '五', '六'];
+const WEEK_NAMES = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
 const startOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
 
@@ -38,6 +39,8 @@ export default defineComponent({
   },
   emits: ['update:modelValue', 'input', 'select', 'change', 'panel-change'],
   setup(props, { emit, slots, expose }) {
+    const { t } = useLocale();
+    const monthLabel = (date: Date) => `${date.getFullYear()}${t('el.datepicker.year', '')} ${t(`el.datepicker.month${date.getMonth() + 1}`)}`;
     const ns = useNamespace('calendar');
     const bem = createBEM(ns.b);
     const firstDow = computed(() => {
@@ -45,8 +48,8 @@ export default defineComponent({
       return value >= 0 && value <= 6 ? value : 0;
     });
     const weekNames = computed(() => [
-      ...WEEK_NAMES.slice(firstDow.value),
-      ...WEEK_NAMES.slice(0, firstDow.value)
+      ...WEEK_NAMES.slice(firstDow.value).map((day) => t(`el.datepicker.weeks.${day}`)),
+      ...WEEK_NAMES.slice(0, firstDow.value).map((day) => t(`el.datepicker.weeks.${day}`))
     ]);
 
     const initialSelected = toDate(props.modelValue);
@@ -211,7 +214,7 @@ export default defineComponent({
           // Formatter 异常时回退到默认文案。
         }
       }
-      return type === 'year' ? `${value}年` : `${value}月`;
+      return type === 'year' ? `${value}${t('el.datepicker.year', '')}` : t(`el.datepicker.month${value}`);
     };
     const onYearChange = (event: Event) => {
       const year = Number((event.target as HTMLSelectElement).value);
@@ -241,14 +244,14 @@ export default defineComponent({
             <div class={bem('header')}>
               <strong class={bem('title')}>{headerLabel.value}</strong>
               <div class={bem('controls')}>
-                <select aria-label='选择年份' value={cursor.value.getFullYear()} onChange={onYearChange}>
+                <select aria-label={t('el.datepicker.yearTablePrompt', 'Select year')} value={cursor.value.getFullYear()} onChange={onYearChange}>
                   {yearOptions.value.map((year) => (
                     <option key={year} value={year}>
                       {formatLabel('year', year)}
                     </option>
                   ))}
                 </select>
-                <select aria-label='选择月份' value={cursor.value.getMonth() + 1} onChange={onMonthChange}>
+                <select aria-label={t('el.datepicker.monthTablePrompt', 'Select month')} value={cursor.value.getMonth() + 1} onChange={onMonthChange}>
                   {monthOptions.map((month) => (
                     <option key={month} value={month}>
                       {formatLabel('month', month)}
@@ -256,7 +259,7 @@ export default defineComponent({
                   ))}
                 </select>
                 <button type='button' onClick={() => selectDate('today')}>
-                  今天
+                  {t('el.datepicker.today', 'Today')}
                 </button>
               </div>
             </div>
@@ -266,19 +269,19 @@ export default defineComponent({
           <div class={bem('header')}>
             <strong class={bem('title')}>{headerLabel.value}</strong>
             <div class={bem('controls')}>
-              <button type='button' aria-label='上一年' onClick={() => selectDate('prev-year')}>
+              <button type='button' aria-label={t('el.datepicker.prevYear', 'Previous Year')} onClick={() => selectDate('prev-year')}>
                 «
               </button>
-              <button type='button' aria-label='上个月' onClick={() => selectDate('prev-month')}>
+              <button type='button' aria-label={t('el.datepicker.prevMonth', 'Previous Month')} onClick={() => selectDate('prev-month')}>
                 ‹
               </button>
               <button type='button' onClick={() => selectDate('today')}>
-                今天
+                {t('el.datepicker.today', 'Today')}
               </button>
-              <button type='button' aria-label='下个月' onClick={() => selectDate('next-month')}>
+              <button type='button' aria-label={t('el.datepicker.nextMonth', 'Next Month')} onClick={() => selectDate('next-month')}>
                 ›
               </button>
-              <button type='button' aria-label='下一年' onClick={() => selectDate('next-year')}>
+              <button type='button' aria-label={t('el.datepicker.nextYear', 'Next Year')} onClick={() => selectDate('next-year')}>
                 »
               </button>
             </div>

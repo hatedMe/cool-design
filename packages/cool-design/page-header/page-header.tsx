@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import { computed, defineComponent, type Component, type PropType } from 'vue';
 import { useNamespace } from '../../hooks/use-namespace';
 import Icon from '../icon';
@@ -13,6 +14,7 @@ export default defineComponent({
   },
   emits: ['back'],
   setup(props, { slots, emit }) {
+    const { t } = useLocale();
     const ns = useNamespace('page-header');
     const showBack = computed(() => {
       // icon="" 且无 icon 插槽时隐藏返回按钮
@@ -20,7 +22,7 @@ export default defineComponent({
       return true;
     });
 
-    const backLabel = computed(() => props.title || props.backText || '返回');
+    const backLabel = computed(() => props.title || props.backText || t('el.common.back'));
 
     const handleBack = (event: MouseEvent) => {
       emit('back', event);

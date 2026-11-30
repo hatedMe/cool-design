@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import { useNamespace } from '../../hooks/use-namespace';
 import { computed, defineComponent, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import { createNamespace } from '../../../src/utils/create';
@@ -27,6 +28,7 @@ export default defineComponent({
     avatar: Boolean
   },
   setup(props, { slots }) {
+    const { t } = useLocale();
     const ns = useNamespace('skeleton');
     const count = computed(() => Math.max(1, toInt(props.count, 1)));
     const rows = computed(() => Math.max(0, toInt(props.rows, 3)));
@@ -70,7 +72,7 @@ export default defineComponent({
 
     return () =>
       showSkeleton.value ? (
-        <div class={{ [ns.b()]: true, 'is-animated': props.animated }} role='status' aria-label='加载中'>
+        <div class={{ [ns.b()]: true, 'is-animated': props.animated }} role='status' aria-label={t('el.common.loading')}>
           {Array.from({ length: count.value }, (_, index) => (
             <div class={ns.e('block')} key={index} aria-hidden='true'>
               {slots.template?.() ?? renderDefaultTemplate()}

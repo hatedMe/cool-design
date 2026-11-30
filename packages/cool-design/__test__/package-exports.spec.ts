@@ -20,6 +20,19 @@ const componentDirs = readdirSync(designRoot, { withFileTypes: true })
   .filter((name) => existsSync(join(designRoot, name, 'index.ts')));
 
 describe('发布入口', () => {
+  it('中英文语言包支持 Element Plus 风格的 locale 子路径', () => {
+    const script = `
+      import { createRequire } from 'node:module';
+      const require = createRequire(import.meta.url);
+      for (const name of ['en', 'zh-cn']) {
+        const path = 'cool-design/es/locale/lang/' + name;
+        for (const language of [(await import(path)).default, require(path).default]) {
+          if (language.name !== name || !language.el.datepicker) throw new Error(path + ' 语言包不可用');
+        }
+      }
+    `;
+    expect(() => execFileSync(process.execPath, ['--input-type=module', '-e', script], { cwd: root, stdio: 'pipe' })).not.toThrow();
+  });
   it('构建后的 ESM 与 CJS 主入口可由 Node 直接加载', () => {
     const script = `
       import { createRequire } from 'node:module';

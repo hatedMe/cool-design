@@ -1,3 +1,4 @@
+import '../../config-provider/__test__/with-zh-cn';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h, nextTick, provide, ref } from 'vue';
 import { describe, expect, test } from 'vitest';

@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import { useNamespace } from '../../hooks/use-namespace';
 import { computed, defineComponent, getCurrentInstance, ref, shallowRef, watch, type Component, type PropType, type VNodeChild } from 'vue';
 import Button from '../button';
@@ -24,9 +25,9 @@ const Popconfirm = defineComponent({
   props: {
     modelValue: { type: Boolean, default: undefined },
     visible: tooltipProps.visible,
-    title: { type: String, default: '确定执行此操作吗？' },
-    confirmButtonText: { type: String, default: '确定' },
-    cancelButtonText: { type: String, default: '取消' },
+    title: String,
+    confirmButtonText: String,
+    cancelButtonText: String,
     confirmButtonType: { type: String, default: 'primary' },
     cancelButtonType: { type: String, default: 'default' },
     icon: { type: [String, Object, Function] as PropType<string | Component>, default: undefined },
@@ -55,6 +56,7 @@ const Popconfirm = defineComponent({
     cancel: (event?: MouseEvent) => event === undefined || event instanceof MouseEvent
   },
   setup(props, { attrs, slots: contextSlots, emit, expose }) {
+    const { t } = useLocale();
     const slots: PopconfirmSlots = contextSlots;
     const ns = useNamespace('popconfirm');
     const owner = getCurrentInstance();
@@ -140,10 +142,10 @@ const Popconfirm = defineComponent({
                 {slots.actions?.({ confirm, cancel }) ?? (
                   <div class={ns.e('actions')}>
                     <Button size='small' type={cancelButtonType as ButtonType} onClick={cancel}>
-                      {cancelButtonText}
+                      {cancelButtonText ?? t('el.popconfirm.cancelButtonText')}
                     </Button>
                     <Button size='small' type={confirmButtonType as ButtonType} data-popconfirm-confirm onClick={confirm}>
-                      {confirmButtonText}
+                      {confirmButtonText ?? t('el.popconfirm.confirmButtonText')}
                     </Button>
                   </div>
                 )}

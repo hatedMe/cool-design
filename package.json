@@ -88,6 +88,16 @@
       "require": "./lib/styles/*.css"
     },
     "./es/sass/*": "./es/sass/*",
+    "./es/locale/lang/*": {
+      "import": {
+        "types": "./es/packages/cool-design/config-provider/locale/*.d.ts",
+        "default": "./es/packages/cool-design/config-provider/locale/*.js"
+      },
+      "require": {
+        "types": "./lib/packages/cool-design/config-provider/locale/*.d.cts",
+        "default": "./lib/packages/cool-design/config-provider/locale/*.cjs"
+      }
+    },
     "./package.json": "./package.json",
     "./hooks": {
       "import": {

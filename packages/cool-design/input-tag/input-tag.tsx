@@ -1,7 +1,7 @@
 import Tooltip from '../tooltip';
 import { computed, defineComponent, inject, nextTick, ref, watch, type PropType } from 'vue';
 import { fieldDescription, formKey, useFieldControl } from '../form/context';
-import { useConfig, type Size } from '../config-provider/context';
+import { useConfig, useLocale, type Size } from '../config-provider/context';
 import { useNamespace } from '../../hooks/use-namespace';
 import Icon from '../icon';
 
@@ -44,6 +44,7 @@ export default defineComponent({
     const field = useFieldControl();
     const form = inject(formKey, undefined);
     const config = useConfig();
+    const { t } = useLocale();
     const ns = useNamespace('input-tag');
     const controlNs = useNamespace('control');
     const input = ref<HTMLInputElement>();
@@ -184,7 +185,7 @@ export default defineComponent({
                 <button
                   type='button'
                   class={ns.e('remove')}
-                  aria-label={`移除 ${value}`}
+                  aria-label={t('el.common.remove', { label: value })}
                   onClick={() => removeTag(index)}>
                   ×
                 </button>
@@ -200,7 +201,7 @@ export default defineComponent({
                   return <span key={index} class={[ns.e('tag'), `is-${props.tagType}`, `is-${props.tagEffect}`]}>
                     {slots.tag?.({ value, index }) ?? value}
                     {!isDisabled() && !isReadonly() && (
-                      <button type='button' class={ns.e('remove')} aria-label={`移除 ${value}`}
+                      <button type='button' class={ns.e('remove')} aria-label={t('el.common.remove', { label: value })}
                         onClick={() => removeTag(index)}>×</button>
                     )}
                   </span>;
@@ -227,7 +228,7 @@ export default defineComponent({
           />
           {slots.suffix?.()}
           {props.clearable && tags.value.length > 0 && !isDisabled() && !isReadonly() && (
-            <button type='button' class={ns.e('clear')} aria-label='清空' onClick={clear}>
+            <button type='button' class={ns.e('clear')} aria-label={t('el.common.clear', 'Clear')} onClick={clear}>
               {props.clearIcon ? <Icon icon={props.clearIcon} aria-hidden='true' /> : '×'}
             </button>
           )}

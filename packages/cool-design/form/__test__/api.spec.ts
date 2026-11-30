@@ -29,7 +29,7 @@ test('Form validate 事件逐字段上报校验结果', async () => {
   wrapper.unmount();
 });
 
-test('FormItem 单项 rules 覆盖表单规则，error 属性手动错误优先', async () => {
+test('FormItem 单项 rules 先于表单规则执行，error 属性手动错误优先', async () => {
   const model = reactive({ name: 'abc' });
   const itemRef = ref<FormItemInstance>();
   const manualError = ref<string | undefined>(undefined);

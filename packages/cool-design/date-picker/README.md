@@ -29,7 +29,25 @@ DatePicker 用于选择日期、月份、年份、周、多个日期和日期范
 
 `DateModelValue` 为 `string` / `number` / `Date` / `null` 或由这些值组成的数组。
 
-聚焦输入框时触发 `focus` 事件。设为 `:automatic-dropdown="false"` 可关闭自动展开，并通过实例的 `handleOpen()` 打开面板。
+聚焦输入框时触发 `focus` 事件。设为 `:automatic-dropdown="false"` 可关闭聚焦自动展开；点击输入框或调用实例的 `handleOpen()` 仍会打开面板。
+
+## 面板视图与键盘
+
+点击标题年份或月份可切换选择视图，选择后返回日期视图。普通单日、周、单月、单年及无时间范围选择完成后立即提交并关闭；多选和日期时间模式选择时更新绑定值，点击确认或关闭面板时触发 `change`。`show-confirm` 只控制适用模式的确认按钮。
+
+输入框按 `Enter` 关闭面板时同样触发最终 `change`。面板打开期间，父组件回写或清空 `modelValue` 后，高亮、后续选择及最终 `change` 使用当前受控值。
+
+输入框按 `ArrowDown` 进入面板；日期网格支持方向键、`Home` / `End`（周日 / 周六）、`PageUp` / `PageDown`（按相邻月份天数移动），按 `Enter` / `Space` 选定日期。禁用目标保持当前位置。月份、季度和年份视图支持方向键选择。
+
+日期标题、星期、按钮和 `format` 中的月份名称跟随 `ConfigProvider.locale`，默认英文。插槽中的 `cell.dayjs` 也带有当前语言。
+
+```vue
+<DatePicker v-model="date">
+  <template #default="cell">
+    <span :class="{ current: cell.isCurrent }">{{ cell.dayjs.format('DD') }}</span>
+  </template>
+</DatePicker>
+```
 
 ## API
 
@@ -55,7 +73,7 @@ DatePicker 用于选择日期、月份、年份、周、多个日期和日期范
 | shortcuts           | 快捷选项                                                       | `Array<{ text: string; value: ... }>`  | —              |
 | default-value | 无选中值时面板的初始日期 | `DateModelValue` | `null` |
 | default-time         | 选择日期时的初始时间                                           | `string` / `number` / `Date` / `Array<string \| number \| Date>` | — |
-| show-confirm        | 确认流程扩展，开启后需点击确认提交                             | `boolean`                              | `false`        |
+| show-confirm        | 在日期时间和多选模式显示确认按钮；选择即更新绑定值，关闭时触发 change | `boolean`                              | `true` |
 | show-now             | 是否显示"此刻"按钮                                             | `boolean`                              | `false`        |
 | show-footer          | 是否显示底部栏                                                 | `boolean`                              | `true` |
 | show-week-number     | 是否显示周数列                                                 | `boolean`                              | `false`        |
@@ -66,7 +84,7 @@ DatePicker 用于选择日期、月份、年份、周、多个日期和日期范
 | empty-values        | 视为空的输入值                                                 | `unknown[]`             | —              |
 | value-on-clear      | 清空时的回退值                                                 | `DateModelValue` / `boolean` / `() => unknown` | 继承 ConfigProvider              |
 | validate-event      | 值变化时触发表单校验                                           | `boolean`                              | `true`         |
-| automatic-dropdown | 点击输入框或按回车时自动展开 | `boolean` | `true` |
+| automatic-dropdown | 聚焦输入框时自动打开；关闭后仍可点击或调用 handleOpen 打开 | `boolean` | `true` |
 | prefix-icon         | 前置图标                                                       | `string` / `Component`                 | —              |
 | clear-icon          | 清空图标                                                       | `string` / `Component`                 | —              |
 | id                  | 原生 id                                                        | `string` / `string[]`                  | —              |
@@ -99,7 +117,7 @@ DatePicker 用于选择日期、月份、年份、周、多个日期和日期范
 
 | 名称     | 说明               | 作用域              |
 | -------- | ------------------ | ------------------- |
-| default  | 自定义日期单元格   | `{ date }`          |
+| default | 自定义日期单元格 | `cell: DatePickerPanelCell`，含 `date`、`dayjs`、`text`、`isCurrent`、`isSelected`、`type`、范围状态等 |
 | `prev-month` / `next-month` | 自定义上一月 / 下一月图标 | — |
 | `prev-year` / `next-year` | 自定义上一年 / 下一年图标 | — |
 
@@ -111,6 +129,22 @@ DatePicker 用于选择日期、月份、年份、周、多个日期和日期范
 | `blur()`                | 取消聚焦     |
 | `handleOpen()`           | 手动打开面板 |
 | `handleClose()`          | 手动关闭面板 |
+
+## 面板视图与键盘
+
+点击标题年份或月份可切换选择视图，选择后返回日期视图。普通单日、周、单月、单年及无时间范围选择完成后立即提交并关闭；多选和日期时间模式选择时更新绑定值，点击确认或关闭面板时触发 `change`。`show-confirm` 只控制适用模式的确认按钮。
+
+输入框按 `ArrowDown` 进入面板；日期网格支持方向键、`Home` / `End`（周日 / 周六）、`PageUp` / `PageDown`（按相邻月份天数移动），按 `Enter` / `Space` 选定日期。禁用目标保持当前位置。月份、季度和年份视图支持方向键选择。
+
+日期标题、星期、按钮和 `format` 中的月份名称跟随 `ConfigProvider.locale`，默认英文。插槽中的 `cell.dayjs` 也带有当前语言。
+
+```vue
+<DatePicker v-model="date">
+  <template #default="cell">
+    <span :class="{ current: cell.isCurrent }">{{ cell.dayjs.format('DD') }}</span>
+  </template>
+</DatePicker>
+```
 
 ## API 支持状态
 

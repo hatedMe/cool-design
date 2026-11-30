@@ -1,4 +1,4 @@
-// Baseline: https://unpkg.com/element-plus@2.14.8/es/index.mjs
+// Baseline: https://unpkg.com/element-plus@2.14.9/es/index.mjs
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createApp } from 'vue';
@@ -132,7 +132,7 @@ const esm = await import('../es/packages/cool-design/index.js');
 const require = createRequire(import.meta.url);
 const cjs = require('../lib/packages/cool-design/index.cjs');
 const missing = expected.filter(name => !(name in esm) || !(name in cjs));
-assert.deepEqual(missing, [], 'Element Plus 2.14.8 public component exports are missing');
+assert.deepEqual(missing, [], 'Element Plus 2.14.9 public component exports are missing');
 assert.deepEqual(Object.keys(esm).sort(), Object.keys(cjs).sort(), 'ESM and CJS exports differ');
 const app = createApp({});
 app.use(esm.default);
@@ -148,4 +148,4 @@ for (const name of ['collapse-transition', 'overlay', 'popper']) {
   const { access } = await import('node:fs/promises');
   await access(fileURLToPath(new URL(`../es/styles/${name}.css`, import.meta.url)));
 }
-console.log(`Element Plus 2.14.8: ${expected.length}/${expected.length} El exports; ESM/CJS, registrations and new subpaths verified.`);
+console.log(`Element Plus 2.14.9: ${expected.length}/${expected.length} El exports; ESM/CJS, registrations and new subpaths verified.`);

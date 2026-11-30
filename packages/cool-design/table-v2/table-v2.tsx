@@ -3,6 +3,7 @@ import {
   type CSSProperties, type ObjectDirective, type PropType
 } from 'vue';
 import { useNamespace } from '../../hooks/use-namespace';
+import { useLocale } from '../config-provider/context';
 import type {
   TableV2CellParams,
   TableV2Column,
@@ -19,7 +20,7 @@ import type {
   TableV2ScrollOptions,
   TableV2ScrollStrategy,
   TableV2SortBy,
-  TableV2SortOrder,
+  TableV2SortParams,
   TableV2SortState
 } from './types';
 
@@ -46,7 +47,7 @@ function readCellData(context: TableV2DataGetterParams): unknown {
 }
 
 const tableV2Emits = {
-  columnSort: ({ order }: { key: TableV2Key; order: TableV2SortOrder }) => order === null || isSortOrder(order),
+  columnSort: ({ order }: TableV2SortParams) => isSortOrder(order),
   rowExpand: ({ expanded }: TableV2RowExpandParams) => typeof expanded === 'boolean',
   expandedRowsChange: (keys: TableV2Key[]) => Array.isArray(keys),
   expandedRowDataChange: (rows: object[], keys: TableV2Key[]) => Array.isArray(rows) && Array.isArray(keys),
@@ -60,6 +61,7 @@ export default defineComponent({
     columns: { type: Array as PropType<TableV2Column[]>, default: () => [] },
     data: { type: Array as PropType<object[]>, default: () => [] },
     fixedData: Array as PropType<object[]>,
+    fixed: Boolean,
     width: { type: [String, Number] as PropType<string | number>, default: '100%' },
     height: { type: Number, default: 400 },
     maxHeight: Number,
@@ -79,9 +81,9 @@ export default defineComponent({
     sortBy: { type: Object as PropType<TableV2SortBy>, default: undefined },
     filter: { type: Function as PropType<(rowData: object) => boolean>, default: undefined },
     rowEventHandlers: { type: Object as PropType<TableV2RowEventHandlers>, default: undefined },
-    overscan: { type: Number, default: 3 },
+    overscan: { type: Number, default: undefined },
     cache: { type: Number, default: undefined },
-    sortState: Object as PropType<TableV2SortBy | TableV2SortState>,
+    sortState: Object as PropType<TableV2SortState>,
     headerClass: [String, Function] as PropType<string | ((params: TableV2HeaderParams) => string)>,
     rowClass: [String, Function] as PropType<string | ((params: TableV2RowParams) => string)>,
     headerProps: [Object, Function] as PropType<TableV2ElementProps<TableV2HeaderParams>>,
@@ -89,7 +91,7 @@ export default defineComponent({
     rowProps: [Object, Function] as PropType<TableV2ElementProps<TableV2RowParams>>,
     cellProps: [Object, Function] as PropType<TableV2ElementProps<TableV2CellParams>>,
     useIsScrolling: Boolean,
-    emptyText: { type: String, default: '暂无数据' },
+    emptyText: String,
     /** 前（后）N 列自动视为固定列，列级 fixed 声明优先 */
     fixedColumns: { type: Number, default: 0 },
     fixedColumnsMode: { type: String as PropType<'left' | 'right'>, default: 'left' }
@@ -108,14 +110,25 @@ export default defineComponent({
   },
   setup(props, { emit, slots, expose }) {
     const ns = useNamespace('table-v2');
+    const { t } = useLocale();
     const key = (row: object) =>
       typeof props.rowKey === 'function'
         ? props.rowKey(row)
         : (row as Record<string, TableV2Key>)[props.rowKey];
     const toPx = (value: string | number | undefined) =>
       value === undefined ? undefined : typeof value === 'number' ? `${value}px` : value;
-    const totalWidth = computed(() => props.columns.reduce((n, c) => n + c.width, 0));
-    const expandKey = computed(() => props.expandColumnKey ?? (props.columns.length ? columnKey(props.columns[0], 0) : undefined));
+    const visibleColumns = computed(() => {
+      const columns = props.columns.filter((column) => !column.hidden);
+      return [
+        ...columns.filter((column) => column.fixed === true || column.fixed === 'left'),
+        ...columns.filter((column) => !column.fixed),
+        ...columns.filter((column) => column.fixed === 'right')
+      ];
+    });
+    // 没有显式列键时仍按原始列位置取键，隐藏列不改变列身份。
+    const keyOfColumn = (column: TableV2Column) => columnKey(column, props.columns.indexOf(column));
+    const totalWidth = computed(() => visibleColumns.value.reduce((n, c) => n + c.width, 0));
+    const expandKey = computed(() => props.expandColumnKey);
     const localExpandedKeys = ref<TableV2Key[]>([...props.defaultExpandedRowKeys]);
     const expandedKeys = computed(() => props.expandedRowKeys ?? localExpandedKeys.value);
     const childRowsOf = (row: object): object[] => {
@@ -133,74 +146,17 @@ export default defineComponent({
       emit('expanded-row-data-change', props.data.filter((row) => keys.includes(key(row))), keys);
     };
 
-    // 排序与过滤（作用于根行；sortState 受控优先）
-    const sortState = ref({ orders: new Map<TableV2Key, TableV2SortBy['order']>(), byPropertyKey: false });
-    watch(
-      () => props.sortState ?? props.sortBy,
-      (value) => {
-        const orders = new Map<TableV2Key, TableV2SortBy['order']>();
-        let byPropertyKey = false;
-        const keys = value ? Reflect.ownKeys(value) : [];
-        const isSingle = props.sortState === undefined || (keys.length === 2 && keys.includes('key') && keys.includes('order'));
-        if (value && isSingle && 'key' in value && isSortOrder(value.order)) {
-          orders.set((value as TableV2SortBy).key, value.order);
-        } else if (value && props.sortState !== undefined) {
-          byPropertyKey = true;
-          const state = value as TableV2SortState;
-          for (const key of keys) {
-            const order = state[key];
-            if (isSortOrder(order)) orders.set(key, order);
-          }
-        }
-        sortState.value = { orders, byPropertyKey };
-      },
-      { deep: true, immediate: true }
-    );
-    // 排序映射沿用对象属性键规则，单列显式排序保留列键的原始类型。
-    const sortKey = (key: TableV2Key) => sortState.value.byPropertyKey && typeof key === 'number' ? String(key) : key;
-    const columnKeys = computed(() => props.columns.map(columnKey));
-    const currentSortKeys = computed(() => columnKeys.value.map(sortKey));
-    watch(columnKeys, (keys, previous) => {
-      const current = keys.map(sortKey);
-      for (const key of previous.map(sortKey)) {
-        if (!current.includes(key)) sortState.value.orders.delete(key);
-      }
-    });
-    const orderOf = (key: TableV2Key) => sortState.value.orders.get(sortKey(key));
+    // 排序属性仅控制指示，业务通过 column-sort 更新属性与 data。
+    const orderOf = (key: TableV2Key) => props.sortState
+      ? props.sortState[key]
+      : props.sortBy?.key === key ? props.sortBy.order : undefined;
     const cycleSort = (column: TableV2Column, key: TableV2Key) => {
       if (!column.sortable) return;
-      const order = orderOf(key);
-      const next: TableV2SortOrder = order === 'asc' ? 'desc' : order === 'desc' ? null : 'asc';
-      sortState.value = { orders: new Map(next === null ? [] : [[key, next]]), byPropertyKey: false };
-      emit('column-sort', { key, order: next });
+      const current = props.sortState ? props.sortState[key] : props.sortBy?.order;
+      const order = current === 'asc' ? 'desc' : 'asc';
+      emit('column-sort', { column, key, order });
     };
-    const compareValues = (a: unknown, b: unknown): number => {
-      const x = a ?? '';
-      const y = b ?? '';
-      if (x === y) return 0;
-      if (typeof x === 'number' && typeof y === 'number') return x - y;
-      return String(x) < String(y) ? -1 : 1;
-    };
-    const viewRows = computed(() => {
-      const rows = props.filter ? props.data.filter(props.filter) : [...props.data];
-      const activeSort = [...sortState.value.orders].find(([key]) => currentSortKeys.value.includes(key));
-      if (!activeSort) return rows;
-      const columnIndex = currentSortKeys.value.indexOf(activeSort[0]);
-      const columns = props.columns;
-      const column = columns[columnIndex];
-      const direction = activeSort[1] === 'desc' ? -1 : 1;
-      return rows
-        .map((rowData, rowIndex) => ({
-          rowData,
-          rowIndex,
-          value: readCellData({ columns, column, columnIndex, rowData, rowIndex })
-        }))
-        .sort((a, b) => {
-          const diff = compareValues(a.value, b.value);
-          return diff !== 0 ? diff * direction : a.rowIndex - b.rowIndex;
-        })
-        .map((item) => item.rowData);
-    });
+    const viewRows = computed(() => props.filter ? props.data.filter(props.filter) : props.data);
 
     // 扁平化（含树）
     interface FlatRow {
@@ -216,7 +172,7 @@ export default defineComponent({
         rows.forEach((row) => {
           const rowKey = key(row);
           out.push({ rowData: row, rowIndex: out.length, level, rowKey });
-          if (expandedKeys.value.includes(rowKey)) {
+          if (expandKey.value !== undefined && expandedKeys.value.includes(rowKey)) {
             const children = childRowsOf(row);
             if (children.length) walk(children, level + 1);
           }
@@ -227,7 +183,7 @@ export default defineComponent({
     });
 
     // 虚拟窗口（支持动态行高：前缀和 + 二分查找）
-    const overscan = computed(() => props.cache ?? props.overscan);
+    const overscan = computed(() => props.cache ?? props.overscan ?? 2);
     const scrollEl = ref<HTMLDivElement | null>(null);
     const scrollTop = ref(0);
     const scrollWidth = ref(0);
@@ -239,6 +195,9 @@ export default defineComponent({
       width: props.width,
       viewportWidth: scrollWidth.value,
       columns: props.columns.map((column) => ({ ...column })),
+      fixed: props.fixed,
+      fixedColumns: props.fixedColumns,
+      fixedColumnsMode: props.fixedColumnsMode,
       expandKey: expandKey.value,
       enabled: estimatedHeight.value !== undefined
     }));
@@ -277,7 +236,7 @@ export default defineComponent({
     ));
     const syncViewport = () => {
       scrollHeight.value = scrollEl.value?.clientHeight ?? 0;
-      if (estimatedHeight.value !== undefined) scrollWidth.value = scrollEl.value?.clientWidth ?? 0;
+      scrollWidth.value = scrollEl.value?.clientWidth ?? 0;
     };
     let scrollObserver: ResizeObserver | undefined;
     let scrollTimer: ReturnType<typeof setTimeout> | undefined;
@@ -526,16 +485,34 @@ export default defineComponent({
       }
     });
 
-    const cellStyle = (column: TableV2Column): CSSProperties => ({
-      width: `${column.width}px`,
-      minWidth: `${column.width}px`,
-      textAlign: column.align ?? 'left'
+    const bodyWidth = computed(() => {
+      const width = typeof props.width === 'number' ? Math.max(0, props.width - props.vScrollbarSize) : scrollWidth.value;
+      if (!width) return totalWidth.value;
+      if (props.fixed) return Math.max(totalWidth.value, width);
+      // sticky 的包含块需容纳固定列及普通列的最小宽度，避免边界挤压固定列。
+      const minimum = visibleColumns.value.reduce((sum, column, index) =>
+        sum + (fixedSideOf(column, index) ? column.width : column.minWidth ?? 0), 0);
+      return Math.max(width, minimum);
     });
+    const cellStyle = (column: TableV2Column, index: number): CSSProperties => {
+      const fixed = props.fixed || !!fixedSideOf(column, index);
+      return {
+        ...column.style,
+        width: toPx(column.width),
+        flexBasis: 'auto',
+        flexGrow: fixed ? 0 : column.flexGrow ?? 0,
+        flexShrink: fixed ? 0 : column.flexShrink ?? 1,
+        minWidth: fixed ? undefined : toPx(column.minWidth),
+        maxWidth: fixed ? undefined : toPx(column.maxWidth),
+        textAlign: column.align ?? 'left',
+        justifyContent: column.align === 'right' ? 'flex-end' : column.align === 'center' ? 'center' : undefined
+      };
+    };
     // 列级 fixed 声明优先；fixedColumns 按模式自动把前/后 N 列视为固定列。
     const fixedSideOf = (column: TableV2Column, index: number): 'left' | 'right' | undefined => {
       if (column.fixed === true) return 'left';
       if (column.fixed === 'left' || column.fixed === 'right') return column.fixed;
-      const total = props.columns.length;
+      const total = visibleColumns.value.length;
       if (props.fixedColumns > 0) {
         if (props.fixedColumnsMode === 'right' && index >= total - props.fixedColumns) return 'right';
         if (props.fixedColumnsMode === 'left' && index < props.fixedColumns) return 'left';
@@ -545,7 +522,7 @@ export default defineComponent({
     const cellFixedStyle = (column: TableV2Column, index: number, header: boolean): CSSProperties => {
       const side = fixedSideOf(column, index);
       if (!side) return {};
-      const cols = props.columns;
+      const cols = visibleColumns.value;
       const offset =
         side === 'left'
           ? cols
@@ -564,13 +541,13 @@ export default defineComponent({
     };
 
     const renderHeader = (height: number, headerIndex: number) => {
-      const columns = props.columns;
+      const columns = visibleColumns.value;
       const context = { columns, headerIndex };
-      const sortStateMap = Object.fromEntries(sortState.value.orders);
+      const sortStateMap = props.sortState;
       const cells = columns.map((column, columnIndex) => {
-        const cellKey = columnKey(column, columnIndex);
+        const cellKey = keyOfColumn(column);
         const order = orderOf(cellKey);
-        const style = { ...cellStyle(column), ...cellFixedStyle(column, columnIndex, true) };
+        const style = { ...cellStyle(column, columnIndex), ...cellFixedStyle(column, columnIndex, true) };
         const cellContext = { ...context, column, columnIndex };
         const rendererContext = {
           ...cellContext,
@@ -582,7 +559,7 @@ export default defineComponent({
         return (
           <div {...mergeProps(resolveProps(props.headerCellProps, cellContext) ?? {}, {
             key: cellKey,
-            class: [ns.e('cell'), 'is-header'],
+            class: [ns.e('cell'), 'is-header', typeof column.headerClass === 'function' ? column.headerClass(cellContext) : column.headerClass],
             role: 'columnheader',
             tabindex: column.sortable ? 0 : undefined,
             style,
@@ -607,7 +584,7 @@ export default defineComponent({
           key: headerIndex,
           class: [ns.e('row'), typeof props.headerClass === 'function' ? props.headerClass(context) : props.headerClass],
           role: 'row',
-          style: { width: toPx(totalWidth.value), height: toPx(height) }
+          style: { width: toPx(bodyWidth.value), height: toPx(height) }
         })}>
           {slots.header?.({ ...context, cells }) ?? cells}
         </div>
@@ -616,19 +593,67 @@ export default defineComponent({
 
     const renderRow = (row: FlatRow | BodyRow, height: number, top?: number) => {
       const { rowData, rowIndex, level } = row;
-      const columns = props.columns;
+      const columns = visibleColumns.value;
       const context = { columns, rowData, rowIndex };
       const rowKey = 'rowKey' in row ? row.rowKey : key(rowData);
       const isFixed = rowIndex < 0;
       const dynamic = !isFixed && estimatedHeight.value !== undefined;
       const expanded = expandedKeys.value.includes(rowKey);
       const extra = resolveProps(props.rowProps, context);
-      const style: CSSProperties = { width: toPx(totalWidth.value), height: toPx(height) };
+      const style: CSSProperties = { width: toPx(bodyWidth.value), height: toPx(height) };
       if (!isFixed) {
         style.position = 'absolute';
         style.left = '0px';
         style.top = toPx(top);
       }
+      const cells = columns.map((column, columnIndex) => {
+        const cellKey = keyOfColumn(column);
+        const isExpandCell = !isFixed && cellKey === expandKey.value;
+        const showToggle = isExpandCell && childRowsOf(rowData).length > 0;
+        const getterContext = { ...context, column, columnIndex };
+        const cellData = readCellData(getterContext);
+        const cellContext = { ...getterContext, cellData };
+        const rendererContext = {
+          ...cellContext,
+          class: ns.e('cell-text'),
+          isScrolling: props.useIsScrolling ? isScrolling.value : undefined
+        };
+        const treeControls = (
+          <>
+            {isExpandCell && level > 0 && (
+              <span class={ns.e('indent')} style={{ width: toPx(level * props.indentSize) }} aria-hidden='true' />
+            )}
+            {isExpandCell && (
+              showToggle ? (
+                <button
+                  type='button'
+                  class={ns.e('expand-toggle')}
+                  aria-expanded={expanded}
+                  aria-label={t(expanded ? 'el.common.collapseChildren' : 'el.common.expandChildren')}
+                  onClick={(event: MouseEvent) => {
+                    event.stopPropagation();
+                    toggleExpand(rowData, rowIndex);
+                  }}>
+                  <span class={{ [ns.e('expand-icon')]: true, 'is-expanded': expanded }} aria-hidden='true'>›</span>
+                </button>
+              ) : <span class={ns.e('tree-placeholder')} aria-hidden='true' />
+            )}
+          </>
+        );
+        const content = column.cellRenderer ? column.cellRenderer(rendererContext) : slots.cell?.(rendererContext) ?? String(cellData ?? '');
+        return (
+          <div {...mergeProps(resolveProps(props.cellProps, cellContext) ?? {}, {
+            key: cellKey,
+            class: [ns.e('cell'), typeof column.class === 'function' ? column.class(cellContext) : column.class],
+            role: 'gridcell',
+            style: { ...cellStyle(column, columnIndex), ...cellFixedStyle(column, columnIndex, false) }
+          })}>
+            {dynamic
+              ? <div class={ns.e('measure')}>{treeControls}<div class={ns.e('measure-content')}>{content}</div></div>
+              : <>{treeControls}{content}</>}
+          </div>
+        );
+      });
       const node = (
         <div {...mergeProps(extra ?? {}, {
           key: rowKey,
@@ -645,54 +670,7 @@ export default defineComponent({
           onMouseenter: (event: MouseEvent) => fireRowEvent('onMouseenter', rowData, rowIndex, event),
           onMouseleave: (event: MouseEvent) => fireRowEvent('onMouseleave', rowData, rowIndex, event)
         })}>
-          {columns.map((column, columnIndex) => {
-            const cellKey = columnKey(column, columnIndex);
-            const isExpandCell = !isFixed && cellKey === expandKey.value;
-            const showToggle = isExpandCell && childRowsOf(rowData).length > 0;
-            const getterContext = { ...context, column, columnIndex };
-            const cellData = readCellData(getterContext);
-            const cellContext = { ...getterContext, cellData };
-            const rendererContext = {
-              ...cellContext,
-              class: ns.e('cell-text'),
-              isScrolling: props.useIsScrolling ? isScrolling.value : undefined
-            };
-            const treeControls = (
-              <>
-                {isExpandCell && level > 0 && (
-                  <span class={ns.e('indent')} style={{ width: toPx(level * props.indentSize) }} aria-hidden='true' />
-                )}
-                {isExpandCell && (
-                  showToggle ? (
-                    <button
-                      type='button'
-                      class={ns.e('expand-toggle')}
-                      aria-expanded={expanded}
-                      aria-label={expanded ? '收起子行' : '展开子行'}
-                      onClick={(event: MouseEvent) => {
-                        event.stopPropagation();
-                        toggleExpand(rowData, rowIndex);
-                      }}>
-                      <span class={{ [ns.e('expand-icon')]: true, 'is-expanded': expanded }} aria-hidden='true'>›</span>
-                    </button>
-                  ) : <span class={ns.e('tree-placeholder')} aria-hidden='true' />
-                )}
-              </>
-            );
-            const content = column.cellRenderer ? column.cellRenderer(rendererContext) : slots.cell?.(rendererContext) ?? String(cellData ?? '');
-            return (
-              <div {...mergeProps(resolveProps(props.cellProps, cellContext) ?? {}, {
-                key: cellKey,
-                class: ns.e('cell'),
-                role: 'gridcell',
-                style: { ...cellStyle(column), ...cellFixedStyle(column, columnIndex, false) }
-              })}>
-                {dynamic
-                  ? <div class={ns.e('measure')}>{treeControls}<div class={ns.e('measure-content')}>{content}</div></div>
-                  : <>{treeControls}{content}</>}
-              </div>
-            );
-          })}
+          {slots.row?.({ ...context, cells, style, depth: level, isScrolling: props.useIsScrolling ? isScrolling.value : undefined }) ?? cells}
         </div>
       );
       return 'rowKey' in row ? withDirectives(node, [[measureRow, dynamic ? row : undefined]]) : node;
@@ -704,7 +682,7 @@ export default defineComponent({
         style={{ width: toPx(props.width), height: toPx(tableHeight.value), [ns.cssVarName('table-v2-h-scrollbar-size')]: toPx(props.hScrollbarSize), [ns.cssVarName('table-v2-v-scrollbar-size')]: toPx(props.vScrollbarSize) }}
         role='grid'
         aria-rowcount={flatRows.value.length + fixedRows.value.length}
-        aria-colcount={props.columns.length}>
+        aria-colcount={visibleColumns.value.length}>
         <div class={[ns.e('scroll'), { 'is-dynamic': estimatedHeight.value !== undefined, 'is-scrollbar-always-on': props.scrollbarAlwaysOn }]} ref={scrollEl} onScroll={onScroll}>
           <div class={ns.e('header')} role='rowgroup'>
             {headerHeights.value.map(renderHeader)}
@@ -713,7 +691,7 @@ export default defineComponent({
           <div class={ns.e('body')} style={{ height: toPx(totalBodyHeight.value) }}>
             {windowRows.value.map((row) => renderRow(row, rowHeights.value[row.rowIndex], rowTops.value[row.rowIndex]))}
             {!flatRows.value.length && !fixedRows.value.length && (
-              <div class={ns.e('empty')}>{slots.empty?.() ?? props.emptyText}</div>
+              <div class={ns.e('empty')}>{slots.empty?.() ?? props.emptyText ?? t('el.table.emptyText')}</div>
             )}
           </div>
           {props.footerHeight > 0 && (

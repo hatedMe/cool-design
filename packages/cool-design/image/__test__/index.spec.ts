@@ -1,3 +1,4 @@
+import '../../config-provider/__test__/with-zh-cn';
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, expect, test } from 'vitest';
 import { h, nextTick, ref } from 'vue';

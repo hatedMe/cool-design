@@ -1,3 +1,8 @@
+import { defaultConfig, zhCn } from '../../config-provider/context';
+import { beforeEach, afterEach } from 'vitest';
+const originalLocale = defaultConfig.locale;
+beforeEach(() => { defaultConfig.locale = zhCn; });
+afterEach(() => { defaultConfig.locale = originalLocale; });
 import { h } from 'vue';
 import { mount } from '@vue/test-utils';
 import { expect, test, vi } from 'vitest';
@@ -71,7 +76,7 @@ test('uses the configured start and end times, range clear and editable datetime
       valueFormat: 'YYYY-MM-DD HH:mm'
     }
   });
-  expect(wrapper.get('button[aria-label="确认"]').attributes('disabled')).toBeDefined();
+  expect(wrapper.get('button[aria-label="确定"]').attributes('disabled')).toBeDefined();
   await wrapper.get('[data-value="2026-01-10"]').trigger('click');
   expect(wrapper.emitted('update:modelValue')).toBeUndefined();
   await wrapper.get('[data-value="2026-01-15"]').trigger('click');
@@ -107,7 +112,7 @@ test.each([undefined, false, 0])('emits and accepts a configured clear value of 
   });
   const panel = wrapper.getComponent(DatePickerPanel);
   expect(calls).toBe(0);
-  await panel.get('button[aria-label="清空"]').trigger('click');
+  await panel.get('button[aria-label="Clear"]').trigger('click');
   expect(panel.emitted('update:modelValue')).toEqual([[clearValue, 'en']]);
   expect(calls).toBe(1);
   const controlled = mount(DatePickerPanel, { props: { modelValue: clearValue, emptyValues: ['', null, undefined, false, 0] } });
@@ -156,7 +161,7 @@ test.each([
 ] as const)('advances %s by whole pages and keeps linked views distinct', async (type, initial, next) => {
   const wrapper = mount(DatePickerPanel, { props: { type, defaultValue: new Date(2026, 0, 1) } });
   expect(wrapper.findAll('header strong').map((label) => label.text())).toEqual(initial);
-  await wrapper.findAll('header button')[1].trigger('click');
+  await wrapper.findAll('header > button')[1].trigger('click');
   expect(wrapper.findAll('header strong').map((label) => label.text())).toEqual(next);
 });
 
@@ -176,7 +181,7 @@ test.each([
 });
 
 test.each([
-  ['month', '03', '2:3月'], ['quarter', '2', '1:Q2'], ['year', '2027', '2027:2027']
+  ['month', '03', '2:三月'], ['quarter', '2', '1:Q2'], ['year', '2027', '2027:2027']
 ] as const)('renders the %s cell through the public default slot', (type, value, expected) => {
   const wrapper = mount(DatePickerPanel, {
     props: { type, defaultValue: new Date(2026, 0, 1) },
@@ -224,7 +229,7 @@ test('confirms an empty datetime using the default date and time', async () => {
   const wrapper = mount(DatePickerPanel, {
     props: { type: 'datetime', showFooter: true, showConfirm: true, defaultValue: new Date(2026, 0, 10), defaultTime: new Date(1970, 0, 1, 9) }
   });
-  await wrapper.get('button[aria-label="确认"]').trigger('click');
+  await wrapper.get('button[aria-label="确定"]').trigger('click');
   expect(wrapper.emitted('update:modelValue')?.[0]?.[0]).toEqual(new Date(2026, 0, 10, 9));
 });
 
@@ -266,7 +271,7 @@ test.each([
   vi.setSystemTime(new Date(2026, 4, 16, 7, 43, 25));
   try {
     const wrapper = mount(DatePickerPanel, { props: { type: 'datetime', showFooter: true, showConfirm: true, defaultValue } });
-    await wrapper.get('button[aria-label="确认"]').trigger('click');
+    await wrapper.get('button[aria-label="确定"]').trigger('click');
     expect(wrapper.emitted('update:modelValue')?.[0]?.[0]).toEqual(expected);
     wrapper.unmount();
   } finally {

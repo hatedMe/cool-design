@@ -322,3 +322,5 @@ const beforeUpload = (file: UploadRawFile) => file.type.startsWith('image/') && 
  type UploadRequestResult = void | Promise<unknown> | UploadRequestHandle;
  type UploadRequest = (options: UploadRequestOptions) => UploadRequestResult;
 ```
+
+内置文案默认使用英文，可通过 `ConfigProvider` 的 `locale` 切换为 `zhCn`，显式文案属性和插槽优先于语言包。

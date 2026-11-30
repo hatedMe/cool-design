@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import {
   computed,
   defineComponent,
@@ -56,7 +57,7 @@ export default defineComponent({
     checkOnClickLeaf: { type: Boolean, default: true },
     checkDescendants: Boolean,
     highlightCurrent: { type: Boolean, default: undefined },
-    emptyText: { type: String, default: '暂无数据' },
+    emptyText: String,
     draggable: Boolean,
     allowDrag: Function as PropType<TreeAllowDrag>,
     allowDrop: Function as PropType<TreeAllowDrop>,
@@ -86,7 +87,7 @@ export default defineComponent({
     collapseTags: Boolean,
     collapseTagsTooltip: Boolean,
     maxCollapseTags: { type: Number, default: 1 },
-    placeholder: { type: String, default: '请选择' },
+    placeholder: String,
     disabled: Boolean,
     size: String as PropType<Size>,
     clearable: Boolean,
@@ -105,6 +106,7 @@ export default defineComponent({
   emits: ['update:modelValue', 'change', 'clear', 'visible-change', 'remove-tag', 'focus', 'blur', 'node-click', 'check',
     'popup-scroll', 'end-reached', 'node-contextmenu', 'current-change', 'check-change', 'node-expand', 'node-collapse', 'node-drag-start', 'node-drag-enter', 'node-drag-leave', 'node-drag-over', 'node-drag-end', 'node-drop'],
   setup(props, { attrs, emit, expose, slots }) {
+    const { t } = useLocale();
     const ns = useNamespace('tree-select');
     const treeNs = useNamespace('tree');
     const selectNs = useNamespace('select');
@@ -364,7 +366,7 @@ export default defineComponent({
                       <button
                         type='button'
                         class={ns.e('tag-close')}
-                        aria-label={`移除 ${labelOf(value)}`}
+                        aria-label={t('el.common.remove', { label: labelOf(value) })}
                         onClick={(event: MouseEvent) => {
                           event.stopPropagation();
                           selectRef.value?.focus();
@@ -376,12 +378,12 @@ export default defineComponent({
                   </span>
                 ))
               ) : (
-                <span class={ns.e('placeholder')}>{props.placeholder}</span>
+                <span class={ns.e('placeholder')}>{(props.placeholder ?? t('el.select.placeholder'))}</span>
               )
             ) : selectedValues.value.length ? (
               <span class={ns.e('label')}>{slots.label?.({ value: selectedValues.value[0], label: labelOf(selectedValues.value[0]) }) ?? labelOf(selectedValues.value[0])}</span>
             ) : (
-              <span class={ns.e('placeholder')}>{props.placeholder}</span>
+              <span class={ns.e('placeholder')}>{(props.placeholder ?? t('el.select.placeholder'))}</span>
             )}
             {props.multiple && !slots.tag && restCount > 0 && (props.collapseTagsTooltip ? (
               <Tooltip disabled={open.value || isDisabled()} appendTo={props.appendTo} teleported={props.teleported}
@@ -432,7 +434,7 @@ export default defineComponent({
             id={props.id || field?.id || props.id}
             tabindex={props.tabindex}
             aria-labelledby={(attrs['aria-labelledby'] as string) || (!props.ariaLabel ? field?.getLabelId?.() : undefined)}
-            aria-label={props.ariaLabel ?? (props.multiple && !field?.getLabelId?.() && !attrs['aria-labelledby'] ? selectedValues.value.map(labelOf).join('、') || props.placeholder : undefined)}
+            aria-label={props.ariaLabel ?? (props.multiple && !field?.getLabelId?.() && !attrs['aria-labelledby'] ? selectedValues.value.map(labelOf).join('、') || (props.placeholder ?? t('el.select.placeholder')) : undefined)}
             onFocus={(event: FocusEvent) => emit('focus', event)}
             onBlur={(event: FocusEvent) => emit('blur', event)}
             onKeydown={(event: KeyboardEvent) => {
@@ -457,7 +459,7 @@ export default defineComponent({
             <button
               type='button'
               class={ns.e('clear')}
-              aria-label='清空'
+              aria-label={t('el.common.clear')}
               onClick={(event: MouseEvent) => {
                 event.stopPropagation();
                 onClear();
@@ -474,14 +476,14 @@ export default defineComponent({
                     class={ns.e('filter')}
                     autocomplete={props.autocomplete}
                     value={query.value}
-                    placeholder='筛选'
+                    placeholder={t('el.common.filter')}
                     onInput={(event: Event) => {
                       if (!(event as InputEvent).isComposing) query.value = (event.target as HTMLInputElement).value;
                     }}
                     onCompositionend={(event: CompositionEvent) => (query.value = (event.target as HTMLInputElement).value)}
                   />
                 )}
-                {props.loading && <div role='status'>{slots.loading?.() ?? props.loadingText ?? '加载中…'}</div>}
+                {props.loading && <div role='status'>{slots.loading?.() ?? props.loadingText ?? t('el.common.loading')}</div>}
                 <Tree
                   {...treePointerListeners}
                   ref={treeRef}
@@ -506,7 +508,7 @@ export default defineComponent({
                   renderAfterExpand={props.renderAfterExpand}
                   style={props.loading ? { display: 'none' } : undefined}
                   disabled={isDisabled()}
-                  emptyText={props.emptyText}
+                  emptyText={(props.emptyText ?? t('el.tree.emptyText'))}
                   draggable={props.draggable}
                   allowDrag={props.allowDrag}
                   allowDrop={props.allowDrop}

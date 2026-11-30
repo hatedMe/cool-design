@@ -1,3 +1,4 @@
+import '../../config-provider/__test__/with-zh-cn';
 import { mount } from '@vue/test-utils';
 import { Fragment, h, nextTick, ref, renderSlot, type VNode } from 'vue';
 import { afterEach, describe, expect, test } from 'vitest';

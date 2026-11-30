@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import {
   Comment, Fragment, Teleport, computed, defineComponent, h, inject, isVNode,
   nextTick, normalizeClass, normalizeStyle, onBeforeUnmount, onMounted, onUpdated, provide, ref,
@@ -29,6 +30,7 @@ const Entry = defineComponent({
 export default defineComponent({
   name: 'MenuOverflow',
   setup(_, { slots, expose }) {
+    const { t } = useLocale();
     const menu = inject(menuKey)!;
     const ns = useNamespace('menu');
     const sub = useNamespace('sub-menu');
@@ -188,7 +190,7 @@ export default defineComponent({
             popperClass={normalizeClass([sub.e('popup'), sub.em('popup', popper.effect), popper.popperClass])}
             popperStyle={normalizeStyle([menu.themeStyle, popper.popperStyle])} showArrow={false}>
             {{
-              default: () => <button ref={more} type="button" aria-label="更多" aria-haspopup="menu" aria-expanded={open.value}
+              default: () => <button ref={more} type="button" aria-label={t('el.common.more')} aria-haspopup="menu" aria-expanded={open.value}
                 onClick={() => { clear(); open.value = !open.value; }} onKeydown={keyboard}>{typeof menu.ellipsisIcon === 'string' ? <i class={menu.ellipsisIcon} aria-hidden='true' /> : menu.ellipsisIcon ? h(menu.ellipsisIcon) : '…'}</button>,
               content: () => <ul role="presentation" class={sub.e('children')} onMouseenter={clear} onMouseleave={() => hover(false)}>
                 {Array.from({ length: Math.max(0, count - cutoff.value) }, (_, offset) => {

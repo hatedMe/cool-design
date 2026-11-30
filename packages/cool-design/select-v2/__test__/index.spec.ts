@@ -372,3 +372,4 @@ test.each([
   const { wrapper } = mountSelect({ valueKey, options: [1, 2].map(id => ({ label: String(id), value: valueOf(id) })) }, valueOf(2));
   expect(wrapper.get('.i-select-v2__tag').text()).toBe('2');
 });
+import '../../config-provider/__test__/with-zh-cn';

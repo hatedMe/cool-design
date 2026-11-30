@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import { useFloatingTheme } from '../../../src/utils/use-floating';
 import { avoidIdCollision, createSlotIds, reserveSlotIds } from '../../../src/utils/slot-ids';
 import { useId } from '../../hooks/use-id';
@@ -95,6 +96,7 @@ export default defineComponent({
     'resize-end'
   ],
   setup(props, { slots, emit, expose }) {
+    const { t } = useLocale();
     const ns = useNamespace('drawer');
     const { nextZIndex } = useZIndex();
     const root = ref<HTMLElement>();
@@ -410,7 +412,7 @@ export default defineComponent({
                       <button
                         type='button'
                         class={ns.e('close')}
-                        aria-label='关闭'
+                        aria-label={t('el.common.close')}
                         onClick={handleClose}>
                         {typeof props.closeIcon === 'string'
                           ? props.closeIcon
@@ -431,7 +433,7 @@ export default defineComponent({
                 role='separator'
                 tabindex={0}
                 aria-orientation={isHorizontal.value ? 'vertical' : 'horizontal'}
-                aria-label='调整抽屉尺寸'
+                aria-label={t('el.common.resizeDrawer')}
                 aria-valuenow={Math.round(sizePx.value)}
                 aria-valuemin={Math.round(minPx.value)}
                 aria-valuemax={Math.round(maxPx.value)}

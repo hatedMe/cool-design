@@ -7,3 +7,4 @@ export interface InputNumberInstance {
 }
 export const InputNumber = withInstall<typeof Component, InputNumberInstance>(Component);
 export default InputNumber;
+export type InputNumberProps = InstanceType<typeof Component>['$props'];

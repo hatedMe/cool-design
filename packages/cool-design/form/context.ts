@@ -1,7 +1,7 @@
 import { useId } from '../../hooks/use-id';
 import { inject, onActivated, onDeactivated, onMounted, onUpdated, onBeforeUnmount, toRaw, type InjectionKey } from 'vue';
 import type { ValidateError } from 'async-validator';
-import type { FormFieldContext, FormItemProp, FormRule } from './types';
+import type { FormFieldContext, FormItemProp, FormRules } from './types';
 
 export const getFieldPathParts = (path?: FormItemProp) =>
   Array.isArray(path)
@@ -84,7 +84,7 @@ export interface Field extends FormFieldContext {
 }
 export interface FormContext {
   model: () => Record<string, unknown>;
-  rules: () => Record<string, FormRule[]>;
+  rules: () => FormRules;
   register: (parts: string[], field: Field) => void;
   unregister: (field: Field) => void;
   disabled?: () => boolean;

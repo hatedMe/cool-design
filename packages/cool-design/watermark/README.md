@@ -28,9 +28,9 @@
 | `color`   | 水印颜色，可被 `font.color` 覆盖 | `string`                | `rgba(0,0,0,.15)` |
 | `rotate`  | 水印旋转角度                     | `number`                | `-22`             |
 | `gap`     | 水印间距 `[水平, 垂直]`          | `[number, number]`      | `[100, 100]`      |
-| `offset`  | 水印平铺起始偏移 `[水平, 垂直]`  | `[number, number]`      | `[0, 0]`          |
-| `width`   | 水印块宽度，未配置时按内容自适应 | `number`                | —                 |
-| `height`  | 水印块高度，未配置时按内容自适应 | `number`                | —                 |
+| `offset`  | 内容相对容器左上角的偏移 `[水平, 垂直]`  | `[number, number]`      | `gap / 2`          |
+| `width`   | 水印内容宽度，平铺时另加水平 gap | `number`                | —                 |
+| `height`  | 水印内容高度，平铺时另加垂直 gap | `number`                | —                 |
 | `z-index`  | 水印层级                         | `number`                | `9`               |
 
 水印层样式或类名被外部改动、节点被移除时会自动恢复，防止页面水印被轻易去除。

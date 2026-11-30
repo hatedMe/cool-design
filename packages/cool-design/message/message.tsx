@@ -1,6 +1,6 @@
 import { useNamespace } from '../../hooks/use-namespace';
 import { defineComponent, onBeforeUnmount, watch, type Component, type PropType, type VNode } from 'vue';
-import { useConfig } from '../config-provider/context';
+import { useConfig, useLocale } from '../config-provider/context';
 import Icon from '../icon';
 export type MessageType = 'primary' | 'success' | 'warning' | 'info' | 'error';
 export type MessageIcon = string | Component;
@@ -21,6 +21,7 @@ export default defineComponent({
   },
   emits: ['close'],
   setup(props, { emit }) {
+    const { t } = useLocale();
     const ns = useNamespace('message');
     const config = useConfig();
     const duration = () => props.duration ?? config.value.message?.duration ?? 3000;
@@ -70,7 +71,7 @@ export default defineComponent({
           {props.icon && <Icon class={ns.e('icon')} icon={props.icon} aria-hidden='true' />}
           {content}
           {props.repeatNum !== undefined && props.repeatNum > 1 && (
-            <span class={ns.e('badge')} aria-label={`重复 ${props.repeatNum} 次`}>
+            <span class={ns.e('badge')} aria-label={t('el.common.repeat', { count: props.repeatNum })}>
               {props.repeatNum}
             </span>
           )}
@@ -79,7 +80,7 @@ export default defineComponent({
             <button
               type='button'
               class={ns.e('close')}
-              aria-label='关闭提示'
+              aria-label={t('el.common.closeAlert')}
               onClick={() => {
                 clear();
                 emit('close');
@@ -89,7 +90,7 @@ export default defineComponent({
           ) : (
             <button
               type='button'
-              aria-label='关闭提示'
+              aria-label={t('el.common.closeAlert')}
               onClick={() => {
                 clear();
                 emit('close');

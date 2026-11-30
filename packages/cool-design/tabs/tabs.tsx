@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import {
   Fragment,
   computed,
@@ -117,6 +118,7 @@ export default defineComponent({
       action === 'add' ? name === null : action === 'remove' && isPaneName(name)
   },
   setup(props, { attrs, emit, slots, expose }) {
+    const { t } = useLocale();
     const ns = useNamespace('tabs');
     const bem = createBEM(ns.b);
     const id = useId();
@@ -405,7 +407,7 @@ export default defineComponent({
             <button
               type='button'
               class={{ [bem('nav-prev')]: true, 'is-disabled': navAtStart.value }}
-              aria-label='上一个可视页签'
+              aria-label={t('el.common.previousTab')}
               disabled={navAtStart.value}
               onClick={() => scrollNav(-1)}>
               ‹
@@ -443,7 +445,7 @@ export default defineComponent({
                       <span
                         class={bem('close')}
                         role='button'
-                        aria-label={`关闭${pane.label || pane.name}`}
+                        aria-label={t('el.common.tabClose', { label: pane.label || pane.name })}
                         tabindex={pane.disabled ? -1 : 0}
                         onClick={(event) => handleRemove(pane, event)}
                         onKeydown={(event) => {
@@ -459,7 +461,7 @@ export default defineComponent({
                 );
               })}
               {showAdd.value && (
-                <button type='button' class={bem('add')} aria-label='新增页签' onClick={handleAdd}>
+                <button type='button' class={bem('add')} aria-label={t('el.common.addTab')} onClick={handleAdd}>
                   {addIcon}
                 </button>
               )}
@@ -469,7 +471,7 @@ export default defineComponent({
             <button
               type='button'
               class={{ [bem('nav-next')]: true, 'is-disabled': navAtEnd.value }}
-              aria-label='下一个可视页签'
+              aria-label={t('el.common.nextTab')}
               disabled={navAtEnd.value}
               onClick={() => scrollNav(1)}>
               ›

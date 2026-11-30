@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import Input, { type InputInstance } from '../input';
 import { TinyColor } from '@ctrl/tinycolor';
 import { computed, defineComponent, inject, nextTick, ref, watch, type CSSProperties, type PropType, type ExtractPropTypes } from 'vue';
@@ -27,6 +28,7 @@ export default defineComponent({
   props: colorPickerPanelProps,
   emits: colorPickerPanelEmits,
   setup(props, { emit, slots, expose }) {
+    const { t } = useLocale();
     const ns = useNamespace('color-picker-editor');
     const bem = createBEM(ns.b);
     const pickerNs = useNamespace('color-picker');
@@ -114,8 +116,8 @@ export default defineComponent({
         if (props.validateEvent && !(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node)) field?.validate('blur');
       }}>
         <div class={bem('plane')} role='slider' tabindex={disabled.value ? -1 : 0}
-          aria-label='饱和度与亮度' aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(saturation.value)}
-          aria-valuetext={`饱和度 ${Math.round(saturation.value)}%，亮度 ${Math.round(brightness.value)}%`}
+          aria-label={t('el.common.sv')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(saturation.value)}
+          aria-valuetext={t('el.colorpicker.svDescription', { saturation: Math.round(saturation.value), brightness: Math.round(brightness.value), color: text.value })}
           onKeydown={(event: KeyboardEvent) => {
             if (disabled.value || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
             event.preventDefault();
@@ -134,22 +136,22 @@ export default defineComponent({
           onPointermove={(event: PointerEvent) => { if (event.buttons === 1) pickPlane(event); }}>
           <span style={{ left: `${saturation.value}%`, top: `${100 - brightness.value}%` }} />
         </div>
-        <input type='range' min='0' max='360' value={hue.value} aria-label='色相' disabled={disabled.value}
+        <input type='range' min='0' max='360' value={hue.value} aria-label={t('el.common.hue')} disabled={disabled.value}
           class={[bem('hue'), props.hueSliderClass]} style={props.hueSliderStyle}
           onInput={(event: Event) => { hue.value = Number((event.target as HTMLInputElement).value); changeChannels(); }} />
-        <input type='color' value={nativeColor(text.value || '#409eff')} aria-label='颜色' disabled={disabled.value}
+        <input type='color' value={nativeColor(text.value || '#409eff')} aria-label={t('el.common.color')} disabled={disabled.value}
           onInput={(event: Event) => {
             const selected = new TinyColor((event.target as HTMLInputElement).value);
             if (props.popupEditor) selected.setAlpha(alpha.value);
             choose(selected.toRgbString());
           }} />
-        {props.showAlpha && <input type='range' min='0' max='100' value={alpha.value * 100} aria-label='透明度' disabled={disabled.value}
+        {props.showAlpha && <input type='range' min='0' max='100' value={alpha.value * 100} aria-label={t('el.common.alpha')} disabled={disabled.value}
           onInput={(event: Event) => { alpha.value = Number((event.target as HTMLInputElement).value) / 100; changeChannels(); }} />}
         <div class={[bem('presets'), pickerNs.e('presets')]}>
           {props.predefine.map((value) => <button type='button' key={value} aria-label={value}
             disabled={disabled.value} style={{ backgroundColor: value }} onClick={() => choose(value)} />)}
         </div>
-        <Input ref={inputRef} modelValue={text.value} aria-label='颜色文本' disabled={disabled.value} validateEvent={false}
+        <Input ref={inputRef} modelValue={text.value} aria-label={t('el.common.colorText')} disabled={disabled.value} validateEvent={false}
           {...{ onChangeCapture: (event: Event) => choose((event.target as HTMLInputElement).value) }} />
         {slots.footer?.()}
       </section>

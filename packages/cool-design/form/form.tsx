@@ -3,12 +3,12 @@ import { defineComponent, nextTick, provide, watch, type PropType } from 'vue';
 import type { Size } from '../config-provider/context';
 import { cloneFormValue, formKey, getFieldPathIdentity, getFieldPathParts, getFieldValue, normalizeFieldPath, setFieldValue, type Field } from './context';
 import type { ValidateError, ValidateFieldsError } from 'async-validator';
-import type { FormFieldPaths, FormInstance, FormItemProp, FormRule, FormValidateCallback } from './types';
+import type { FormFieldPaths, FormInstance, FormItemProp, FormRules, FormValidateCallback } from './types';
 export default defineComponent({
   name: 'i-form',
   props: {
     model: { type: Object as PropType<Record<string, unknown>>, required: true },
-    rules: { type: Object as PropType<Record<string, FormRule[]>>, default: () => ({}) },
+    rules: { type: Object as PropType<FormRules>, default: () => ({}) },
     inline: Boolean,
     labelPosition: { type: String as PropType<'left' | 'right' | 'top'>, default: 'right' },
     labelWidth: [String, Number],

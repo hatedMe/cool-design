@@ -1,7 +1,7 @@
 import { useNamespace } from '../../hooks/use-namespace';
 import { computed, defineComponent, inject, nextTick, onBeforeUnmount, type CSSProperties, type PropType, ref } from 'vue';
 import { fieldDescription, formKey, useFieldControl } from '../form/context';
-import { useConfig } from '../config-provider/context';
+import { useConfig, useLocale } from '../config-provider/context';
 import InputNumber from '../input-number/input-number';
 
 type SliderValue = number | number[];
@@ -69,6 +69,7 @@ export default defineComponent({
   },
   emits: ['update:modelValue', 'input', 'change'],
   setup(props, { emit, slots, attrs }) {
+    const { t } = useLocale();
     const ns = useNamespace('slider');
     const activeHandle = ref(0);
     const focusedHandle = ref<number | null>(null);
@@ -292,8 +293,8 @@ export default defineComponent({
                 aria-orientation={props.vertical ? 'vertical' : 'horizontal'}
                 aria-disabled={isDisabled.value ? 'true' : undefined}
                 aria-label={props.range
-                  ? (index === 0 ? props.rangeStartLabel || `${props.ariaLabel || props.label || attrs['aria-label'] || ''}起始值` : props.rangeEndLabel || `${props.ariaLabel || props.label || attrs['aria-label'] || ''}结束值`)
-                  : props.ariaLabel || props.label || String(attrs['aria-label'] || '滑块')}
+                  ? (index === 0 ? props.rangeStartLabel || t('el.common.rangeStart', { label: String(props.ariaLabel || props.label || attrs['aria-label'] || '') }) : props.rangeEndLabel || t('el.common.rangeEnd', { label: String(props.ariaLabel || props.label || attrs['aria-label'] || '') }))
+                  : props.ariaLabel || props.label || String(attrs['aria-label'] || t('el.slider.defaultLabel', { min: bounds.value.min, max: bounds.value.max }))}
                 style={props.vertical ? { bottom: `${percentage(value)}%` } : { left: `${percentage(value)}%` }}
                 onFocus={() => { activeHandle.value = index; focusedHandle.value = index; }}
                 onBlur={() => { focusedHandle.value = null; }}
@@ -322,8 +323,8 @@ export default defineComponent({
                   validateEvent={false}
                   id={field?.availableId?.(`${field.id}-input-${index}`)}
                   ariaLabel={props.range
-                    ? (index === 0 ? props.rangeStartLabel || '起始值' : props.rangeEndLabel || '结束值')
-                    : props.ariaLabel || props.label || '滑块值'}
+                    ? (index === 0 ? props.rangeStartLabel || t('el.slider.defaultRangeStartLabel') : props.rangeEndLabel || t('el.slider.defaultRangeEndLabel'))
+                    : props.ariaLabel || props.label || t('el.slider.defaultLabel', { min: bounds.value.min, max: bounds.value.max })}
                   onUpdate:modelValue={(value: number | null) => numberInput(value, index)}
                   onChange={(value: number) => commitInput(value, index)}
                 />

@@ -1,7 +1,7 @@
 import { useNamespace } from '../../hooks/use-namespace';
 import { computed, defineComponent, h, inject, markRaw, nextTick, onMounted, ref, toRaw, watch, type Component, type PropType } from 'vue';
 import { fieldDescription, formKey, useFieldControl } from '../form/context';
-import { useConfig, type Size } from '../config-provider/context';
+import { useConfig, useLocale, type Size } from '../config-provider/context';
 import { useComposition } from '../../hooks/index.ts';
 export default defineComponent({
   name: 'i-input',
@@ -56,6 +56,7 @@ export default defineComponent({
     const form = inject(formKey, undefined);
     const disabled = computed(() => props.disabled || !!(field?.disabled?.() ?? form?.disabled?.()));
     const config = useConfig();
+    const { t } = useLocale();
     const input = ref<HTMLInputElement | HTMLTextAreaElement>();
     const passwordVisible = ref(false);
     const { isComposing, handleCompositionStart, handleCompositionEnd } = useComposition();
@@ -255,12 +256,12 @@ export default defineComponent({
       const passwordToggle = props.showPassword && props.type === 'password' && (
         <button
           type='button'
-          aria-label={passwordVisible.value ? '隐藏密码' : '显示密码'}
+          aria-label={passwordVisible.value ? t('el.common.hidePassword', 'Hide password') : t('el.common.showPassword', 'Show password')}
           disabled={disabled.value}
           onClick={() => {
             if (!disabled.value) passwordVisible.value = !passwordVisible.value;
           }}>
-          {slots['password-icon']?.({ visible: passwordVisible.value }) ?? (passwordVisible.value ? '隐藏' : '显示')}
+          {slots['password-icon']?.({ visible: passwordVisible.value }) ?? (passwordVisible.value ? t('el.common.hide', 'Hide') : t('el.common.show', 'Show'))}
         </button>
       );
       // 设置了 maxlength 才显示字数统计
@@ -281,7 +282,7 @@ export default defineComponent({
           {props.clearable && !isTextarea && hasValue() && (
             <button
               type='button'
-              aria-label='清空'
+              aria-label={t('el.common.clear', 'Clear')}
               disabled={disabled.value || props.readonly}
               onClick={clear}>
               {renderIcon(props.clearIcon, '×')}

@@ -113,8 +113,8 @@ describe('Slider', () => {
 
     expect(wrapper.findAll('.i-slider__input-wrap')).toHaveLength(2);
     expect(wrapper.findAll('.i-input-number')).toHaveLength(2);
-    expect(wrapper.findAll('[aria-label="增加"]')).toHaveLength(2);
-    expect(wrapper.findAll('[aria-label="减少"]')).toHaveLength(2);
+    expect(wrapper.findAll('.i-input-number__increase')).toHaveLength(2);
+    expect(wrapper.findAll('.i-input-number__decrease')).toHaveLength(2);
     expect(wrapper.findAll('input')[0].attributes('aria-label')).toBe('起始');
     expect(wrapper.findAll('input')[1].attributes('aria-label')).toBe('结束');
     expect(wrapper.text()).toContain('起始');

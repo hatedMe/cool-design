@@ -24,7 +24,7 @@ test('InputNumber 接入表单校验，变更后触发 change 校验', async () 
   await flushPromises();
   expect(wrapper.text()).toContain('数量必填');
 
-  await wrapper.find('button[aria-label="增加"]').trigger('click');
+  await wrapper.find('button.i-input-number__increase').trigger('click');
   await flushPromises();
   expect(model.count).toBe(1);
   expect(wrapper.text()).not.toContain('数量必填');
@@ -48,7 +48,7 @@ test('InputNumber validateEvent=false 不触发表单校验', async () => {
         )
     }
   });
-  await wrapper.find('button[aria-label="增加"]').trigger('click');
+  await wrapper.find('button.i-input-number__increase').trigger('click');
   await flushPromises();
   expect(model.count).toBe(1);
   expect(wrapper.text()).not.toContain('数量必填');

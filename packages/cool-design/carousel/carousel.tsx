@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import {
   Comment,
   Fragment,
@@ -58,6 +59,7 @@ export default defineComponent({
   },
   emits: ['change'],
   setup(props, { slots, emit, expose }) {
+    const { t } = useLocale();
     const bem = createBEM(useNamespace('carousel').b);
     const active = ref(0);
     const paused = ref(false);
@@ -211,7 +213,7 @@ export default defineComponent({
               <button
                 type='button'
                 class={bem('arrow', { left: true })}
-                aria-label='上一张'
+                aria-label={t('el.common.previousImage')}
                 onClick={prev}>
                 ‹
               </button>
@@ -220,7 +222,7 @@ export default defineComponent({
               <button
                 type='button'
                 class={bem('arrow', { right: true })}
-                aria-label='下一张'
+                aria-label={t('el.common.nextImage')}
                 onClick={next}>
                 ›
               </button>
@@ -233,7 +235,7 @@ export default defineComponent({
                   <button
                     type='button'
                     class={bem('indicator')}
-                    aria-label={`切换到第 ${item.index + 1} 张`}
+                    aria-label={t('el.carousel.indicator', { index: item.index + 1 })}
                     aria-current={item.index === active.value ? 'true' : undefined}
                     onClick={() => props.trigger === 'click' && go(item.index)}
                     onMouseenter={() => props.trigger === 'hover' && go(item.index)}

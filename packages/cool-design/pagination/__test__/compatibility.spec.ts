@@ -1,3 +1,4 @@
+import '../../config-provider/__test__/with-zh-cn';
 import { DOMWrapper, mount } from '@vue/test-utils';
 import { h, isVNode } from 'vue';
 import { expect, test } from 'vitest';

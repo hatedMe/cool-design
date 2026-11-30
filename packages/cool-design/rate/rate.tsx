@@ -1,7 +1,7 @@
 import { useNamespace } from '../../hooks/use-namespace';
 import { computed, defineComponent, inject, ref, watch, type PropType } from 'vue';
 import { fieldDescription, useFieldControl, formKey } from '../form/context';
-import { useConfig } from '../config-provider/context';
+import { useConfig, useLocale } from '../config-provider/context';
 import { createBEM, createNamespace } from '../../../src/utils/create';
 import { Icon } from '../icon';
 import type { RateColor, RateIcon, RateIconMap, RateSize, RateThresholdValue } from './types';
@@ -25,7 +25,7 @@ const props = {
   showText: Boolean,
   showScore: Boolean,
   textColor: String,
-  texts: { type: Array as PropType<string[]>, default: () => ['极差', '失望', '一般', '满意', '惊喜'] },
+  texts: Array as PropType<string[]>,
   scoreTemplate: { type: String, default: '{value}' },
   clearable: Boolean,
   id: String,
@@ -50,6 +50,7 @@ export default defineComponent({
   props,
   emits: ['update:modelValue', 'change'],
   setup(props, { attrs, emit, expose }) {
+    const { t } = useLocale();
     const ns = useNamespace('rate');
     const bem = createBEM(ns.b);
     const form = inject(formKey, undefined);
@@ -84,7 +85,7 @@ export default defineComponent({
       const textValue = isDisabled.value ? currentValue.value : activeValue.value;
       return props.showScore
         ? props.scoreTemplate.replace(/\{\s*value\s*\}/, String(scoreValue))
-        : textValue > 0 ? props.texts[Math.max(0, Math.ceil(textValue) - 1)] || '' : '';
+        : textValue > 0 ? (props.texts ?? [t('el.rate.0'),t('el.rate.1'),t('el.rate.2'),t('el.rate.3'),t('el.rate.4')])[Math.max(0, Math.ceil(textValue) - 1)] || '' : '';
     });
     const resolveThreshold = <T,>(value: T | T[] | Record<number, T | RateThresholdValue<T>> | undefined, score: number, fallback?: T) => {
       if (Array.isArray(value)) {
@@ -198,7 +199,7 @@ export default defineComponent({
           );
         })}
         {props.showScore && <span class={bem('score')} style={{ color: props.textColor }}>{displayText.value}</span>}
-        {!props.showScore && props.showText && <span class={bem('text')} style={{ color: props.textColor }}>{activeValue.value > 0 ? props.texts[Math.max(0, Math.ceil(activeValue.value) - 1)] : ''}</span>}
+        {!props.showScore && props.showText && <span class={bem('text')} style={{ color: props.textColor }}>{activeValue.value > 0 ? (props.texts ?? [t('el.rate.0'),t('el.rate.1'),t('el.rate.2'),t('el.rate.3'),t('el.rate.4')])[Math.max(0, Math.ceil(activeValue.value) - 1)] : ''}</span>}
       </div>
     );
   }

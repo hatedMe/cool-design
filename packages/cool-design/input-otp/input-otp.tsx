@@ -1,7 +1,7 @@
 import { useNamespace } from '../../hooks/use-namespace';
 import { computed, defineComponent, inject, nextTick, ref, watch, type PropType, type VNode } from 'vue';
 import { fieldDescription, formKey, useFieldControl } from '../form/context';
-import { useConfig, type Size } from '../config-provider/context';
+import { useConfig, useLocale, type Size } from '../config-provider/context';
 
 export type InputOtpType = 'outlined' | 'filled' | 'underlined';
 export type InputOtpSeparator = string | VNode | ((index: number) => string | VNode);
@@ -26,6 +26,7 @@ export default defineComponent({
   },
   emits: ['update:modelValue', 'change', 'finish', 'focus', 'blur'],
   setup(props, { attrs, emit, slots, expose }) {
+    const { t } = useLocale();
     const ns = useNamespace('input-otp');
     const controlNs = useNamespace('control');
     const field = useFieldControl();
@@ -192,7 +193,7 @@ export default defineComponent({
             inputmode={props.inputmode}
             disabled={isDisabled()}
             readonly={props.readonly}
-            aria-label={`第 ${index + 1} 位`}
+            aria-label={t('el.inputOTP.defaultLabel', { index: index + 1 })}
             onCompositionstart={() => { composing = true; }}
             onCompositionend={(event: CompositionEvent) => {
               composing = false;

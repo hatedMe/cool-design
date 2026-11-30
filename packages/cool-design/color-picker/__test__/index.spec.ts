@@ -1,3 +1,4 @@
+import '../../config-provider/__test__/with-zh-cn';
 import { DOMWrapper, flushPromises, mount } from '@vue/test-utils';
 import { defineComponent, h, reactive } from 'vue';
 import { describe, expect, test } from 'vitest';

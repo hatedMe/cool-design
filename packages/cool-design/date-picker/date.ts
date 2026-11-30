@@ -1,4 +1,5 @@
 import dayjs, { type ConfigType, type Dayjs } from 'dayjs';
+import 'dayjs/locale/zh-cn.js';
 import advancedFormat from 'dayjs/plugin/advancedFormat.js';
 import customParseFormat from 'dayjs/plugin/customParseFormat.js';
 import isoWeek from 'dayjs/plugin/isoWeek.js';
@@ -61,8 +62,9 @@ export const toDate = (value: DateValue | null | undefined): Date | null => {
   return date ? date.toDate() : null;
 };
 
-export const parseFormattedDate = (value: string, format = 'YYYY-MM-DD'): Date | null => {
-  const date = strictDate(value, format);
+export const parseFormattedDate = (value: string, format = 'YYYY-MM-DD', locale = 'en'): Date | null => {
+  const parsed = dayjs(value, format, locale, true);
+  const date = parsed.isValid() ? parsed : null;
   return date?.toDate() || null;
 };
 
@@ -100,9 +102,9 @@ export const formatTimeParts = (parts: TimeParts | null, format = 'HH:mm:ss') =>
 export const timeInputValue = (value: DateValue | null | undefined, format = 'HH:mm:ss') =>
   formatTimeParts(parseTimeParts(value), format);
 
-export const formatDate = (value: DateValue | null | undefined, format = 'YYYY-MM-DD') => {
+export const formatDate = (value: DateValue | null | undefined, format = 'YYYY-MM-DD', locale = 'en') => {
   const date = toDayjs(value);
-  return date ? date.format(format) : '';
+  return date ? date.locale(locale).format(format) : '';
 };
 
 export const emitValue = (input: string, valueFormat?: string, withTime = false): DateValue | null => {

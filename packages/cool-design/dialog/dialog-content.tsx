@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import { avoidIdCollision, createSlotIds, reserveSlotIds } from '../../../src/utils/slot-ids';
 import { useNamespace } from '../../hooks/use-namespace';
 import { defineComponent, onBeforeUnmount, ref, watch, type Component, type PropType, type VNode } from 'vue';
@@ -51,6 +52,7 @@ export default defineComponent({
     close: { type: Function as PropType<() => void>, required: true }
   },
   setup(props, { attrs, slots, expose }) {
+    const { t } = useLocale();
     const ns = useNamespace('dialog');
     const root = ref<HTMLElement>();
     const dragOffset = ref({ x: 0, y: 0 });
@@ -147,7 +149,7 @@ export default defineComponent({
                 <button
                   type='button'
                   class={ns.e('close')}
-                  aria-label='关闭对话框'
+                  aria-label={t('el.common.closeDialog')}
                   disabled={!props.closable}
                   onClick={props.close}>
                   {props.closeIcon ? <Icon icon={props.closeIcon} aria-hidden='true' /> : '×'}

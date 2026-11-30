@@ -1,7 +1,7 @@
 import type { CSSProperties, HTMLAttributes, VNode } from 'vue';
 
 export type TableV2Key = string | number | symbol;
-export type TableV2SortOrder = 'asc' | 'desc' | null;
+export type TableV2SortOrder = 'asc' | 'desc';
 export type TableV2SortState = Partial<Record<TableV2Key, TableV2SortBy['order']>>;
 
 export interface TableV2Column {
@@ -9,6 +9,14 @@ export interface TableV2Column {
   dataKey?: TableV2Key;
   title?: string;
   width: number;
+  hidden?: boolean;
+  class?: string | ((params: TableV2CellParams) => string);
+  headerClass?: string | ((params: TableV2HeaderCellParams) => string);
+  style?: CSSProperties;
+  minWidth?: number;
+  maxWidth?: number;
+  flexGrow?: CSSProperties['flexGrow'];
+  flexShrink?: CSSProperties['flexShrink'];
   align?: 'left' | 'center' | 'right';
   sortable?: boolean;
   fixed?: boolean | 'left' | 'right';
@@ -58,7 +66,15 @@ export interface TableV2HeaderSlotParams extends TableV2HeaderParams {
   cells: VNode[];
 }
 
+export interface TableV2RowSlotParams extends TableV2RowParams {
+  cells: VNode[];
+  style: CSSProperties;
+  depth: number;
+  isScrolling?: boolean;
+}
+
 export interface TableV2Slots {
+  row?: (params: TableV2RowSlotParams) => VNode[];
   header?: (params: TableV2HeaderSlotParams) => VNode[];
   'header-cell'?: (params: TableV2HeaderCellRendererParams) => VNode[];
   cell?: (params: TableV2CellRendererParams) => VNode[];
@@ -68,6 +84,12 @@ export interface TableV2Slots {
 }
 
 export type TableV2RowHeight = number | ((params: { rowData: object; rowIndex: number }) => number);
+
+export interface TableV2SortParams {
+  column: TableV2Column;
+  key: TableV2Key;
+  order: TableV2SortOrder;
+}
 
 export interface TableV2SortBy {
   key: TableV2Key;

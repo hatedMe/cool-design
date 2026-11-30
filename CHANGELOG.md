@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- 完善表单规则语义：`required` 参与校验并可显式覆盖规则，Form 字段支持单条规则对象，FormItem 局部规则与全局规则合并。补充 `FormRules<T>`、`FormItemRule` 和常用组件 Props 类型。
+
+- 修复 InputNumber 默认输入小数被取整的问题。严格步长现在以 step 的整数倍计算，不再以 min 为起点；依赖旧计算结果的页面需调整。
+
+- DatePicker 补齐普通日期单元格插槽参数、聚焦与点击弹出、年月视图切换和键盘导航。`show-confirm` 默认为 true，各模式按官方协议更新值与提交事件。
+
+- TableV2 的 `sort-by` / `sort-state` 仅控制排序指示，数据排序交由业务处理；`column-sort` 接收 `{ column, key, order }`，方向为 asc/desc。补齐隐藏列、列样式与布局约束、row 插槽，树形展开需显式配置 `expand-column-key`。默认缓存行数调整为 2。
+
+- 全量安装支持 `app.use(CoolDesign, options)`，配置按 Vue 应用隔离。默认语言调整为英文，组件文案支持动态切换；中文应用请设置 `locale: zhCn`。中英文包可通过根入口或 `cool-design/es/locale/lang/*` 引入。
+
+- Table 默认允许拖动末列并使用自定义滚动条；SelectV2 默认高度为 274；Tour 默认层级为 2001。Watermark 的 width/height 表示内容尺寸，gap 独立参与平铺，offset 默认为 gap/2；已有自定义水印布局需核对偏移与间距。
+
 - Splitter 支持按当前顺序拖动或折叠 `v-for` 和重排后的相邻面板。折叠会收起到 0，并把空间交给相邻面板。原来依赖折到 `min` 的页面需调整。折叠事件保留分隔条索引，并追加方向和当前尺寸数组。
 
 - Carousel 在子项增删或重排后按新顺序重新应用 `initialIndex`。活动索引变化会触发 `change(current, prev)`，依赖该事件的页面需考虑列表更新。
@@ -70,7 +82,7 @@
 - 修复消息确认框根入口缺少静态服务方法及构建后子路径默认导出丢失；新增 `ElMessageBox` 可调用入口，保留 `MessageBox` 声明式组件用法。
 - Form 支持 `validator(rule, value, callback)`、`asyncValidator` 和多触发器。FormItem 接受数组路径，`fields` 和表单校验错误映射中的 `items[0].name` 统一为 `items.0.name`。
 
-对齐 Element Plus 的功能/参数专项（阶段 0～3）。以下为本次变更摘要，破坏性变更附迁移说明。
+组件功能与参数完善（阶段 0～3）。以下为本次变更摘要，破坏性变更附迁移说明。
 
 ### 🆕 新增组件
 
@@ -79,7 +91,7 @@
 - **InputTag 标签输入框**、**InputOtp 验证码输入**、**Mention 提及**
 - **Affix 固钉**、**Anchor 锚点**、**Countdown 倒计时**、**Segmented 分段控制器**、**TimeSelect 时间选择**、**Tour 漫游式引导**、**Splitter 分割面板**
 - **Text 文本**、**Scrollbar 滚动条**、**SelectOptionGroup 选项分组**、**SplitterPanel 分割面板项**
-- **排版规范**：字号阶梯 / 行高 / 字体栈设计 token（对齐 EP Typography）
+- **排版规范**：字号阶梯 / 行高 / 字体栈设计 token
 
 ### ⚠️ Breaking Changes（破坏性变更）
 

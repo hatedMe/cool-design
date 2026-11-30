@@ -17,3 +17,4 @@ export interface InputInstance {
 }
 export const Input = withInstall<typeof Component, InputInstance>(Component);
 export default Input;
+export type InputProps = InstanceType<typeof Component>['$props'];

@@ -1,3 +1,4 @@
+import { useLocale } from '../config-provider/context';
 import { useNamespace } from '../../hooks/use-namespace';
 import { createBEM } from '../../../src/utils/create';
 import Panel from './panel';
@@ -29,7 +30,6 @@ export type {
   TransferTargetOrder
 } from './types';
 
-const DEFAULT_TITLES = ['列表 1', '列表 2'];
 
 const keyOf = (item: TransferItem, map: TransferPropsMap) => item[map.key || 'key'] as TransferKey;
 const labelOf = (item: TransferItem, map: TransferPropsMap) => String(item[map.label || 'label'] ?? item[map.key || 'key'] ?? '');
@@ -41,12 +41,12 @@ export default defineComponent({
   props: {
     modelValue: { type: Array as PropType<TransferKey[]>, default: () => [] },
     data: { type: Array as PropType<TransferItem[]>, default: () => [] },
-    titles: { type: Array as PropType<string[]>, default: () => [...DEFAULT_TITLES] },
+    titles: Array as PropType<string[]>,
     buttonTexts: { type: Array as PropType<string[]>, default: () => [] },
     filterable: Boolean,
     virtualScroll: Boolean,
     itemSize: { type: Number, default: 30 },
-    filterPlaceholder: { type: String, default: '请输入搜索内容' },
+    filterPlaceholder: String,
     filterMethod: Function as PropType<TransferFilterMethod>,
     targetOrder: { type: String as PropType<TransferTargetOrder>, default: 'original' },
     format: Object as PropType<TransferFormat>,
@@ -54,8 +54,8 @@ export default defineComponent({
     leftDefaultChecked: { type: Array as PropType<TransferKey[]>, default: () => [] },
     rightDefaultChecked: { type: Array as PropType<TransferKey[]>, default: () => [] },
     disabled: Boolean,
-    noDataText: { type: String, default: '无数据' },
-    noMatchText: { type: String, default: '无匹配数据' },
+    noDataText: String,
+    noMatchText: String,
     renderContent: Function as PropType<NonNullable<TransferProps['renderContent']>>,
     validateEvent: { type: Boolean, default: true }
   },
@@ -67,6 +67,7 @@ export default defineComponent({
     'right-check-change': (keys: TransferKey[], changed: TransferKey[]) => Array.isArray(keys) && Array.isArray(changed)
   },
   setup(props, { attrs, emit, slots, expose }) {
+    const { t } = useLocale();
     const ns = useNamespace('transfer');
     const bem = createBEM(ns.b);
     const field = useFieldControl();
@@ -124,7 +125,7 @@ export default defineComponent({
     };
     watch(() => [props.modelValue, props.data, props.props], pruneChecked, { deep: true });
 
-    const titleOf = (side: number) => props.titles[side] ?? DEFAULT_TITLES[side] ?? '';
+    const titleOf = (side: number) => props.titles?.[side] ?? t(`el.transfer.titles.${side}`);
     const visible = (items: TransferItem[], side: number) => {
       const raw = queryOf(side);
       if (!raw.trim()) return items;
@@ -209,7 +210,7 @@ export default defineComponent({
     expose({ clearQuery, leftPanel, rightPanel });
 
     const formatCount = (count: number, total: number) => {
-      const template = count > 0 ? props.format?.hasChecked ?? '${checked}/${total}' : props.format?.noChecked ?? '${total}';
+      const template = count > 0 ? props.format?.hasChecked ?? t('el.transfer.hasCheckedFormat', { checked: count, total }) : props.format?.noChecked ?? t('el.transfer.noCheckedFormat', { total });
       return template.replace(/\$\{checked\}|\{checked\}/g, String(count)).replace(/\$\{total\}|\{total\}/g, String(total));
     };
 
@@ -256,13 +257,13 @@ export default defineComponent({
       const emptySlot = side ? slots['right-empty'] : slots['left-empty'];
       return (
         <Panel ref={side ? rightPanel : leftPanel} title={titleOf(side)} filterable={props.filterable}
-          placeholder={props.filterPlaceholder} disabled={isDisabled()}>
+          placeholder={props.filterPlaceholder ?? t('el.transfer.filterPlaceholder')} disabled={isDisabled()}>
           {{ header: () => (
           <header class={ns.e('header')}>
             <input
               class={ns.e('select-all')}
               type="checkbox"
-              aria-label="全选"
+              aria-label={t('el.common.selectAll')}
               disabled={isDisabled() || available.length === 0}
               checked={allChecked}
               ref={syncIndeterminate}
@@ -276,7 +277,7 @@ export default defineComponent({
             onScroll={(event: Event) => { listScroll.value[side] = (event.currentTarget as HTMLElement).scrollTop; }}>
             {props.virtualScroll && <div aria-hidden='true' style={{ height: `${start * height}px` }} />}
             {shown.length === 0
-              ? emptySlot?.() ?? <span class={ns.e('empty')}>{queryOf(side) ? props.noMatchText : props.noDataText}</span>
+              ? emptySlot?.() ?? <span class={ns.e('empty')}>{queryOf(side) ? (props.noMatchText ?? t('el.transfer.noMatch')) : (props.noDataText ?? t('el.transfer.noData'))}</span>
               : shown.slice(start, end).map((item) => {
                   const key = keyOf(item, map.value);
                   const itemDisabled = isDisabled() || disabledOf(item, map.value);
@@ -322,7 +323,7 @@ export default defineComponent({
             <button
               type="button"
               class={bem('button', { right: true })}
-              aria-label={toRightText || '移到右侧'}
+              aria-label={toRightText || t('el.common.moveRight')}
               disabled={!canMove(0)}
               onClick={() => move(true)}
             >
@@ -332,7 +333,7 @@ export default defineComponent({
             <button
               type="button"
               class={bem('button', { left: true })}
-              aria-label={toLeftText || '移到左侧'}
+              aria-label={toLeftText || t('el.common.moveLeft')}
               disabled={!canMove(1)}
               onClick={() => move(false)}
             >
