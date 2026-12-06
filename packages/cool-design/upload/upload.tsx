@@ -220,6 +220,9 @@ export default defineComponent({
         settled = true;
         releasePending?.();
         file.status = 'fail';
+        files.value = files.value.filter((entry) => entry.uid !== file.uid);
+        originalFiles.delete(file.uid);
+        revokeObjectUrl(file);
         notify('error', normalizedReason, file, files.value);
       };
       const request = { abort: finishCancelled };

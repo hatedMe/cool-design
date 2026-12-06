@@ -60,7 +60,7 @@ test('分别派发显式的 kebab 回调、事件和一次性事件', async () =
   expect(once).toHaveBeenCalledOnce();
 });
 
-test.each([false, true])('重试转换当前源文件，父级原地替换 raw 为 %s', async (replace) => {
+test.each([false, true])('失败后重新选择转换当前源文件，替换 raw 为 %s', async (replace) => {
   const original = new File(['a'], 'a.bin');
   const beforeUpload = vi.fn((raw: UploadRawFile) => new File([raw, 'x'], 'converted.bin'));
   const request = vi.fn<[UploadRequestOptions], Promise<unknown>>()
@@ -73,11 +73,8 @@ test.each([false, true])('重试转换当前源文件，父级原地替换 raw �
   }));
   await select(wrapper, [original]);
   await flushPromises();
-  if (replace) {
-    files.value[0].raw = replacement;
-    await nextTick();
-  }
-  await wrapper.get('li button').trigger('click');
+  expect(files.value).toEqual([]);
+  await select(wrapper, [replace ? replacement : original]);
   await flushPromises();
   expect(request.mock.calls.map(([options]) => options.file.size)).toEqual([2, replace ? 17 : 2]);
   expect(beforeUpload.mock.calls.map(([raw]) => raw)).toEqual([original, replace ? replacement : original]);
@@ -558,14 +555,15 @@ test('limit=0 不启用数量限制，multiple=false 仍只接收一个文件', 
   expect(onExceed).not.toHaveBeenCalled();
 });
 
-test('失败上传仍触发 change，before-remove=false 不删除', async () => {
+test('失败上传移除后仍触发 change，不受 before-remove=false 阻止', async () => {
   const onChange = vi.fn();
   const wrapper = mount(Upload, { props: { action: '/upload', httpRequest: () => Promise.reject(new Error('no')), beforeRemove: () => false, onChange } });
   await select(wrapper, [new File(['x'], 'x.txt')]);
   await vi.waitFor(() => expect(wrapper.emitted('error')).toBeTruthy());
   expect(wrapper.emitted('change')).toBeTruthy();
-  await wrapper.findAll('button').find((button) => button.text() === '删除')?.trigger('click');
-  expect(wrapper.findAll('li')).toHaveLength(1);
+  expect(wrapper.findAll('li')).toHaveLength(0);
+  expect(onChange.mock.calls.at(-1)?.[0].status).toBe('fail');
+  expect(onChange.mock.calls.at(-1)?.[1]).toEqual([]);
 });
 
 test('abort 单个和全部请求后不保留 uploading 且自定义句柄可取消', async () => {

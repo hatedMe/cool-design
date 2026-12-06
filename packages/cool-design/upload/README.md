@@ -166,7 +166,7 @@ const files = ref<UploadFiles>([{ name: 'cover.png', uid: 1, status: 'success', 
 </UploadDragger>
 ```
 
-文件列表中成功项显示对勾、失败项显示叉号，删除按钮在行悬停时浮现。
+文件列表中成功项显示对勾，外部传入的失败项显示叉号，删除按钮在行悬停时浮现。上传请求失败时先从列表移除失败项，再依次通知 `error` 和 `change`；回调中的文件状态为 `fail`，文件列表不含该失败项，其他成功项保留。
 
 ### 目录上传
 
