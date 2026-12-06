@@ -51,7 +51,7 @@
 | disabled                | 禁止输入和清空                           | `boolean`                 | `false`      |
 | readonly                | 只读，禁止清空                           | `boolean`                 | `false`      |
 | size                    | 尺寸：`small` / `default` / `large`      | `string`                  | 继承 FormItem、Form 或 ConfigProvider |
-| type                    | `text` / `password` / `textarea` / `search` | `string`               | `text`       |
+| type                    | 原生输入类型，如 `text` / `password` / `email` / `url` / `tel` / `number`；`textarea` 渲染文本域 | `string` | `text` |
 | rows                    | 文本域行数                               | `number`                  | `2`          |
 | maxlength / minlength   | 原生长度限制                             | `string` / `number`       | —            |
 | show-word-limit           | 显示长度统计                             | `boolean`                 | `false`      |

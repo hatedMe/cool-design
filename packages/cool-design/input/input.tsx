@@ -15,7 +15,7 @@ export default defineComponent({
     readonly: Boolean,
     placeholder: String,
     size: String as PropType<Size>,
-    type: { type: String as PropType<'text' | 'password' | 'textarea' | 'search'>, default: 'text' },
+    type: { type: String, default: 'text' },
     rows: { type: Number, default: 2 },
     maxlength: [String, Number],
     minlength: [String, Number],
@@ -163,7 +163,7 @@ export default defineComponent({
       const id = props.id || field?.id;
       const isTextarea = props.type === 'textarea';
       const inputType =
-        props.showPassword ? (passwordVisible.value ? 'text' : 'password') : props.type === 'search' ? 'search' : props.type === 'password' ? 'password' : 'text';
+        props.showPassword ? (passwordVisible.value ? 'text' : 'password') : props.type;
       const control = isTextarea ? (
         <textarea
           {...controlAttrs}

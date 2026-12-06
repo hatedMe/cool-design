@@ -79,6 +79,18 @@ test('show-password 不将文本域替换为密码输入框', () => {
   wrapper.unmount();
 });
 
+test.each(['email', 'url', 'tel', 'number', 'date', 'hidden'])('原生 %s 输入类型直接透传', async (type) => {
+  const wrapper = mount(Input, { props: { type } });
+  expect(wrapper.get('input').attributes('type')).toBe(type);
+  await wrapper.setProps({ type: 'password' });
+  expect(wrapper.get('input').attributes('type')).toBe('password');
+  await wrapper.setProps({ type, showPassword: true });
+  expect(wrapper.get('input').attributes('type')).toBe('password');
+  await wrapper.setProps({ showPassword: false });
+  expect(wrapper.get('input').attributes('type')).toBe(type);
+  wrapper.unmount();
+});
+
 test('选择器保留数字类型，清空得到 undefined', async () => {
   const w = mount(Select, {
     props: { modelValue: 1, clearable: true },
