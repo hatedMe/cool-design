@@ -7,7 +7,7 @@ import { useEmptyValues } from '../../hooks/use-empty-values';
 import { fieldDescription, formKey, useFieldControl } from '../form/context';
 import { useFloating, useFloatingTheme, type FloatingOptions, type Placement } from '../../../src/utils/use-floating';
 import { emitValue, formatTimeParts, getPickerIds, parseTimeParts, timeInputValue, type DateModelValue, type DateValue, type TimeParts } from './date';
-import TimePickerPanel, { type TimeDisabledRule, type TimeUnit } from './time-picker-panel';
+import TimePickerPanel, { type DisabledHours, type DisabledMinutes, type DisabledSeconds, type TimeUnit } from './time-picker-panel';
 
 export default defineComponent({
   name: 'i-time-picker',
@@ -26,9 +26,9 @@ export default defineComponent({
     editable: { type: Boolean, default: true },
     isRange: Boolean,
     size: String as PropType<Size>,
-    disabledHours: Function as PropType<TimeDisabledRule>,
-    disabledMinutes: Function as PropType<TimeDisabledRule>,
-    disabledSeconds: Function as PropType<TimeDisabledRule>,
+    disabledHours: Function as PropType<DisabledHours>,
+    disabledMinutes: Function as PropType<DisabledMinutes>,
+    disabledSeconds: Function as PropType<DisabledSeconds>,
     arrowControl: Boolean,
     showConfirm: { type: Boolean, default: false },
     defaultValue: { type: [String, Number, Date, Array] as PropType<DateModelValue>, default: null },
@@ -95,10 +95,11 @@ export default defineComponent({
       closeOnOutside: () => true
     });
     const panelTheme = useFloatingTheme(position.target, () => props.teleported);
-    const disabledFor = (unit: TimeUnit, value: number, context = draft.value) => {
-      if (unit === 'hour') return props.disabledHours?.()?.includes(value) || false;
-      if (unit === 'minute') return props.disabledMinutes?.(context.hour)?.includes(value) || false;
-      return props.disabledSeconds?.(context.hour, context.minute)?.includes(value) || false;
+    const role = computed(() => range.value && activeIndex.value === 1 ? 'end' : 'start');
+    const disabledFor = (unit: TimeUnit, value: number, context = draft.value, currentRole = role.value) => {
+      if (unit === 'hour') return props.disabledHours?.(currentRole)?.includes(value) || false;
+      if (unit === 'minute') return props.disabledMinutes?.(context.hour, currentRole)?.includes(value) || false;
+      return props.disabledSeconds?.(context.hour, context.minute, currentRole)?.includes(value) || false;
     };
     const parseAt = (index: number) => parseTimeParts(values.value[index]) || { hour: 0, minute: 0, second: 0 };
     const setOpen = (value: boolean) => {
@@ -194,7 +195,8 @@ export default defineComponent({
       }
       if (value === lastInputValues[index ?? 0]) return;
       const parts = parseTimeParts(value);
-      if (!parts || disabledFor('hour', parts.hour, parts) || disabledFor('minute', parts.minute, parts) || disabledFor('second', parts.second, parts)) return;
+      const inputRole = index === 1 ? 'end' : 'start';
+      if (!parts || disabledFor('hour', parts.hour, parts, inputRole) || disabledFor('minute', parts.minute, parts, inputRole) || disabledFor('second', parts.second, parts, inputRole)) return;
       lastInputValues[index ?? 0] = value;
       const next = emitValue(`1970-01-01T${formatTimeParts(parts, 'HH:mm:ss')}`, props.valueFormat, true);
       if (index == null) {
@@ -229,7 +231,10 @@ export default defineComponent({
         disabled={disabledOf()}
         readonly={props.readonly || !props.editable}
         onClick={() => {
-          if (index != null) activeIndex.value = index;
+          if (index != null) {
+            activeIndex.value = index;
+            if (open.value) draft.value = parseAt(index);
+          }
           setOpen(true);
         }}
         onInput={(event: Event) => updateInput(index, (event.target as HTMLInputElement).value)}
@@ -269,7 +274,7 @@ export default defineComponent({
           {props.arrowControl && <div class={bem('arrows')}>
             {(['hour', 'minute', 'second'] as TimeUnit[]).filter((unit) => props.format.includes(unit === 'hour' ? 'HH' : unit === 'minute' ? 'mm' : 'ss')).map((unit) => <><button type='button' aria-label={t(`el.timepicker.increase${unit[0].toUpperCase()}${unit.slice(1)}`, `Increase ${unit}`)} onClick={() => choose(unit, Math.min(unit === 'hour' ? 23 : 59, draft.value[unit] + 1))}>↑</button><button type='button' aria-label={t(`el.timepicker.decrease${unit[0].toUpperCase()}${unit.slice(1)}`, `Decrease ${unit}`)} onClick={() => choose(unit, Math.max(0, draft.value[unit] - 1))}>↓</button></>)}
           </div>}
-          <TimePickerPanel value={draft.value} format={props.format} disabledHours={props.disabledHours} disabledMinutes={props.disabledMinutes} disabledSeconds={props.disabledSeconds} onSelect={choose} />
+          <TimePickerPanel role={role.value} value={draft.value} format={props.format} disabledHours={props.disabledHours} disabledMinutes={props.disabledMinutes} disabledSeconds={props.disabledSeconds} onSelect={choose} />
           {props.showConfirm && <div class={bem('footer')}><button type='button' aria-label={t('el.datepicker.confirm', 'OK')} onClick={confirm}>{t('el.datepicker.confirm', 'OK')}</button><button type='button' aria-label={t('el.datepicker.cancel', 'Cancel')} onClick={cancel}>{t('el.datepicker.cancel', 'Cancel')}</button></div>}
         </div>
       ) : null;

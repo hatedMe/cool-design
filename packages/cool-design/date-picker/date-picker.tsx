@@ -550,7 +550,7 @@ const createDatePicker = (inline: boolean) => defineComponent({
         <div class={bem('datetime-panel')}>
           {inline && hasTime.value && <div class={panelNs.e('times')}>{renderInlineTime(0)}{isRange.value && renderInlineTime(1)}</div>}
           {isRange.value && !props.singlePanel ? <div class={bem('range-panels')}>{renderCalendar(0)}{renderCalendar(1)}</div> : renderCalendar(0)}
-          {!inline && hasTime.value && <TimePickerPanel value={timeDraft.value} format={timePanelFormat.value} disabledHours={props.disabledHours} disabledMinutes={props.disabledMinutes} disabledSeconds={props.disabledSeconds} onSelect={chooseTime} />}
+          {!inline && hasTime.value && <TimePickerPanel value={timeDraft.value} format={timePanelFormat.value} disabledHours={() => props.disabledHours?.() ?? []} disabledMinutes={hour => props.disabledMinutes?.(hour) ?? []} disabledSeconds={(hour, minute) => props.disabledSeconds?.(hour, minute) ?? []} onSelect={chooseTime} />}
         </div>
         {renderFooter()}
       </div> : null;

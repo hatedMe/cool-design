@@ -5,7 +5,9 @@ import { createBEM } from '../../../src/utils/create';
 import type { TimeParts } from './date';
 
 export type TimeUnit = 'hour' | 'minute' | 'second';
-export type TimeDisabledRule = (...args: number[]) => number[];
+export type DisabledHours = (role: string) => number[];
+export type DisabledMinutes = (hour: number, role: string) => number[];
+export type DisabledSeconds = (hour: number, minute: number, role: string) => number[];
 
 export default defineComponent({
   name: 'i-time-picker-panel',
@@ -14,9 +16,10 @@ export default defineComponent({
     format: { type: String, default: 'HH:mm:ss' },
     disabled: Boolean,
     arrowControl: Boolean,
-    disabledHours: Function as PropType<TimeDisabledRule>,
-    disabledMinutes: Function as PropType<TimeDisabledRule>,
-    disabledSeconds: Function as PropType<TimeDisabledRule>
+    role: { type: String, default: 'start' },
+    disabledHours: Function as PropType<DisabledHours>,
+    disabledMinutes: Function as PropType<DisabledMinutes>,
+    disabledSeconds: Function as PropType<DisabledSeconds>
   },
   emits: ['select'],
   setup(props, { emit }) {
@@ -33,9 +36,9 @@ export default defineComponent({
     const values = (unit: TimeUnit) => unit === 'hour' && (props.format.includes('hh') || props.format.includes('h')) ? Array.from({ length: 12 }, (_, index) => index + 1) : Array.from({ length: unit === 'hour' ? 24 : 60 }, (_, index) => index);
     const disabled = (unit: TimeUnit, value: number) => {
       if (props.disabled) return true;
-      if (unit === 'hour') return props.disabledHours?.()?.includes(value) || false;
-      if (unit === 'minute') return props.disabledMinutes?.(props.value.hour)?.includes(value) || false;
-      return props.disabledSeconds?.(props.value.hour, props.value.minute)?.includes(value) || false;
+      if (unit === 'hour') return props.disabledHours?.(props.role)?.includes(value) || false;
+      if (unit === 'minute') return props.disabledMinutes?.(props.value.hour, props.role)?.includes(value) || false;
+      return props.disabledSeconds?.(props.value.hour, props.value.minute, props.role)?.includes(value) || false;
     };
     const selected = (unit: TimeUnit) => unit === 'hour' && (props.format.includes('hh') || props.format.includes('h')) ? ((props.value.hour % 12) || 12) : props.value[unit];
     const label = (action: 'increase' | 'decrease', unit: TimeUnit) => t(`el.timepicker.${action}${unit[0].toUpperCase()}${unit.slice(1)}`, `${action === 'increase' ? 'Increase' : 'Decrease'} ${unit}`);
