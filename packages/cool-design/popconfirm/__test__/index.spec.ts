@@ -12,7 +12,7 @@ afterEach(() => {
   vi.useRealTimers();
   document.body.innerHTML = '';
 });
-test('确认只触发一次，外部点击视为取消并支持受控关闭', async () => {
+test('确认只触发一次，外部点击仅关闭并支持受控关闭', async () => {
   const w = mount(Popconfirm, {
     props: { title: '删除用户？', hideAfter: 0, transition: { css: false } },
     slots: { default: () => h('button', '删除') },
@@ -32,7 +32,7 @@ test('确认只触发一次，外部点击视为取消并支持受控关闭', as
   await flushPromises();
   document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
   await flushPromises();
-  expect(w.emitted('cancel')).toHaveLength(1);
+  expect(w.emitted('cancel')).toBeUndefined();
   expect(document.querySelector('.i-popconfirm')).toBeNull();
   await w.setProps({ modelValue: true });
   await flushPromises();

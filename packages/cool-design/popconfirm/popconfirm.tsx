@@ -89,10 +89,7 @@ const Popconfirm = defineComponent({
     const confirm = (event?: MouseEvent) => finish('confirm', event);
     const cancel = (event?: MouseEvent) => finish('cancel', event);
     const dismiss = (event: Event) => {
-      if (!acted) {
-        acted = true;
-        emit('cancel', event instanceof MouseEvent ? event : undefined);
-      }
+      acted = true;
       tooltip.value?.hide(event);
     };
 

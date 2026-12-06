@@ -55,7 +55,7 @@
 | `update:modelValue` | 可见性更新请求 | `value: boolean` |
 | `update:visible` | 兼容 Tooltip 的可见性更新请求 | `value: boolean` |
 | `confirm` | 确认操作，在请求关闭前触发 | `event?: MouseEvent` |
-| `cancel` | 取消、点击外部、Esc 或再次激活触发器，在请求关闭前触发 | `event?: MouseEvent` |
+| `cancel` | 点击取消按钮或调用 `cancel()`，在请求关闭前触发；外部关闭不触发 | `event?: MouseEvent` |
 
 ### 插槽
 
