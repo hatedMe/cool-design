@@ -347,7 +347,7 @@ export default defineComponent({
         if (settled && !cancelled) change(file);
       }
     };
-    const add = async (list: FileList | File[] | null) => {
+    const add = async (list: FileList | File[] | null, autoUpload = props.autoUpload) => {
       if (!list || props.disabled) return;
       let incoming = [...list] as Array<File | UploadRawFile>;
       if (props.directory) incoming = incoming.map((raw) => {
@@ -364,7 +364,7 @@ export default defineComponent({
         files.value.push(createUploadFile(raw));
         const file = files.value[files.value.length - 1];
         change(file);
-        if (props.autoUpload) return upload(file);
+        if (autoUpload) return upload(file);
       }));
     };
     const remove = async (file: UploadFile, checkBeforeRemove = true) => {
@@ -385,7 +385,7 @@ export default defineComponent({
       updateList();
       notify('remove', target, files.value);
     };
-    const handleStart = (file: File) => add([file]);
+    const handleStart = (file: File) => add([file], false);
     const clearFiles = () => {
       requests.forEach((request) => {
         request.abort?.();

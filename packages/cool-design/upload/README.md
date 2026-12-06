@@ -264,7 +264,7 @@ const beforeUpload = (file: UploadRawFile) => file.type.startsWith('image/') && 
 | submit() | 提交所有状态为 `ready` 的文件 | `Promise<unknown[]>` |
 | abort(file?) | 取消指定文件或全部进行中的请求 | `void` |
 | clearFiles() | 清空文件列表并取消进行中的请求 | `void` |
-| handleStart(file) | 以待上传状态添加一个原生文件 | `void` |
+| handleStart(file) | 以 `ready` 状态入队，不受 `auto-upload` 影响；调用 `submit()` 后才上传 | `Promise<void>` |
 | handleRemove(file) | 移除指定文件 | `Promise<void>` |
 
 ### 类型
