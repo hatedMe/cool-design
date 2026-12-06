@@ -237,7 +237,7 @@ export default defineComponent({
                     class={bem('indicator')}
                     aria-label={t('el.carousel.indicator', { index: item.index + 1 })}
                     aria-current={item.index === active.value ? 'true' : undefined}
-                    onClick={() => props.trigger === 'click' && go(item.index)}
+                    onClick={() => go(item.index)}
                     onMouseenter={() => props.trigger === 'hover' && go(item.index)}
                   />
                 </li>

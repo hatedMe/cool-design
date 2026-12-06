@@ -24,7 +24,7 @@
 | -------------------- | ------------------------------------------ | --------- | ------------ |
 | `height`             | 轮播高度，CSS 尺寸                         | `string`  | `''`         |
 | `initial-index`      | 初始激活索引（仅初始生效）                 | `number`  | `0`          |
-| `trigger`            | 指示器触发方式：`hover` / `click`          | `string`  | `hover`      |
+| `trigger`            | 指示器触发方式：`hover` / `click`；均可点击，`hover` 额外支持悬停          | `string`  | `hover`      |
 | `autoplay`           | 是否自动播放                               | `boolean` | `true`       |
 | `interval`           | 自动播放间隔，单位 ms                      | `number`  | `3000`       |
 | `indicator-position` | 指示器位置：默认内侧 / `outside` / `none`  | `string`  | `''`         |
