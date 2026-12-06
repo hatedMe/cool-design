@@ -16,6 +16,8 @@ const value = ref(1);
 </script>
 ```
 
+初始化或外部更新的绑定值超出 `min` / `max` 时，会显示并通过 `update:modelValue` 回写最近边界，不因此触发 `change`。
+
 ## 步长与精度
 
 ```vue

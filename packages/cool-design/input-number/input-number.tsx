@@ -1,5 +1,5 @@
 import { useNamespace } from '../../hooks/use-namespace';
-import { computed, defineComponent, inject, nextTick, ref, type PropType, type StyleValue } from 'vue';
+import { computed, defineComponent, inject, nextTick, ref, watch, type PropType, type StyleValue } from 'vue';
 import { createBEM, createNamespace } from '../../../src/utils/create';
 import { fieldDescription, formKey, useFieldControl } from '../form/context';
 import { useConfig, useLocale } from '../config-provider/context';
@@ -64,7 +64,8 @@ export default defineComponent({
     const editing = ref(false);
     const draft = ref('');
     const isStrict = computed(() => props.stepStrictly || props.strictly);
-    const currentValue = computed(() => (props.value !== undefined ? props.value : props.modelValue));
+    const sourceValue = computed(() => (props.value !== undefined ? props.value : props.modelValue));
+    const currentValue = ref(sourceValue.value);
     const precision = computed(() => props.precision ?? Math.max(decimalPlaces(props.step), decimalPlaces(currentValue.value ?? 0)));
     const displayValue = computed(() => {
       if (editing.value) return draft.value;
@@ -74,6 +75,12 @@ export default defineComponent({
     const clamp = (value: number) => Math.min(props.max, Math.max(props.min, value));
     // 上一次提交的值：change 以它为基线去重，打字过程中的实时同步不算提交。
     const lastCommitted = ref<number | null>(currentValue.value);
+    watch(sourceValue, (value) => {
+      const bounded = value == null ? value : clamp(value);
+      currentValue.value = bounded;
+      if (bounded !== value) lastCommitted.value = bounded;
+      if (bounded !== value) emit('update:modelValue', bounded);
+    }, { immediate: true });
     const alignStep = (value: number) => {
       if (!isStrict.value || !props.step) return value;
       return round(Math.round(round(value / props.step, precision.value)) * props.step, precision.value);

@@ -3,6 +3,36 @@ import { mount } from '@vue/test-utils';
 import { expect, test } from 'vitest';
 import InputNumber from '..';
 
+test.each([[20, 10], [-5, 0]])('初始化越界值 %s 显示并回写边界 %s', (modelValue, expected) => {
+  const wrapper = mount(InputNumber, { props: { modelValue, min: 0, max: 10 } });
+  try {
+    expect(wrapper.get('input').element.value).toBe(String(expected));
+    expect(wrapper.emitted('update:modelValue')).toEqual([[expected]]);
+    expect(wrapper.emitted('change')).toBeUndefined();
+  } finally {
+    wrapper.unmount();
+  }
+});
+
+test('外部动态越界值被裁剪且增减基于显示边界', async () => {
+  const wrapper = mount(InputNumber, { props: { modelValue: 5, min: 0, max: 10 } });
+  try {
+    await wrapper.setProps({ modelValue: 20 });
+    expect(wrapper.get('input').element.value).toBe('10');
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([10]);
+    expect(wrapper.emitted('change')).toBeUndefined();
+    await wrapper.get('.i-input-number__decrease').trigger('click');
+    expect(wrapper.emitted('change')?.at(-1)).toEqual([9, 10]);
+    await wrapper.setProps({ modelValue: -5 });
+    expect(wrapper.get('input').element.value).toBe('0');
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([0]);
+    await wrapper.get('.i-input-number__increase').trigger('click');
+    expect(wrapper.emitted('change')?.at(-1)).toEqual([1, 0]);
+  } finally {
+    wrapper.unmount();
+  }
+});
+
 test('未指定精度时保留手动输入的小数', async () => {
   const wrapper = mount(InputNumber, { props: { modelValue: 0 } });
   await wrapper.get('input').trigger('focus');
