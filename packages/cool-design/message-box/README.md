@@ -57,7 +57,7 @@ await MessageBox.confirm('<b>加粗</b>', '标题', {
 });
 ```
 
-`beforeClose` 在关闭前拦截，调用 `done` 才关闭，适用于二次确认或异步清理：
+`beforeClose` 在关闭前拦截，调用 `done` 才关闭，适用于二次确认或异步清理。`instance` 是可变实例，修改 `inputValue`、`confirmButtonText` / `cancelButtonText`、`confirmButtonLoading` / `cancelButtonLoading` 会同步到界面，确认提交使用修改后的输入值：
 
 ```ts
 await MessageBox.confirm('确定吗？', '确认', {

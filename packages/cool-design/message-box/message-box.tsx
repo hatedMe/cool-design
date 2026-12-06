@@ -1,5 +1,5 @@
 import { useNamespace } from '../../hooks/use-namespace';
-import { defineComponent, onBeforeUnmount, ref, watch, type PropType } from 'vue';
+import { defineComponent, onBeforeUnmount, reactive, ref, watch, type PropType } from 'vue';
 import Dialog from '../dialog';
 import Button from '../button';
 import type { ButtonType } from '../button/types';
@@ -52,6 +52,14 @@ export default defineComponent({
     const pending = ref(false),
       error = ref('');
     const input = ref(props.inputValue);
+    const instance = reactive({
+      get inputValue() { return input.value; },
+      set inputValue(value: string) { input.value = value; },
+      confirmButtonText: undefined as string | undefined,
+      cancelButtonText: undefined as string | undefined,
+      confirmButtonLoading: false,
+      cancelButtonLoading: false
+    });
     let version = 0,
       finished = false,
       alive = true;
@@ -60,6 +68,10 @@ export default defineComponent({
       (open) => {
         version++;
         pending.value = false;
+        instance.confirmButtonText = undefined;
+        instance.cancelButtonText = undefined;
+        instance.confirmButtonLoading = false;
+        instance.cancelButtonLoading = false;
         error.value = '';
         finished = false;
         if (open) input.value = props.inputValue;
@@ -112,7 +124,7 @@ export default defineComponent({
         const current = ++version;
         try {
           await new Promise<void>((resolve) => {
-            props.beforeClose!(action, { inputValue: props.showInput ? input.value : undefined }, () => resolve());
+            props.beforeClose!(action, instance, () => resolve());
           });
           if (!alive || current !== version || !props.modelValue) return;
           finish(action);
@@ -208,19 +220,20 @@ export default defineComponent({
                           type={props.cancelButtonType}
                           round={props.roundButton}
                           disabled={pending.value}
+                          loading={instance.cancelButtonLoading}
                           data-message-box-cancel
                           onClick={cancel}>
-                          {props.cancelButtonText ?? t('el.messagebox.cancel')}
+                          {instance.cancelButtonText ?? props.cancelButtonText ?? t('el.messagebox.cancel')}
                         </Button>
                       )}
                       {props.showConfirmButton && (
                         <Button
                           type={props.confirmButtonType}
                           round={props.roundButton}
-                          loading={pending.value}
+                          loading={pending.value || instance.confirmButtonLoading}
                           data-message-box-confirm
                           onClick={confirm}>
-                          {props.confirmButtonText ?? t('el.messagebox.confirm')}
+                          {instance.confirmButtonText ?? props.confirmButtonText ?? t('el.messagebox.confirm')}
                         </Button>
                       )}
                     </div>
@@ -231,19 +244,20 @@ export default defineComponent({
                           type={props.cancelButtonType}
                           round={props.roundButton}
                           disabled={pending.value}
+                          loading={instance.cancelButtonLoading}
                           data-message-box-cancel
                           onClick={cancel}>
-                          {props.cancelButtonText ?? t('el.messagebox.cancel')}
+                          {instance.cancelButtonText ?? props.cancelButtonText ?? t('el.messagebox.cancel')}
                         </Button>
                       )}
                       {props.showConfirmButton && (
                         <Button
                           type={props.confirmButtonType}
                           round={props.roundButton}
-                          loading={pending.value}
+                          loading={pending.value || instance.confirmButtonLoading}
                           data-message-box-confirm
                           onClick={confirm}>
-                          {props.confirmButtonText ?? t('el.messagebox.confirm')}
+                          {instance.confirmButtonText ?? props.confirmButtonText ?? t('el.messagebox.confirm')}
                         </Button>
                       )}
                     </>

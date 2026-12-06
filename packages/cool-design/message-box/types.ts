@@ -4,6 +4,10 @@ export type MessageBoxAction = 'confirm' | 'cancel' | 'close';
 export type MessageBoxType = 'success' | 'warning' | 'info' | 'error';
 export interface MessageBoxInstance {
   inputValue?: string;
+  confirmButtonText?: string;
+  cancelButtonText?: string;
+  confirmButtonLoading?: boolean;
+  cancelButtonLoading?: boolean;
 }
 export type MessageBoxBeforeClose = (
   action: MessageBoxAction,
