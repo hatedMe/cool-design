@@ -75,7 +75,7 @@
 
 ### 暴露方法
 
-通过模板 ref 可调用：
+模板 ref 的 `color` 属性提供当前颜色对象，包含 `value`、`get` / `set`、`fromString`、`toRgb`、`compare` 和 `clear`；面板编辑时与预览同步。还可调用：
 
 | 方法 | 说明 |
 | --- | --- |

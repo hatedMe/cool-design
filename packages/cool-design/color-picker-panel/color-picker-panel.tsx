@@ -95,7 +95,7 @@ export default defineComponent({
         changeChannels();
       },
       fromString: choose,
-      clear: () => choose(''),
+      clear: () => { if (!disabled.value) load(''); },
       compare: (other: { toRgb(): { r: number; g: number; b: number; a: number } }) => current().equals(other.toRgb()),
       toRgb: () => text.value ? current().toRgb() : { r: 255, g: 255, b: 255, a: 0 }
     };

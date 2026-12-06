@@ -7,7 +7,8 @@ import { fieldDescription, formKey, useFieldControl } from '../form/context';
 import { createBEM } from '../../../src/utils/create';
 import { useFloating, useFloatingTheme } from '../../../src/utils/use-floating';
 
-import ColorPickerPanel from '../color-picker-panel';
+import ColorPickerPanel, { type ColorPickerPanelInstance } from '../color-picker-panel';
+import { TinyColor } from '@ctrl/tinycolor';
 import { parseColor, formatColor, type ColorFormat } from './color';
 
 export default defineComponent({
@@ -54,7 +55,7 @@ export default defineComponent({
     };
     const open = ref(false);
     const shown = ref(false);
-    const currentColor = ref(modelColor() || '#409eff');
+    const currentColor = ref(modelColor());
     const alpha = ref(parseColor(modelColor() || '#409eff').alpha * 100);
     const trigger = ref<HTMLButtonElement>();
     const panel = ref<HTMLElement>();
@@ -68,7 +69,11 @@ export default defineComponent({
     });
     const panelTheme = useFloatingTheme(position.target, () => props.teleported);
     const reset = () => {
-      currentColor.value = modelColor() || '#409eff';
+      currentColor.value = modelColor();
+      if (editor.value) {
+        if (currentColor.value) editor.value.color.fromString(currentColor.value);
+        else editor.value.color.clear();
+      }
       alpha.value = parseColor(currentColor.value).alpha * 100;
     };
     watch(
@@ -108,7 +113,42 @@ export default defineComponent({
     const onKeydown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') close();
     };
-    expose({ show, hide: close, focus: () => trigger.value?.focus(), blur: () => trigger.value?.blur() });
+    const editor = ref<ColorPickerPanelInstance>();
+    const color: ColorPickerPanelInstance['color'] = {
+      get value() { return editor.value?.color.value ?? currentColor.value; },
+      toRgb: () => editor.value?.color.toRgb() ?? (currentColor.value ? new TinyColor(currentColor.value).setAlpha(alpha.value / 100).toRgb() : { r: 255, g: 255, b: 255, a: 0 }),
+      get(channel) {
+        if (editor.value) return editor.value.color.get(channel);
+        const hsv = new TinyColor(currentColor.value).toHsv();
+        return Math.round(channel === 'hue' ? hsv.h : channel === 'saturation' ? hsv.s * 100 : channel === 'value' ? hsv.v * 100 : alpha.value);
+      },
+      set(channel, value?: number) {
+        if (isDisabled()) return;
+        if (editor.value) {
+          if (typeof channel === 'string') editor.value.color.set(channel, value ?? 0);
+          else editor.value.color.set(channel);
+          return;
+        }
+        const settings = typeof channel === 'string' ? { [channel]: value } : channel;
+        const hsv = new TinyColor(currentColor.value).toHsv();
+        const next = new TinyColor({
+          h: settings.hue ?? hsv.h,
+          s: settings.saturation === undefined ? hsv.s : settings.saturation / 100,
+          v: settings.value === undefined ? hsv.v : settings.value / 100,
+          a: settings.alpha === undefined ? alpha.value / 100 : settings.alpha / 100
+        });
+        currentColor.value = formatColor(next.toHexString(), props.colorFormat ?? (props.showAlpha ? 'rgb' : 'hex'), next.getAlpha(), props.showAlpha);
+        alpha.value = next.getAlpha() * 100;
+      },
+      fromString(value) {
+        if (isDisabled()) return;
+        if (editor.value) editor.value.color.fromString(value);
+        else { currentColor.value = value; alpha.value = parseColor(value).alpha * 100; }
+      },
+      clear: () => { if (!isDisabled()) color.fromString(''); },
+      compare: other => new TinyColor(color.toRgb()).equals(other.toRgb())
+    };
+    expose({ color, show, hide: close, focus: () => trigger.value?.focus(), blur: () => trigger.value?.blur() });
     // id 绑定在触发按钮上以关联表单标签，根节点不重复携带。
     return () => {
       const { id, 'aria-label': label, 'aria-labelledby': labelledBy, ...rootAttrs } = attrs;
@@ -145,7 +185,7 @@ export default defineComponent({
             data-theme={panelTheme.value.theme}
             style={[panelTheme.value.style ?? {}, position.style.value, props.popperStyle ?? {}, !open.value ? { display: 'none' } : {}]}
             aria-hidden={!open.value || undefined} role='dialog'>
-            <ColorPickerPanel popupEditor modelValue={currentColor.value} border={false} disabled={isDisabled()}
+            <ColorPickerPanel ref={editor} popupEditor modelValue={currentColor.value} border={false} disabled={isDisabled()}
               showAlpha={props.showAlpha} colorFormat={props.colorFormat} predefine={props.predefine}
               validateEvent={false} onUpdate:modelValue={update} />
             <div class={bem('actions')}>
