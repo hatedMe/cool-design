@@ -157,8 +157,9 @@ const columns = [
     :data="rows"
     :columns="columns"
     :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
+    row-key="id"
     :expand-row-keys="[1]"
-    @expand-change="(row, expandedRows) => {}" />
+    @expand-change="(row, expanded) => {}" />
 </template>
 ```
 
@@ -296,7 +297,7 @@ const columns = [
 | header-dragend     | 拖拽列宽结束（键盘调整时为 `KeyboardEvent`） | `newWidth: number`、`oldWidth: number`、`column: TableColumn`、`event: MouseEvent \| KeyboardEvent` |
 | sort-change        | 排序状态变化                      | `{ column: TableColumn \| null, prop: string, order: 'ascending' \| 'descending' \| null }` |
 | filter-change      | 筛选确认后触发                    | `filters: Record<string, unknown[]>`                                                        |
-| expand-change      | 展开行/树节点变化                 | `row: object`、`expandedRows: object[]`                                                     |
+| expand-change      | 展开行/树节点变化；展开列返回行数组，树节点返回展开状态 | `row: object`、`expandedRows: object[] \| expanded: boolean`                                                     |
 | cell-edit-start    | 单元格进入编辑                    | `{ row, column, index }`                                                                    |
 | cell-edit          | 单元格编辑确认                    | `{ row, column, index, value, oldValue }`                                                   |
 | cell-edit-cancel   | 单元格编辑取消                    | `{ row, column, index }`                                                                    |

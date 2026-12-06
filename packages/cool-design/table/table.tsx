@@ -696,7 +696,7 @@ export default defineComponent({
     };
     const setTreeExpanded = (row: object, expanded: boolean) => {
       if (setExpanded(treeExpandedKeys, key(row), expanded)) {
-        emit('expand-change', row, allNodes.value.filter((n) => treeExpandedKeys.value.includes(n.key)).map((n) => n.row));
+        emit('expand-change', row, expanded);
       }
     };
     const toggleTreeNode = (row: object) => {
