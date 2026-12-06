@@ -41,6 +41,17 @@ test('隐藏面板修改公开颜色后重开与预览保持一致', async () =>
   } finally { wrapper.unmount(); }
 });
 
+test('非空颜色在面板挂载后通过公开 clear 清空', async () => {
+  const picker = ref<ColorPickerInstance>();
+  const wrapper = mount(() => h(ColorPicker, { ref: picker, modelValue: '#ff0000', teleported: false }));
+  try {
+    picker.value!.show(); await nextTick();
+    picker.value!.color.clear(); await nextTick(); await nextTick();
+    expect(picker.value!.color.value).toBe('');
+    expect(picker.value!.color.toRgb()).toEqual({ r: 255, g: 255, b: 255, a: 0 });
+  } finally { wrapper.unmount(); }
+});
+
 test('公开 color 对象在面板打开前可读取并与面板同步', async () => {
   const picker = ref<ColorPickerInstance>();
   const wrapper = mount(() => h(ColorPicker, { ref: picker, modelValue: '#ff0000', teleported: false }));

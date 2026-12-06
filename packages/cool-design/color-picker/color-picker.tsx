@@ -145,7 +145,11 @@ export default defineComponent({
         if (editor.value) editor.value.color.fromString(value);
         else { currentColor.value = value; alpha.value = parseColor(value).alpha * 100; }
       },
-      clear: () => { if (!isDisabled()) color.fromString(''); },
+      clear: () => {
+        if (isDisabled()) return;
+        if (editor.value) editor.value.color.clear();
+        else color.fromString('');
+      },
       compare: other => new TinyColor(color.toRgb()).equals(other.toRgb())
     };
     expose({ color, show, hide: close, focus: () => trigger.value?.focus(), blur: () => trigger.value?.blur() });
