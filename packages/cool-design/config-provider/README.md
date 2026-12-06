@@ -39,6 +39,9 @@ import { ConfigProvider, en } from 'cool-design/config-provider';
 | dialog | Dialog 的默认配置 | `DialogConfigContext` | 继承父级 |
 | message | Message 的默认配置 | `MessageConfigContext` | 继承父级 |
 | table | Table 的默认配置 | `TableConfigContext` | 继承父级 |
+| card | Card 默认阴影 | `{ shadow?: 'always' \| 'hover' \| 'never' }` | 继承父级 |
+| a11y | 无障碍配置标记 | `boolean` | `true` |
+| keyboard-navigation | 键盘导航配置标记 | `boolean` | `true` |
 
 ### 组件配置字段
 
@@ -70,7 +73,7 @@ import { ConfigProvider, en } from 'cool-design/config-provider';
 
 | 名称    | 说明               |
 | ------- | ------------------ |
-| default | 需要继承配置的内容 |
+| default | 需要继承配置的内容，作用域参数 `{ config }` 为当前合并配置 |
 
 ## 使用说明
 

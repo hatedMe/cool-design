@@ -19,6 +19,9 @@ export default defineComponent({
     emptyValues: Array as PropType<unknown[]>,
     valueOnClear: { type: [String, Number, Boolean, Function] as PropType<ValueOnClear>, default: undefined },
     locale: Object as PropType<Language>,
+    card: Object as PropType<Config['card']>,
+    a11y: { type: Boolean, default: undefined },
+    keyboardNavigation: { type: Boolean, default: undefined },
     button: Object as PropType<Config['button']>,
     link: Object as PropType<Config['link']>,
     dialog: Object as PropType<Config['dialog']>,
@@ -41,6 +44,9 @@ export default defineComponent({
       emptyValues: props.emptyValues ?? parent.value.emptyValues,
       valueOnClear: props.valueOnClear !== undefined ? props.valueOnClear : parent.value.valueOnClear,
       locale: props.locale ?? parent.value.locale,
+      card: mergeConfig(parent.value.card, props.card),
+      a11y: props.a11y ?? parent.value.a11y ?? true,
+      keyboardNavigation: props.keyboardNavigation ?? parent.value.keyboardNavigation ?? true,
       button: mergeConfig(parent.value.button, props.button),
       link: mergeConfig(parent.value.link, props.link),
       dialog: mergeConfig(parent.value.dialog, props.dialog),
@@ -64,7 +70,7 @@ export default defineComponent({
         class={ns.b()}
         data-theme={config.value.theme}
         style={getThemeStyle(config.value, ns.cssVarName)}>
-        {slots.default?.()}
+        {slots.default?.({ config: config.value })}
         <div ref={host} class={overlay.b()} />
       </div>
     );

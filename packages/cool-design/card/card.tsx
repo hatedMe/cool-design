@@ -1,4 +1,5 @@
 import { useNamespace } from '../../hooks/use-namespace';
+import { useConfig } from '../config-provider/context';
 import { defineComponent, type PropType } from 'vue';
 export default defineComponent({
   name: 'i-card',
@@ -9,13 +10,14 @@ export default defineComponent({
     headerClass: { type: String, default: '' },
     bodyClass: { type: String, default: '' },
     footerClass: { type: String, default: '' },
-    shadow: { type: String as PropType<'always' | 'hover' | 'never'>, default: 'always' },
+    shadow: String as PropType<'always' | 'hover' | 'never'>,
     border: { type: Boolean, default: true }
   },
   setup(props, { slots }) {
     const ns = useNamespace('card');
+    const config = useConfig();
     return () => (
-      <section class={{ [ns.b()]: true, 'is-bordered': props.border, [`is-shadow-${props.shadow}`]: true }}>
+      <section class={{ [ns.b()]: true, 'is-bordered': props.border, [`is-shadow-${props.shadow ?? config.value.card?.shadow ?? 'always'}`]: true }}>
         {(props.header || slots.header) && (
           <header class={[ns.e('header'), props.headerClass]}>{slots.header?.() ?? props.header}</header>
         )}

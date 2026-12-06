@@ -50,6 +50,9 @@ export interface TableConfigContext {
   tooltipFormatter?: TableTooltipFormatter;
 }
 export interface Config {
+  card?: { shadow?: 'always' | 'hover' | 'never' };
+  a11y?: boolean;
+  keyboardNavigation?: boolean;
   experimentalFeatures?: Record<string, never>;
   namespace?: string;
   button?: ButtonConfigContext;
