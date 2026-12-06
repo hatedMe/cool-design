@@ -252,10 +252,8 @@ export default defineComponent({
       const target = renderedPanes.find(({ pane }) => pane.name === name)?.pane;
       if (!target || target.disabled) return;
       const oldName = currentName.value;
-      if (name === oldName) {
-        emit('tab-click', { ...target }, event);
-        return;
-      }
+      emit('tab-click', { ...target }, event);
+      if (name === oldName) return;
       if (props.beforeLeave && props.beforeLeave !== allowLeave) {
         try {
           if (await props.beforeLeave(name, oldName) === false) return;
@@ -266,7 +264,6 @@ export default defineComponent({
       internalActive.value = name;
       removeFocus();
       emit('update:modelValue', name);
-      emit('tab-click', { ...target }, event);
       emit('tab-change', name);
     };
 

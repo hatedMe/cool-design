@@ -292,7 +292,7 @@ describe('Tabs', () => {
     wrapper.unmount();
   });
 
-  test('异步拒绝保留当前项，异步通过后按原顺序发送切换事件', async () => {
+  test('异步拒绝保留当前项但发送点击，异步通过后发送切换事件', async () => {
     let decide: ((result: boolean | void) => void) | undefined;
     const beforeLeave = vi.fn()
       .mockReturnValueOnce(false)
@@ -314,16 +314,16 @@ describe('Tabs', () => {
     await second.trigger('click');
     await flushPromises();
     expect(wrapper.get('[aria-selected="true"]').text()).toBe('A');
-    expect(order).toEqual([]);
+    expect(order).toEqual(['click', 'click']);
 
     await second.trigger('click');
     expect(wrapper.get('[aria-selected="true"]').text()).toBe('A');
-    expect(order).toEqual([]);
+    expect(order).toEqual(['click', 'click', 'click']);
     expect(beforeLeave).toHaveBeenLastCalledWith(1, 0);
     decide?.(undefined);
     await flushPromises();
     expect(wrapper.get('[aria-selected="true"]').text()).toBe('B');
-    expect(order).toEqual(['update', 'click', 'change']);
+    expect(order).toEqual(['click', 'click', 'click', 'update', 'change']);
   });
 
   test('受控切换触发事件', async () => {
