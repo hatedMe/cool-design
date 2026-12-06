@@ -4,6 +4,25 @@ import { expect, test } from 'vitest';
 import Tree from '..';
 import type { TreeExposed } from '../types';
 
+test('lazy 加载中重复 expand 的所有回调都等待完成', async () => {
+  let finish!: (children: Array<{ id: number; label: string }>) => void;
+  const wrapper = mount(Tree, { props: {
+    data: [{ id: 1, label: 'Parent' }], nodeKey: 'id', lazy: true,
+    load: (_node, resolve) => { finish = resolve; }
+  } });
+  try {
+    const parent = (wrapper.vm as unknown as TreeExposed).getNode(1)!;
+    const seen: number[] = [];
+    parent.expand(() => seen.push(parent.childNodes.length));
+    parent.expand(() => seen.push(parent.childNodes.length));
+    expect(seen).toEqual([]);
+    expect(wrapper.emitted('node-expand')).toBeUndefined();
+    finish([{ id: 2, label: 'Child' }]); await nextTick();
+    expect(seen).toEqual([1, 1]);
+    expect(wrapper.emitted('node-expand')).toHaveLength(1);
+  } finally { wrapper.unmount(); }
+});
+
 test('lazy 节点 expand 回调在子节点加载完成并展开后调用', async () => {
   let finish!: (children: Array<{ id: number; label: string }>) => void;
   const wrapper = mount(Tree, {

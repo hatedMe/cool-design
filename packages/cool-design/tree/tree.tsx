@@ -370,7 +370,16 @@ export default defineComponent({
       }
     };
 
+    const expansionCallbacks = new WeakMap<InnerNode, Array<() => void>>();
     const doExpand = (node: InnerNode, expand: boolean, emitEvent: boolean, callback?: () => void): void => {
+      if (expand && node.loading) {
+        if (callback) {
+          const callbacks = expansionCallbacks.get(node) ?? [];
+          callbacks.push(callback);
+          expansionCallbacks.set(node, callbacks);
+        }
+        return;
+      }
       if (node.isLeaf || node.expanded === expand) { callback?.(); return; }
       if (!expand) {
         node.expanded = false;
@@ -401,8 +410,12 @@ export default defineComponent({
           applyFilter(filterQuery.value, false);
           if (emitEvent) emit('node-expand', node.data, node, proxy);
           callback?.();
+          const callbacks = expansionCallbacks.get(node) ?? [];
+          expansionCallbacks.delete(node);
+          callbacks.forEach(callback => callback());
         };
         const reject = (): void => {
+          expansionCallbacks.delete(node);
           node.loading = false;
           node.expanded = false;
         };
