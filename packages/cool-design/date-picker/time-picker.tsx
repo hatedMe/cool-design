@@ -239,7 +239,13 @@ export default defineComponent({
         }}
         onInput={(event: Event) => updateInput(index, (event.target as HTMLInputElement).value)}
         onChange={() => commitInput(index)}
-        onFocus={(event: FocusEvent) => emit('focus', event)}
+        onFocus={(event: FocusEvent) => {
+          if (index != null) {
+            activeIndex.value = index;
+            if (open.value) draft.value = parseAt(index);
+          }
+          emit('focus', event);
+        }}
         onBlur={(event: FocusEvent) => { if (!props.showConfirm) commitInput(index); if (props.showConfirm && props.saveOnBlur) confirm(); emit('blur', event); validate('blur'); }}
         onKeydown={(event: KeyboardEvent) => {
           if (event.key === 'Escape') close();

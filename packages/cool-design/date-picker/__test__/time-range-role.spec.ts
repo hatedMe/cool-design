@@ -20,6 +20,21 @@ test('不点击而键盘聚焦结束输入时使用 end 角色校验', async () 
   }
 });
 
+test('键盘在结束输入按 Enter 打开面板使用 end 草稿与禁用规则', async () => {
+  const wrapper = mount(TimePicker, { props: {
+    isRange: true, modelValue: ['10:00:00', '12:00:00'], teleported: false,
+    disabledHours: role => role === 'end' ? [11] : [9]
+  } });
+  try {
+    const end = wrapper.findAll('input')[1];
+    await end.trigger('focus');
+    await end.trigger('keydown', { key: 'Enter' });
+    expect(wrapper.get('[data-unit="hour"][data-value="11"]').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('[data-unit="hour"][data-value="12"]').attributes('aria-selected')).toBe('true');
+    expect(wrapper.get('[data-unit="hour"][data-value="09"]').attributes('disabled')).toBeUndefined();
+  } finally { wrapper.unmount(); }
+});
+
 test('时间范围面板禁用回调接收 start/end 角色', async () => {
   const disabledHours = vi.fn((role: string) => role === 'end' ? [11] : [9]);
   const disabledMinutes = vi.fn((_hour: number, role: string) => role === 'end' ? [20] : []);
