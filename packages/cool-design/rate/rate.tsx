@@ -89,7 +89,7 @@ export default defineComponent({
     });
     const resolveThreshold = <T,>(value: T | T[] | Record<number, T | RateThresholdValue<T>> | undefined, score: number, fallback?: T) => {
       if (Array.isArray(value)) {
-        const segment = score < props.lowThreshold ? 0 : score < props.highThreshold ? 1 : 2;
+        const segment = score <= props.lowThreshold ? 0 : score < props.highThreshold ? 1 : 2;
         return value[Math.min(segment, value.length - 1)] ?? fallback;
       }
       if (value && typeof value === 'object') {
@@ -102,11 +102,13 @@ export default defineComponent({
         const itemValue = (item: T | RateThresholdValue<T>): T | undefined => {
           if (item && typeof item === 'object' && 'value' in item) {
             const thresholdValue = item as RateThresholdValue<T>;
-            return thresholdValue.excluded ? undefined : thresholdValue.value;
+            return thresholdValue.value;
           }
           return item as T;
         };
-        const matched = entries.find(([threshold, item]) => score <= threshold && itemValue(item) !== undefined);
+        const matched = entries.find(([threshold, item]) =>
+          (item && typeof item === 'object' && 'excluded' in item && item.excluded ? score < threshold : score <= threshold)
+          && itemValue(item) !== undefined);
         return matched ? itemValue(matched[1]) : fallback;
       }
       return value ?? fallback;

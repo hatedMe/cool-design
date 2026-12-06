@@ -40,7 +40,7 @@ import Rate from 'cool-design/rate';
 <Rate :model-value="4" :colors="['#f56c6c', '#e6a23c', '#67c23a']" />
 ```
 
-`icons` 和 `colors` 支持三元素数组或按阈值分段的对象；对象值可写为 `{ value, excluded: true }` 以跳过当前阈值，也兼容旧式 `excluded` 评分数组。
+`icons` 和 `colors` 支持三元素数组或按阈值分段的对象；数组的低分段包含 `low-threshold`，中间段不包含 `high-threshold`。对象值 `{ value, excluded: true }` 表示分段匹配使用 `< 阈值`（仅排除阈值本身，不跳过整段），也兼容旧式 `excluded` 评分数组。
 
 ## 只读与清零
 

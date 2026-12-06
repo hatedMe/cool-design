@@ -575,12 +575,12 @@ describe('Rate', () => {
     expect(wrapper.find('.i-rate__icon').attributes('style')).not.toContain('color: rgb(247, 186, 42)');
   });
 
-  test('does not fall back to unrelated excluded threshold entries', () => {
+  test('excluded thresholds retain the matching lower-score segment', () => {
     const wrapper = mount(Rate, { props: {
       modelValue: 3,
       colors: { 2: { value: 'red', excluded: true }, 4: { value: 'green', excluded: true } }
     } });
-    expect(wrapper.find('.i-rate__icon').attributes('style')).not.toContain('green');
+    expect(wrapper.find('.i-rate__icon').attributes('style')).toContain('green');
     expect(wrapper.find('.i-rate__icon').attributes('style')).not.toContain('red');
   });
 
