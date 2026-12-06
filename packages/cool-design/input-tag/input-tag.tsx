@@ -87,6 +87,8 @@ export default defineComponent({
     };
     const clear = () => {
       if (isDisabled() || isReadonly()) return;
+      draft.value = '';
+      if (input.value) input.value.value = '';
       commit([]);
       emit('clear');
     };
