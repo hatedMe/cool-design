@@ -216,6 +216,8 @@ const columns = [
 
 表头右缘可拖拽调整列宽（`resizable` 关闭，`allow-drag-last-column` 开放末列；手柄可聚焦并用左右方向键微调）；双击可编辑单元格后回车/失焦确认、`Escape` 取消，确认发出 `cell-edit` 与 `update:data`（配合 `v-model:data`），进入编辑发出 `cell-edit-start`；可用 `{字段名}-edit` 插槽或列 `editor` 自定义编辑器。`setColumnVisibility(key, visible)`、`moveColumn(fromKey, toIndex)`、`getColumnOrder()` 编程式控制列显示与顺序，不改动输入的 `columns`。
 
+列的 `prop`（以及别名 `key`、`property`）支持点号路径，例如 `profile.name`；单元格显示、`formatter` 的 `cellValue` 和排序读取嵌套值。`sort-by` 的字符串或字符串数组同样支持点号路径。
+
 ## API
 
 ### 属性
@@ -224,7 +226,7 @@ const columns = [
 | ----------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------- |
 | data                    | 表格数据                                                                      | `object[]`                                                             | `[]`                 |
 | columns                 | 列定义                                                                        | `TableColumn[]`                                                        | `[]`                 |
-| row-key                  | 行唯一键字段名或取键函数，值必须稳定唯一；未设置时按行对象引用识别 | `string \| ((row: object) => string \| number)` | — |
+| row-key                  | 行唯一键字段名（支持 `profile.id` 点号路径）或取键函数，值必须稳定唯一；未设置时按行对象引用识别 | `string \| ((row: object) => string \| number)` | — |
 | selection               | 显示首列勾选，简写，等价于首列 `{ type: 'selection' }`                        | `boolean`                                                              | `false`              |
 | loading                 | 显示加载遮罩并禁用表格交互                                                    | `boolean`                                                              | `false`              |
 | height                  | 滚动区固定高度，设置后优先于 `maxHeight`                                      | `string \| number`                                                     | —                    |

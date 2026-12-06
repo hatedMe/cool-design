@@ -172,11 +172,14 @@ export default defineComponent({
       }
       return undefined;
     };
+    const valueAt = (row: object, path: string) => path.split('.').reduce<unknown>(
+      (value, part) => (value as Record<string, unknown> | null | undefined)?.[part], row
+    );
     const rowIds = new WeakMap<object, number>();
     let rowSequence = 0;
     const key = (row: object) => {
       if (typeof props.rowKey === 'function') return props.rowKey(row);
-      if (props.rowKey) return (row as Record<string, unknown>)[props.rowKey] as string | number;
+      if (props.rowKey) return valueAt(row, props.rowKey) as string | number;
       const raw = toRaw(row);
       let id = rowIds.get(raw);
       if (id === undefined) {
@@ -636,7 +639,7 @@ export default defineComponent({
         const result = by(row as Record<string, unknown>, index);
         return Array.isArray(result) ? result : [result];
       }
-      return (Array.isArray(by) ? by : [by]).map((k) => (row as Record<string, unknown>)[k]);
+      return (Array.isArray(by) ? by : [by]).map((k) => valueAt(row, k));
     };
     const displayData = computed(() => {
       const rows = filteredData.value;
@@ -1373,7 +1376,7 @@ export default defineComponent({
                         const field = fieldOf(column);
                         const control = kind === 'selection' || kind === 'expand';
                         const record = row as Record<string, unknown>;
-                        const cellValue = record[field];
+                        const cellValue = valueAt(record, field);
                         const custom =
                           kind === 'default' ? (columnSlots.get(column)?.default ?? slots[field])?.({ row, column, index, $index: index }) : undefined;
                         const text =
