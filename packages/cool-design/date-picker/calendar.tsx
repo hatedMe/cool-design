@@ -203,8 +203,7 @@ export default defineComponent({
             : type === 'prev-year'
               ? new Date(year - 1, month, 1)
               : new Date(year + 1, month, 1);
-      cursor.value = next;
-      emit('panel-change', new Date(next));
+      pickDay(next);
     };
 
     expose({ selectedDay, pickDay, selectDate, calculateValidatedDateRange });

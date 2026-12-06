@@ -16,7 +16,7 @@
 <Calendar :range="[new Date(2026, 10, 2), new Date(2026, 10, 8)]" />
 ```
 
-按钮模式的头部提供上一年 / 上个月 / 今天 / 下个月 / 下一年导航；通过 `controller-type="select"` 使用年月选择器，通过 `formatter` 自定义选项文案。
+按钮模式的头部提供上一年 / 上个月 / 今天 / 下个月 / 下一年导航，并同步更新绑定日期与选中态（年月导航选择目标月第一天）；通过 `controller-type="select"` 使用年月选择器，通过 `formatter` 自定义选项文案。
 
 ```vue
 <Calendar v-model="value">
