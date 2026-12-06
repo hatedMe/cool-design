@@ -168,6 +168,17 @@ export default defineComponent({
         data,
         parent,
         children: [] as InnerNode[],
+        get childNodes() { return this.children; },
+        expand: (callback?: (() => void) | null, expandParent = false) => {
+          if (expandParent) {
+            let ancestor = node.parent;
+            while (ancestor) { doExpand(ancestor, true, true); ancestor = ancestor.parent; }
+          }
+          doExpand(node, true, true, callback ?? undefined);
+        },
+        collapse: () => doExpand(node, false, true),
+        setChecked: (checked: boolean, deep?: boolean) => applyChecked(node, checked, deep, true),
+        remove: () => remove(node),
         level,
         label: '',
         disabled: false,
@@ -359,9 +370,8 @@ export default defineComponent({
       }
     };
 
-    const doExpand = (node: InnerNode, expand: boolean, emitEvent: boolean): void => {
-      if (node.isLeaf) return;
-      if (node.expanded === expand) return;
+    const doExpand = (node: InnerNode, expand: boolean, emitEvent: boolean, callback?: () => void): void => {
+      if (node.isLeaf || node.expanded === expand) { callback?.(); return; }
       if (!expand) {
         node.expanded = false;
         if (emitEvent) emit('node-collapse', node.data, node, proxy);
@@ -390,6 +400,7 @@ export default defineComponent({
           node.everExpanded = true;
           applyFilter(filterQuery.value, false);
           if (emitEvent) emit('node-expand', node.data, node, proxy);
+          callback?.();
         };
         const reject = (): void => {
           node.loading = false;
@@ -409,6 +420,7 @@ export default defineComponent({
       node.expanded = true;
       node.everExpanded = true;
       if (emitEvent) emit('node-expand', node.data, node, proxy);
+      callback?.();
     };
 
     const toggleExpand = (node: InnerNode): void => {

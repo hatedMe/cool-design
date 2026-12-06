@@ -21,6 +21,11 @@ export interface TreeNode {
   data: TreeData;
   parent: TreeNode | null;
   children: TreeNode[];
+  readonly childNodes: TreeNode[];
+  expand(callback?: (() => void) | null, expandParent?: boolean): void;
+  collapse(): void;
+  setChecked(checked: boolean, deep?: boolean): void;
+  remove(): void;
   level: number;
   label: string;
   disabled: boolean;

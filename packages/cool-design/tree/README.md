@@ -146,6 +146,10 @@ const loadNode = (node: any, resolve: (children: any[]) => void) => {
 | icon | 自定义展开图标 | `{ node: TreeNode; data: TreeData; expanded: boolean }` |
 | empty | 自定义空态 | — |
 
+### 节点实例
+
+`getNode()` 返回的 `TreeNode` 提供 `childNodes`（与 `children` 引用相同）、`expand(callback?, expandParent?)`、`collapse()`、`setChecked(checked, deep?)`、`remove()`。这些方法会同步更新树的展开、勾选及节点界面。
+
 ### 暴露方法
 
 | 方法名 | 说明 | 参数 |
