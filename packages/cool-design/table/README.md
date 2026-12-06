@@ -224,7 +224,7 @@ const columns = [
 | ----------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------- |
 | data                    | 表格数据                                                                      | `object[]`                                                             | `[]`                 |
 | columns                 | 列定义                                                                        | `TableColumn[]`                                                        | `[]`                 |
-| row-key                  | 行唯一键字段名或取键函数，值必须稳定唯一                                      | `string \| ((row: object) => string \| number)`                        | `id`                 |
+| row-key                  | 行唯一键字段名或取键函数，值必须稳定唯一；未设置时按行对象引用识别 | `string \| ((row: object) => string \| number)` | — |
 | selection               | 显示首列勾选，简写，等价于首列 `{ type: 'selection' }`                        | `boolean`                                                              | `false`              |
 | loading                 | 显示加载遮罩并禁用表格交互                                                    | `boolean`                                                              | `false`              |
 | height                  | 滚动区固定高度，设置后优先于 `maxHeight`                                      | `string \| number`                                                     | —                    |

@@ -12,6 +12,7 @@ test('声明式列的编辑器随前缀切换并保留焦点和草稿', async ()
   const wrapper = mount({
     setup: () => () => h(ConfigProvider, { namespace: namespace.value }, () => h(Table, {
       data: data.value,
+      rowKey: 'id',
       'onUpdate:data': (rows: typeof data.value) => { data.value = rows; }
     }, {
       default: () => h(TableColumn, { prop: 'title', label: '标题', editable: true, className: 'user-cell' }, {

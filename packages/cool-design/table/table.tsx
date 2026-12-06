@@ -69,7 +69,7 @@ interface VisibleRow {
 export const tableProps = {
   data: { type: Array as PropType<object[]>, default: () => [] },
   columns: { type: Array as PropType<TableColumn[]>, default: () => [] },
-  rowKey: { type: [String, Function] as PropType<string | ((row: object) => string | number)>, default: 'id' },
+  rowKey: [String, Function] as PropType<string | ((row: object) => string | number)>,
   selection: Boolean,
   loading: Boolean,
   height: { type: [String, Number] as PropType<string | number>, default: undefined },
@@ -172,10 +172,19 @@ export default defineComponent({
       }
       return undefined;
     };
-    const key = (row: object) =>
-      typeof props.rowKey === 'function'
-        ? props.rowKey(row)
-        : ((row as Record<string, unknown>)[props.rowKey] as string | number);
+    const rowIds = new WeakMap<object, number>();
+    let rowSequence = 0;
+    const key = (row: object) => {
+      if (typeof props.rowKey === 'function') return props.rowKey(row);
+      if (props.rowKey) return (row as Record<string, unknown>)[props.rowKey] as string | number;
+      const raw = toRaw(row);
+      let id = rowIds.get(raw);
+      if (id === undefined) {
+        id = ++rowSequence;
+        rowIds.set(raw, id);
+      }
+      return id;
+    };
 
     // 叶子列与多级表头
     const countLeaves = (cols: TableColumn[]): number =>

@@ -255,6 +255,7 @@ test('rowExpandable 约束默认、外部键和实例调用并使用过滤排序
   const wrapper = mount(Table, {
     props: {
       data: rows,
+      rowKey: 'id',
       columns: [
         { type: 'expand', prop: 'label', columnKey: 'detail' },
         { prop: 'label', sortable: true, filterMethod: (value, row) => row.label !== value }
@@ -406,6 +407,7 @@ test('详情展开事件按隐藏行最近的正文索引重新检查资格和�
   const wrapper = mount(Table, {
     props: {
       data: [parent],
+      rowKey: 'id',
       columns: [{ type: 'expand', prop: 'name', columnKey: 'detail' }, { prop: 'name' }],
       expandRowKeys: [1, 2],
       rowExpandable: (row: { id: number; allowed: boolean }, index) =>

@@ -31,6 +31,25 @@ const sortPayloads = (w: { emitted: (name: string) => unknown[][] | undefined })
     return { prop: payload.prop, order: payload.order, columnKey: payload.column?.key };
   });
 
+test('未指定 row-key 时按行引用选择，重排保留且替换同值对象清除选择', async () => {
+  const rows = [{ name: '相同' }, { name: '相同' }];
+  const wrapper = mount(Table, {
+    props: { data: rows, selection: true, columns: [{ key: 'name', title: '姓名' }] }
+  });
+  try {
+    await wrapper.findAll('tbody input')[0].setValue(true);
+    expect(vmOf(wrapper).getSelectionRows()).toEqual([rows[0]]);
+    expect(wrapper.findAll('tbody input').map(input => (input.element as HTMLInputElement).checked)).toEqual([true, false]);
+    await wrapper.setProps({ data: [rows[1], rows[0]] });
+    expect(wrapper.findAll('tbody input').map(input => (input.element as HTMLInputElement).checked)).toEqual([false, true]);
+    await wrapper.setProps({ data: [rows[1], { name: '相同' }] });
+    expect(vmOf(wrapper).getSelectionRows()).toEqual([]);
+    expect(wrapper.emitted('selection-change')?.at(-1)).toEqual([[]]);
+  } finally {
+    wrapper.unmount();
+  }
+});
+
 test('列插槽收到正确记录，排序发出事件，替换数据清除已失效选择', async () => {
   const rows = [
     { id: 1, name: '小明' },
