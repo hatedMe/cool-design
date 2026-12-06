@@ -28,25 +28,27 @@ export default defineComponent({
     let timer: ReturnType<typeof setTimeout> | undefined;
     let remaining = duration();
     let deadline = 0;
+    let hovering = false;
     const clear = () => {
       if (timer) clearTimeout(timer);
       timer = undefined;
     };
     const start = () => {
       clear();
-      if (remaining > 0) {
+      if (remaining > 0 && !hovering) {
         deadline = Date.now() + remaining;
         timer = setTimeout(() => emit('close'), remaining);
       }
     };
     // 悬停暂停倒计时，移开后按剩余时长继续。
     const pause = () => {
+      hovering = true;
       if (!timer) return;
       remaining = Math.max(0, deadline - Date.now());
       clear();
     };
     watch(
-      () => [props.message, duration()],
+      () => [props.message, duration(), props.repeatNum],
       () => {
         clear();
         remaining = duration();
@@ -67,7 +69,7 @@ export default defineComponent({
           class={[ns.b(), ns.m(props.type), { 'is-center': props.center, 'is-plain': props.plain ?? config.value.message?.plain }, props.customClass]}
           role={props.type === 'error' ? 'alert' : 'status'}
           onMouseenter={pause}
-          onMouseleave={start}>
+          onMouseleave={() => { hovering = false; start(); }}>
           {props.icon && <Icon class={ns.e('icon')} icon={props.icon} aria-hidden='true' />}
           {content}
           {props.repeatNum !== undefined && props.repeatNum > 1 && (
