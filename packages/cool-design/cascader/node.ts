@@ -67,10 +67,14 @@ export function useCascaderNodes(source: CascaderNodeSource) {
       path: []
     };
     node.path = parent ? [...parent.path, node] : [node];
-    if (typeof disabledKey.value === 'function') node.disabled = !!disabledKey.value(data, node);
-    if (typeof leafKey.value === 'function') {
-      const leaf = leafKey.value(data, node);
-      if (leaf !== undefined) node.leaf = !!leaf;
+    const disabledMapping = disabledKey.value;
+    const leafMapping = leafKey.value;
+    const defaultLeaf = node.leaf;
+    if (typeof disabledMapping === 'function') {
+      Object.defineProperty(node, 'disabled', { enumerable: true, get: () => !!disabledMapping(data, node) });
+    }
+    if (typeof leafMapping === 'function') {
+      Object.defineProperty(node, 'leaf', { enumerable: true, get: () => leafMapping(data, node) ?? defaultLeaf });
     }
     node.children = childrenData.map((child) => createNode(child, node));
     return node;

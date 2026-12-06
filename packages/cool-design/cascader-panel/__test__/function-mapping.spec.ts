@@ -42,6 +42,20 @@ test('子节点映射读取父节点最终的 disabled 状态', async () => {
   }
 });
 
+test('leaf 映射读取已完成的自身 children 结构', async () => {
+  const wrapper = mount(CascaderPanel, { props: {
+    options: [{ value: 'p', label: 'Parent', children: [{ value: 'c', label: 'Child' }] }],
+    props: { leaf: (_data: CascaderOption, node: CascaderNode) => node.children.length === 0 }
+  } });
+  try {
+    await wrapper.findAll('.i-cascader-panel__node')[0].trigger('click');
+    expect(wrapper.emitted('change')).toBeUndefined();
+    expect(wrapper.findAll('.i-cascader-panel__column')).toHaveLength(2);
+    await wrapper.findAll('.i-cascader-panel__node')[1].trigger('click');
+    expect(wrapper.emitted('change')?.at(-1)).toEqual([['p', 'c']]);
+  } finally { wrapper.unmount(); }
+});
+
 test('leaf 函数覆盖子级存在性，undefined 回退默认叶节点判定', async () => {
   const wrapper = mount(CascaderPanel, {
     props: {
