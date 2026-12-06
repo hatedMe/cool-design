@@ -1,11 +1,11 @@
-import type { UploadFile } from './upload';
+import type { UploadFile, UploadStatus } from './upload';
 import { withInstall } from '../../../src/utils/with-install';
 import Component from './upload';
 import DraggerComponent from './upload-dragger';
 export interface UploadInstance {
   submit(): Promise<void[]>;
   abort(file?: UploadFile): void;
-  clearFiles(): void;
+  clearFiles(statuses?: UploadStatus[]): void;
   handleStart(file: File): Promise<void>;
   handleRemove(file: UploadFile, checkBeforeRemove?: boolean): Promise<void>;
 }

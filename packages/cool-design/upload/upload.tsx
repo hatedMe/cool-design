@@ -386,13 +386,14 @@ export default defineComponent({
       notify('remove', target, files.value);
     };
     const handleStart = (file: File) => add([file], false);
-    const clearFiles = () => {
-      requests.forEach((request) => {
-        request.abort?.();
+    const clearFiles = (statuses: UploadStatus[] = ['ready', 'uploading', 'success', 'fail']) => {
+      const removed = files.value.filter((file) => statuses.includes(file.status));
+      files.value = files.value.filter((file) => !statuses.includes(file.status));
+      removed.forEach((file) => {
+        requests.get(file.uid)?.abort?.();
+        originalFiles.delete(file.uid);
+        revokeObjectUrl(file);
       });
-      originalFiles.clear();
-      files.value.forEach(revokeObjectUrl);
-      files.value = [];
       updateList();
     };
     expose({
