@@ -12,7 +12,7 @@
 <InputTag v-model="tags" placeholder="输入后回车" />
 ```
 
-`trigger` 支持 `Enter` / `Space`；`delimiter` 传字符串或正则，匹配到分隔符即收为标签；`max` 限制标签数量；`draggable` 拖拽排序；`collapse-tags` 折叠展示（`max-collapse-tags` 控制展示个数、`collapse-tags-tooltip` 悬浮提示全部）；`save-on-blur` 失焦时保存输入。
+`trigger` 支持 `Enter` / `Space`；`delimiter` 传字面量字符串或正则，出现分隔符时将全部非空分段收为标签；多段粘贴会替换当前选区后分段，并遵守 `max`；`max` 限制标签数量；`draggable` 拖拽排序；`collapse-tags` 折叠展示（`max-collapse-tags` 控制展示个数、`collapse-tags-tooltip` 悬浮提示全部）；`save-on-blur` 失焦时保存输入。
 
 ## API
 
@@ -48,7 +48,7 @@
 | `update:modelValue` | 标签数组变化             | `values: string[]`    |
 | `change`            | 标签数组变化             | `values: string[]`    |
 | `input`             | 输入框内容变化           | `value: string`       |
-| `add-tag`           | 新增标签                 | `value: string`       |
+| `add-tag`           | 新增标签；分隔符产生多个标签时一次传入数组 | `value: string \| string[]` |
 | `remove-tag`        | 移除标签                 | `value: string`       |
 | `drag-tag`          | 拖拽移动标签             | `value: string`       |
 | `focus` / `blur`    | 聚焦 / 失焦              | `event: FocusEvent`   |

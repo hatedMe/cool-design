@@ -39,7 +39,8 @@ describe('test `InputTag` component', () => {
     const wrapper = mount(InputTag, { props: { modelValue: [], delimiter: ',' } });
     const input = wrapper.get('input');
     await input.setValue('苹果,香蕉');
-    expect(wrapper.emitted('add-tag')).toEqual([['苹果']]);
+    expect(wrapper.emitted('add-tag')).toEqual([[['苹果', '香蕉']]]);
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([['苹果', '香蕉']]);
 
     const blurWrapper = mount(InputTag, { props: { modelValue: [] } });
     const blurInput = blurWrapper.get('input');

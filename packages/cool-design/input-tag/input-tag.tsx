@@ -91,6 +91,19 @@ export default defineComponent({
       emit('clear');
     };
 
+    const addDelimited = (value: string) => {
+      if (!props.delimiter) return false;
+      const parts = value.split(props.delimiter);
+      if (parts.length < 2) return false;
+      const values = parts.map(part => part.trim()).filter(Boolean)
+        .slice(0, props.max === undefined ? undefined : Math.max(0, props.max - tags.value.length));
+      if (!values.length) return false;
+      commit([...tags.value, ...values]);
+      emit('add-tag', values.length === 1 ? values[0] : values);
+      draft.value = '';
+      if (input.value) input.value.value = '';
+      return true;
+    };
     const onInput = (event: Event) => {
       if (isDisabled() || isReadonly()) return;
       const value = (event.target as HTMLInputElement).value;
@@ -101,19 +114,7 @@ export default defineComponent({
         if (repeated) return;
       }
       emit('input', value);
-      if (props.delimiter) {
-        const matched = value.match(props.delimiter instanceof RegExp ? props.delimiter : new RegExp(props.delimiter));
-        if (matched?.index !== undefined) {
-          const before = value.slice(0, matched.index);
-          if (addTag(before)) {
-            draft.value = value.slice(matched.index + matched[0].length);
-            nextTick(() => {
-              if (input.value) input.value.value = draft.value;
-            });
-            return;
-          }
-        }
-      }
+      if (addDelimited(value)) return;
       draft.value = value;
     };
     const onKeydown = (event: KeyboardEvent) => {
@@ -230,6 +231,17 @@ export default defineComponent({
             minlength={props.minlength}
             autocomplete={props.autocomplete}
             onInput={onInput}
+            onPaste={(event: ClipboardEvent) => {
+              if (isDisabled() || isReadonly() || isComposing.value) return;
+              const text = event.clipboardData?.getData('text');
+              if (!text) return;
+              const target = event.target as HTMLInputElement;
+              const value = target.value.slice(0, target.selectionStart ?? 0) + text + target.value.slice(target.selectionEnd ?? 0);
+              if (addDelimited(value)) {
+                emit('input', value);
+                event.preventDefault();
+              }
+            }}
             onCompositionstart={() => { isComposing.value = true; compositionValue = undefined; }}
             onCompositionend={event => {
               isComposing.value = false;
