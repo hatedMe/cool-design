@@ -19,8 +19,8 @@ export interface CascaderPropsMapping {
   label?: string;
   value?: string;
   children?: string;
-  disabled?: string;
-  leaf?: string;
+  disabled?: string | ((data: CascaderOption, node: CascaderNode) => boolean);
+  leaf?: string | ((data: CascaderOption, node: CascaderNode) => boolean | undefined);
   multiple?: boolean;
   checkStrictly?: boolean;
   emitPath?: boolean;

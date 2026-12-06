@@ -53,7 +53,7 @@
 | `tag-type` | 多选标签颜色 | `'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'info'` |
 | `tag-effect` | 多选标签主题 | `'light' \| 'dark' \| 'plain'` | `'light'` |
 
-`CascaderOption`：`{ value: string \| number; label?: string; children?: CascaderOption[]; disabled?: boolean; leaf?: boolean }`，字段名可通过 `props` 映射。
+`CascaderOption`：`{ value: string \| number; label?: string; children?: CascaderOption[]; disabled?: boolean; leaf?: boolean }`，字段名可通过 `props` 映射。`props.disabled` 也支持 `(data: CascaderOption, node: CascaderNode) => boolean`；`props.leaf` 支持 `(data: CascaderOption, node: CascaderNode) => boolean | undefined`，返回 `undefined` 时沿用默认叶节点判定。
 
 `virtual-scroll`（`boolean`，默认 `false`）按窗口渲染选项。`item-size`（`number`，默认 `34`）指定行高，`height`（`number`，默认 `204`）指定滚动区域高度。两者均使用像素。
 

@@ -46,11 +46,11 @@ export function useCascaderNodes(source: CascaderNodeSource) {
     const rawChildren = data[childrenKey.value] as CascaderOption[] | undefined;
     // 声明了子级用声明值；否则取懒加载结果。
     const childrenData = Array.isArray(rawChildren) ? rawChildren : (lazyChildren.get(data) ?? []);
-    const rawLeaf = data[leafKey.value];
+    const rawLeaf = typeof leafKey.value === 'string' ? data[leafKey.value] : undefined;
     const node: CascaderNode = {
       value: (data[valueKey.value] ?? '') as CascaderNodeValue,
       label: String(data[labelKey.value] ?? ''),
-      disabled: Boolean(data[disabledKey.value]),
+      disabled: typeof disabledKey.value === 'string' ? Boolean(data[disabledKey.value]) : false,
       // 懒加载模式下：未加载的节点视为待展开；加载完成后无子级即叶子。
       leaf:
         rawLeaf === undefined
@@ -60,13 +60,18 @@ export function useCascaderNodes(source: CascaderNodeSource) {
           : Boolean(rawLeaf),
       loading: loadingData.has(data),
       loaded: lazyChildren.has(data),
-      level: parent ? parent.level + 1 : source.rootLevel,
+      level: parent ? parent.level + 1 : data === rootData ? 0 : source.rootLevel,
       data,
       parent,
       children: [],
       path: []
     };
     node.path = parent ? [...parent.path, node] : [node];
+    if (typeof disabledKey.value === 'function') node.disabled = !!disabledKey.value(data, node);
+    if (typeof leafKey.value === 'function') {
+      const leaf = leafKey.value(data, node);
+      if (leaf !== undefined) node.leaf = !!leaf;
+    }
     node.children = childrenData.map((child) => createNode(child, node));
     return node;
   };
