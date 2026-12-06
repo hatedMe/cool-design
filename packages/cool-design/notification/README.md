@@ -63,6 +63,7 @@ Notify({ title: '你好', message: '内容' }, getCurrentInstance()?.appContext 
 | 参数 | 说明 | 类型 | 默认值 |
 | ---- | ---- | ---- | ------ |
 | `title` | 标题，按文本渲染 | `string` | — |
+| `icon` | 自定义图标组件或图标类名，服务同样支持 | `string` / `Component` | — |
 | `message` | 内容，按文本渲染，可被默认插槽覆盖 | `string` | — |
 | `type` | 类型：`primary` / `success` / `warning` / `info` / `error`（`danger` 为别名） | `NotificationType` | `warning` |
 | `size` | 尺寸：`large` / `normal` / `small` | `string` | `normal` |

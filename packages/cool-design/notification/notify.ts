@@ -60,6 +60,7 @@ function notifyFn(input: NotifyInput | undefined, context: AppContext | null, ty
   };
   instances.add(entry);
   renderService(container, context, 'notification', position, options.zIndex, () => createVNode(Notification, {
+    icon: options.icon,
     title: options.title,
     message: options.message,
     size: options.size,

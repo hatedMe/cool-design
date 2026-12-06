@@ -1,5 +1,6 @@
 import { useLocale } from '../config-provider/context';
-import { defineComponent, onBeforeUnmount, onMounted, type PropType } from 'vue';
+import { defineComponent, onBeforeUnmount, onMounted, type PropType, type Component } from 'vue';
+import Icon from '../icon';
 import { useNamespace } from '../../hooks/use-namespace';
 import { useSize } from '../../hooks/use-size';
 import type { NotificationType } from './types';
@@ -8,6 +9,7 @@ export default defineComponent({
   name: 'i-notification',
   props: {
     title: String,
+    icon: [String, Object, Function] as PropType<string | Component>,
     message: String,
     size: { type: String as PropType<'large' | 'normal' | 'small'>, default: undefined },
     type: { type: String as PropType<NotificationType>, default: 'warning' },
@@ -61,6 +63,7 @@ export default defineComponent({
         onClick={(event: MouseEvent) => emit('click', event)}
         onMouseenter={pause}
         onMouseleave={resume}>
+        {props.icon && <Icon class={ns.e('icon')} icon={props.icon} aria-hidden='true' />}
         <div class={ns.e('content')}>
           {props.title && <h3 class={ns.e('title')}>{props.title}</h3>}
           <div class={ns.e('message')}>

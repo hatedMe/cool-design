@@ -1,6 +1,7 @@
 export type NotificationType = 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'error';
 export type NotificationPosition = 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
 export interface NotificationOptions {
+  icon?: string | import('vue').Component;
   title?: string;
   message?: string;
   size?: 'large' | 'normal' | 'small';
