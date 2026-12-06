@@ -36,6 +36,49 @@ test('支持密码显示切换、文本域、长度统计和前后缀插槽', as
   expect(textarea.find('textarea').attributes('rows')).toBe('3');
 });
 
+test.each(['text', 'password', 'search'] as const)('show-password 覆盖 %s 类型并支持往返切换', async (type) => {
+  const wrapper = mount(Input, { props: { type, showPassword: true, modelValue: 'secret' } });
+  expect(wrapper.get('input').attributes('type')).toBe('password');
+  await wrapper.get('[aria-label="显示密码"]').trigger('click');
+  expect(wrapper.get('input').attributes('type')).toBe('text');
+  await wrapper.get('[aria-label="隐藏密码"]').trigger('click');
+  expect(wrapper.get('input').attributes('type')).toBe('password');
+  await wrapper.setProps({ showPassword: false });
+  expect(wrapper.get('input').attributes('type')).toBe(type);
+  wrapper.unmount();
+});
+
+test('密码切换阻止鼠标默认聚焦行为并保留输入焦点', async () => {
+  const wrapper = mount(Input, {
+    attachTo: document.body,
+    props: { showPassword: true, modelValue: 'secret' }
+  });
+  try {
+    const input = wrapper.get('input').element;
+    input.focus();
+    const toggle = wrapper.get('[aria-label="显示密码"]');
+    for (const type of ['mousedown', 'mouseup']) {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true });
+      toggle.element.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+    }
+    await toggle.trigger('click');
+    expect(document.activeElement).toBe(input);
+    expect(wrapper.get('input').attributes('type')).toBe('text');
+    expect(wrapper.emitted('blur')).toBeUndefined();
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+  } finally {
+    wrapper.unmount();
+  }
+});
+
+test('show-password 不将文本域替换为密码输入框', () => {
+  const wrapper = mount(Input, { props: { type: 'textarea', showPassword: true, modelValue: 'secret' } });
+  expect(wrapper.get('textarea').element.value).toBe('secret');
+  expect(wrapper.find('button').exists()).toBe(false);
+  wrapper.unmount();
+});
+
 test('选择器保留数字类型，清空得到 undefined', async () => {
   const w = mount(Select, {
     props: { modelValue: 1, clearable: true },

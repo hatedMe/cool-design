@@ -163,7 +163,7 @@ export default defineComponent({
       const id = props.id || field?.id;
       const isTextarea = props.type === 'textarea';
       const inputType =
-        props.type === 'password' && !passwordVisible.value ? 'password' : props.type === 'search' ? 'search' : 'text';
+        props.showPassword ? (passwordVisible.value ? 'text' : 'password') : props.type === 'search' ? 'search' : props.type === 'password' ? 'password' : 'text';
       const control = isTextarea ? (
         <textarea
           {...controlAttrs}
@@ -253,10 +253,12 @@ export default defineComponent({
       );
       const maxLength = resolvedMaxLength();
       const count = `${graphemeLength(String(props.modelValue))}/${maxLength}`;
-      const passwordToggle = props.showPassword && props.type === 'password' && (
+      const passwordToggle = props.showPassword && !isTextarea && (
         <button
           type='button'
           aria-label={passwordVisible.value ? t('el.common.hidePassword', 'Hide password') : t('el.common.showPassword', 'Show password')}
+          onMousedown={(event: MouseEvent) => event.preventDefault()}
+          onMouseup={(event: MouseEvent) => event.preventDefault()}
           disabled={disabled.value}
           onClick={() => {
             if (!disabled.value) passwordVisible.value = !passwordVisible.value;

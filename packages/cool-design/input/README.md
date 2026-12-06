@@ -18,7 +18,7 @@
 
 ## 密码输入
 
-设置 `type="password"` 和 `show-password` 显示密码切换按钮。
+设置 `show-password` 即可启用密码输入，默认隐藏内容，点击按钮切换显示和隐藏。启用时覆盖单行输入的 `type`，不作用于 `textarea`；关闭后恢复指定的 `type`。
 
 ## 文本域
 
@@ -56,7 +56,7 @@
 | maxlength / minlength   | 原生长度限制                             | `string` / `number`       | —            |
 | show-word-limit           | 显示长度统计                             | `boolean`                 | `false`      |
 | word-limit-position       | 长度统计位置：`inside` / `outside`       | `string`                  | `inside`     |
-| show-password            | 显示密码切换                             | `boolean`                 | `false`      |
+| show-password            | 启用密码输入及显示切换，默认隐藏（不作用于文本域） | `boolean`                 | `false`      |
 | loading                 | 加载态，后缀显示旋转图标                 | `boolean`                 | `false`      |
 | loading-icon             | 自定义加载图标（字体类名或组件），缺省为内置旋转描边 | `string` / `Component` | — |
 | prefix-icon / suffix-icon | 图标（字体类名或组件）                   | `string` / `Component`    | —            |
