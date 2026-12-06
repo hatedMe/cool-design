@@ -1,8 +1,15 @@
 import { defaultConfig, zhCn } from '../../config-provider/context';
-import { beforeEach, afterEach } from 'vitest';
+import { beforeEach, afterEach, vi } from 'vitest';
 const originalLocale = defaultConfig.locale;
-beforeEach(() => { defaultConfig.locale = zhCn; });
-afterEach(() => { defaultConfig.locale = originalLocale; });
+beforeEach(() => {
+  defaultConfig.locale = zhCn;
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 10, 6, 12));
+});
+afterEach(() => {
+  defaultConfig.locale = originalLocale;
+  vi.useRealTimers();
+});
 import { h } from 'vue';
 import { mount } from '@vue/test-utils';
 import { expect, test } from 'vitest';

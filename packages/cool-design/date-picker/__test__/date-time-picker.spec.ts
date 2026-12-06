@@ -1,6 +1,14 @@
 import { mount } from '@vue/test-utils';
-import { expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import DateTimePicker from '../date-time-picker';
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 10, 6, 12));
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 test('DateTimePicker showNow 默认开启', () => {
   const wrapper = mount(DateTimePicker);
