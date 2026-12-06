@@ -228,7 +228,7 @@ export default defineComponent({
       collect(trees.value);
       return candidates.filter((node) =>
         props.filterMethod
-          ? props.filterMethod(query.value, node.data, node.path.map((item) => item.data))
+          ? props.filterMethod(node, query.value)
           : node.path.some((item) => item.label.includes(query.value))
       );
     });

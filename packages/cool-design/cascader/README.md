@@ -32,7 +32,7 @@
 | placeholder | 占位文本 | `string` | `请选择` |
 | size | 尺寸：`small` / `default` / `large` | `string` | 继承 FormItem、Form 或 ConfigProvider |
 | filterable | 是否可搜索过滤 | `boolean` | `false` |
-| filter-method | 自定义过滤方法 | `(query: string, option: CascaderOption, path: CascaderOption[]) => boolean` | — |
+| filter-method | 自定义过滤方法 | `(node: CascaderNode, keyword: string) => boolean` | — |
 | before-filter | 过滤前置钩子，返回 `false` 或被拒绝的 Promise 时停止过滤 | `(query: string) => boolean \| Promise<boolean>` | — |
 | debounce | 过滤输入防抖延迟，单位 ms，`0` 表示不防抖 | `number` | `300` |
 | lazy | 是否懒加载子级（无子级且未声明 `leaf` 的节点展开时调用 `lazyLoad`） | `boolean` | `false` |

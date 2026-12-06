@@ -223,7 +223,7 @@ describe('test `Cascader` component', () => {
         filterable: true,
         debounce: 0,
         teleported: false,
-        filterMethod: (query: string, option: CascaderOption) => String(option.label ?? '').includes(query)
+        filterMethod: (node, keyword) => node.label.includes(keyword)
       },
       slots: { empty: () => '没有匹配项' }
     });

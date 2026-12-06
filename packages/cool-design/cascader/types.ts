@@ -58,11 +58,7 @@ export interface CascaderLazyNode {
 
 export type CascaderLazyLoad = (node: CascaderLazyNode, resolve: (children: CascaderOption[]) => void, reject: () => void) => void;
 
-export type CascaderFilterMethod = (
-  query: string,
-  option: CascaderOption,
-  path: CascaderOption[]
-) => boolean;
+export type CascaderFilterMethod = (node: CascaderNode, keyword: string) => boolean;
 
 export interface CascaderTag {
   node: CascaderNode | null;
