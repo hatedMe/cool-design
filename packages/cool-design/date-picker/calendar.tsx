@@ -76,11 +76,11 @@ export default defineComponent({
         console.warn('[i-calendar] range 跨度不应超过两个月');
         return [];
       }
-      if (startDate.getDay() !== 1 || endDate.getDay() !== 0) {
-        console.warn('[i-calendar] range 应从周一开始到周日结束');
-        return [];
-      }
-      return [startDate, endDate];
+      const first = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+      first.setDate(first.getDate() - (first.getDay() - firstDow.value + 7) % 7);
+      const last = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
+      last.setDate(last.getDate() + (firstDow.value + 6 - last.getDay() + 7) % 7);
+      return [first, last];
     };
 
     const validatedRange = computed<Date[]>(() => {
@@ -128,13 +128,21 @@ export default defineComponent({
     // 单月网格：含前后补位日期，行对齐周起始。
     const monthPanels = computed<{ anchor: Date; days: { date: Date; type: CalendarCellType }[] }[]>(() => {
       if (!isRangeMode.value) return [];
-      const [start] = validatedRange.value;
-      const first = startOfMonth(start);
-      const anchors = [first, new Date(first.getFullYear(), first.getMonth() + 1, 1)];
-      return anchors.map((anchor) => ({
-        anchor,
-        days: monthGrid(anchor.getFullYear(), anchor.getMonth())
-      }));
+      const [start, end] = validatedRange.value;
+      const panels: { anchor: Date; days: { date: Date; type: CalendarCellType }[] }[] = [];
+      for (let date = new Date(start); date <= end; date.setDate(date.getDate() + 7)) {
+        const anchor = startOfMonth(date);
+        let panel = panels[panels.length - 1];
+        if (!panel || panel.anchor.getTime() !== anchor.getTime()) {
+          panel = { anchor, days: [] };
+          panels.push(panel);
+        }
+        for (let offset = 0; offset < 7; offset++) {
+          const day = new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset);
+          panel.days.push({ date: day, type: cellTypeForMonth(day, anchor.getFullYear(), anchor.getMonth()) });
+        }
+      }
+      return panels;
     });
 
     const headerDate = computed(() => {
@@ -327,7 +335,7 @@ export default defineComponent({
         </div>
       );
       if (isRangeMode.value) {
-        // 范围模式：起始月与下一月并排双面板。
+        // 范围模式：按连续完整周分段渲染。
         return (
           <div class={[bem(), { 'is-range': isRangeMode.value }]}>
             {renderHeader()}

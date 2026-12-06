@@ -10,7 +10,7 @@
 <Calendar v-model="value" />
 ```
 
-通过 `range` 展示范围日历（须从周一到周日，且不超过两个月）：起始月与下一月**双月并排**渲染，两块网格均含完整月份日期：
+通过 `range` 展示范围日历，起止日期须在同月或相邻月份。范围自动按 `first-day-of-week` 向两侧对齐完整周，只渲染覆盖范围的日期，并按周连续分段，不重复渲染跨月日期：
 
 ```vue
 <Calendar :range="[new Date(2026, 10, 2), new Date(2026, 10, 8)]" />
@@ -36,7 +36,7 @@
 | 参数 | 说明 | 类型 | 默认值 |
 | ---- | ---- | ---- | ------ |
 | `model-value` / `v-model` | 选中日期 | `Date` | — |
-| `range` | 固定范围 `[开始, 结束]`，须周一到周日且不超过两个月 | `[Date, Date]` | — |
+| `range` | 固定范围 `[开始, 结束]`，同月或相邻月份，自动对齐完整周 | `[Date, Date]` | — |
 | `controller-type` | 头部控制器：`button` / `select` | `string` | `button` |
 | `formatter` | `select` 模式选项格式化 `(type, value) => string`，`type` 为 `year` / `month` | `Function` | — |
 | `first-day-of-week` | 每周起始日 `0-6`（`0` 为周日） | `number` | `0` |
@@ -68,4 +68,4 @@
 | `selectedDay` | 当前选中日期 | `Date \| null` |
 | `pickDay` | 选择指定日期 | `(day: Date) => void` |
 | `selectDate` | 切换面板：`prev-month` / `next-month` / `prev-year` / `next-year` / `today` | `(type: string) => void` |
-| `calculateValidatedDateRange` | 校验范围，合法返回 `[开始, 结束]`，否则返回 `[]` | `(start: Date, end: Date) => Date[]` |
+| `calculateValidatedDateRange` | 校验范围，合法返回按周对齐的 `[开始, 结束]`，否则返回 `[]` | `(start: Date, end: Date) => Date[]` |

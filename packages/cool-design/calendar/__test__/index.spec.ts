@@ -40,7 +40,7 @@ test('firstDayOfWeek 调整周头与偏移，跨月日期可切换面板', async
   expect(monday.emitted('update:modelValue')).toHaveLength(1);
 });
 
-test('范围模式并排双月，非法范围回退单月', async () => {
+test('范围模式裁剪完整周，非法范围回退单月', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   try {
     const valid = mount(Calendar, {
@@ -48,12 +48,12 @@ test('范围模式并排双月，非法范围回退单月', async () => {
     });
     await nextTick();
     expect(valid.classes()).toContain('is-range');
-    // 双月并排：起始月（2026-11）与下一月（2026-12）。
+    // 仅渲染覆盖范围的完整周，不额外渲染下一整月。
     const panels = valid.findAll('.i-calendar__panel');
-    expect(panels).toHaveLength(2);
+    expect(panels).toHaveLength(1);
     const grids = valid.findAll('.i-calendar__grid');
-    expect(grids).toHaveLength(2);
-    grids.forEach((grid) => expect(grid.findAll('button').length).toBeGreaterThan(28));
+    expect(grids).toHaveLength(1);
+    expect(grids[0].findAll('button')).toHaveLength(14);
     // 范围内日期可选。
     const inRange = valid.findAll('.i-calendar__grid button').find((cell) => cell.attributes('aria-label') === '2026-11-05');
     await inRange?.trigger('click');
@@ -61,9 +61,8 @@ test('范围模式并排双月，非法范围回退单月', async () => {
     const invalidWeek = mount(Calendar, {
       props: { range: [new Date(2026, 10, 3), new Date(2026, 10, 8)] }
     });
-    expect(invalidWeek.findAll('.i-calendar__panel')).toHaveLength(0);
-    expect(invalidWeek.findAll('.i-calendar__grid button').length).toBeGreaterThan(7);
-    expect(warn).toHaveBeenCalled();
+    expect(invalidWeek.classes()).toContain('is-range');
+    expect(invalidWeek.findAll('.i-calendar__grid button')).toHaveLength(14);
     const tooLong = mount(Calendar, {
       props: { range: [new Date(2026, 8, 7), new Date(2026, 10, 8)] }
     });
