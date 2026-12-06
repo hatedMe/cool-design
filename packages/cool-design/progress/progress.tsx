@@ -60,7 +60,16 @@ export default defineComponent({
       return '';
     });
     const isCircle = computed(() => props.type === 'circle' || props.type === 'dashboard');
-    const displayText = () => slots.default?.({ percentage: clamped.value }) ?? content.value;
+    const displayText = () => slots.default?.({ percentage: clamped.value }) ?? (
+      props.status && !props.textInside ? (
+        <svg class={ns.e('status-icon')} viewBox='0 0 24 24' width='1em' height='1em' aria-hidden='true'>
+          {props.type === 'line' && <circle cx='12' cy='12' r='10' fill='none' stroke='currentColor' stroke-width='2' />}
+          <path
+            d={props.status === 'success' ? 'M6 12l4 4 8-8' : props.status === 'warning' ? 'M12 6v8m0 3v1' : 'M7 7l10 10M17 7L7 17'}
+            fill='none' stroke='currentColor' stroke-width='2' />
+        </svg>
+      ) : content.value
+    );
 
     return () => {
       if (isCircle.value) {

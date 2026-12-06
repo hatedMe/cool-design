@@ -56,4 +56,4 @@ import { Progress } from 'cool-design';
 | ------- | -------------- | ------------------------ |
 | default | 自定义进度文本 | `{ percentage: number }` |
 
-说明：`status` 仅影响颜色与状态类，不将文本替换为图标。
+设置 `status` 时，默认外部进度文本显示对应状态图标；默认插槽仍优先，`text-inside` 模式保留百分比文本。
