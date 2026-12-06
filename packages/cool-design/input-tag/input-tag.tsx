@@ -48,6 +48,8 @@ export default defineComponent({
     const ns = useNamespace('input-tag');
     const controlNs = useNamespace('control');
     const input = ref<HTMLInputElement>();
+    const isComposing = ref(false);
+    let compositionValue: string | undefined;
     const draft = ref('');
     const dragIndex = ref<number>();
     const innerValue = ref<string[]>(props.modelValue ?? []);
@@ -92,6 +94,12 @@ export default defineComponent({
     const onInput = (event: Event) => {
       if (isDisabled() || isReadonly()) return;
       const value = (event.target as HTMLInputElement).value;
+      if (isComposing.value) { draft.value = value; return; }
+      if (event.type === 'input' && compositionValue !== undefined) {
+        const repeated = compositionValue === value;
+        compositionValue = undefined;
+        if (repeated) return;
+      }
       emit('input', value);
       if (props.delimiter) {
         const matched = value.match(props.delimiter instanceof RegExp ? props.delimiter : new RegExp(props.delimiter));
@@ -109,7 +117,7 @@ export default defineComponent({
       draft.value = value;
     };
     const onKeydown = (event: KeyboardEvent) => {
-      if (isDisabled() || isReadonly()) return;
+      if (isDisabled() || isReadonly() || isComposing.value || event.isComposing) return;
       if (event.key === 'Backspace' && !draft.value && tags.value.length) {
         event.preventDefault();
         removeTag(tags.value.length - 1);
@@ -222,6 +230,13 @@ export default defineComponent({
             minlength={props.minlength}
             autocomplete={props.autocomplete}
             onInput={onInput}
+            onCompositionstart={() => { isComposing.value = true; compositionValue = undefined; }}
+            onCompositionend={event => {
+              isComposing.value = false;
+              onInput(event);
+              compositionValue = (event.target as HTMLInputElement).value;
+              nextTick(() => { compositionValue = undefined; });
+            }}
             onKeydown={onKeydown}
             onFocus={(event: FocusEvent) => emit('focus', event)}
             onBlur={onBlur}

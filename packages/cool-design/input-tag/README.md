@@ -6,7 +6,7 @@
 
 ## 基础用法
 
-`v-model` 绑定标签数组，输入后按 `trigger` 指定的按键（默认 `Enter`）收为标签；退格可删除末尾标签。
+`v-model` 绑定标签数组，输入后按 `trigger` 指定的按键（默认 `Enter`）收为标签；退格可删除末尾标签。输入法组字期间，确认候选词的 `Enter` 不添加标签；组合结束后可再次按键添加。
 
 ```vue
 <InputTag v-model="tags" placeholder="输入后回车" />
