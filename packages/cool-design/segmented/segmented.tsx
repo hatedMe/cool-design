@@ -1,5 +1,5 @@
 import { useNamespace } from '../../hooks/use-namespace';
-import { Comment, Fragment, Text, computed, defineComponent, inject, nextTick, ref, type PropType, type VNode } from 'vue';
+import { Comment, Fragment, Text, computed, defineComponent, h, inject, nextTick, ref, renderSlot, type PropType, type VNode } from 'vue';
 import { useConfig } from '../config-provider/context';
 import { fieldDescription, formKey, useFieldControl } from '../form/context';
 
@@ -118,7 +118,7 @@ export default defineComponent({
         onKeydown={onKeydown}
         {...attrs}
         aria-describedby={fieldDescription(field, attrs['aria-describedby'])}>
-        {items.value.map((option) => {
+        {items.value.map((option, index) => {
           const selected = option.value === props.modelValue;
           return (
             <button
@@ -133,7 +133,9 @@ export default defineComponent({
                 focusedValue.value = option.value;
                 select(option);
               }}>
-              {option.vnode ?? option.label ?? String(option.value)}
+              {props.options.length
+                ? renderSlot(slots, 'default', { item: props.options[index] }, () => [h('span', option.label ?? String(option.value))])
+                : option.vnode ?? option.label ?? String(option.value)}
             </button>
           );
         })}
