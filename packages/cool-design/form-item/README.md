@@ -35,7 +35,7 @@
 
 | 方法                          | 说明                                       |
 | ----------------------------- | ------------------------------------------ |
-| `validate(trigger?)`          | 校验本字段，`trigger` 可选 `blur` / `change` |
+| `validate(trigger?, callback?)` | 校验本字段；`trigger` 为规则触发器字符串。成功 resolve `true`；失败无回调时 reject 字段错误对象，有回调时调用 `callback(false, invalidFields)` 并 resolve `false`；成功回调为 `callback(true)` |
 | `resetField()`                | 恢复字段初值并清除错误                     |
 | `clearValidate()`             | 清除错误并使旧异步结果失效                 |
 | `setInitialValue(value)` | 更新字段的重置初值 |

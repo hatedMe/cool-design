@@ -141,7 +141,7 @@ export default defineComponent({
         : [...rules, { required: props.required }];
     };
     const isRequired = computed(() => rulesOf(propKey.value).some((rule) => rule.required));
-    const check: Field['check'] = async (trigger) => {
+    const check: Field['check'] = async (trigger, preserveFields = false) => {
       const prop = props.prop;
       const key = propKey.value;
       if (!prop || !key) return true;
@@ -176,11 +176,36 @@ export default defineComponent({
         validateState.value = 'error';
         form?.emitValidate?.(prop, false, error.value);
         return errors?.length
-          ? errors.map((entry) => ({ message: entry.message, field: key, fieldValue: entry.fieldValue }))
+          ? errors.map((entry) => ({ message: entry.message, field: preserveFields ? entry.field : key, fieldValue: entry.fieldValue }))
           : [{ message: error.value, field: key, fieldValue: value }];
       }
     };
-    const validate: Field['validate'] = async (trigger) => (await check(trigger)) === true;
+    const validate: Field['validate'] = async (trigger, callback) => {
+      if (!props.prop || !propKey.value) return false;
+      const rules = rulesOf(propKey.value);
+      if (!rules.length) {
+        callback?.(false);
+        return false;
+      }
+      if (trigger && !rules.some(rule => !rule.trigger || (Array.isArray(rule.trigger) ? rule.trigger.includes(trigger) : rule.trigger === trigger))) {
+        callback?.(true);
+        return true;
+      }
+      const result = await check(trigger, true);
+      if (result === true) {
+        callback?.(true);
+        return true;
+      }
+      if (result === false) return false;
+      const fields: Record<string, ValidateError[]> = {};
+      for (const entry of result) {
+        const key = entry.field ?? propKey.value;
+        (fields[key] ??= []).push(entry);
+      }
+      callback?.(false, fields);
+      if (!callback) throw fields;
+      return false;
+    };
     provide(fieldKey, {
       setControl: (key, nativeId) => controls.set(key, nativeId),
       removeControl: (key) => controls.delete(key),
@@ -191,7 +216,7 @@ export default defineComponent({
       disabled: () => !!form?.disabled?.(),
       size: () => props.size ?? form?.size?.(),
       validate: (trigger) => {
-        nextTick(() => validate(trigger));
+        nextTick(() => check(trigger));
       }
     });
     const scrollTo = (offset?: number) => {

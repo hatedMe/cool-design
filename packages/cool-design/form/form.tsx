@@ -62,7 +62,7 @@ export default defineComponent({
     watch(
       () => props.rules,
       () => {
-        if (props.validateOnRuleChange) for (const field of fields.keys()) field.validate();
+        if (props.validateOnRuleChange) for (const field of fields.keys()) field.check();
       },
       { deep: true }
     );

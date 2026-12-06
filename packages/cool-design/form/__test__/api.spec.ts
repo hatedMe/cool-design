@@ -50,7 +50,7 @@ test('FormItem 单项 rules 先于表单规则执行，error 属性手动错误�
         )
     }
   });
-  expect(await itemRef.value!.validate()).toBe(false);
+  await expect(itemRef.value!.validate()).rejects.toHaveProperty('name');
   expect(wrapper.text()).toContain('单项规则');
   expect(wrapper.text()).not.toContain('表单规则');
 
@@ -70,7 +70,7 @@ test('FormItem 实例方法 resetField 与 clearValidate', async () => {
     props: { model, rules: { name: [{ required: true, message: '姓名必填' }] } },
     slots: { default: () => h(FormItem, { ref: itemRef, prop: 'name', label: '姓名' }, () => h('input')) }
   });
-  expect(await itemRef.value!.validate()).toBe(false);
+  await expect(itemRef.value!.validate()).rejects.toHaveProperty('name');
   expect(wrapper.text()).toContain('姓名必填');
   itemRef.value!.clearValidate();
   await flushPromises();
@@ -318,7 +318,7 @@ test('复审：值变更取消旧校验状态并保留更新一轮的状态', as
   await expect(abandoned).resolves.toBe(false);
   expect(field.validateState).toBe('validating');
   pending[2](new Error('最新错误'));
-  await expect(current).resolves.toBe(false);
+  await expect(current).rejects.toMatchObject({ name: [{ message: '最新错误' }] });
   expect(field.validateState).toBe('error');
 });
 

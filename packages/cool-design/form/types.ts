@@ -55,7 +55,7 @@ export interface FormItemInstance {
   readonly validateState: FormValidateState;
   readonly validateMessage: string;
   setInitialValue: (value: unknown) => void;
-  validate: (trigger?: 'blur' | 'change') => Promise<boolean>;
+  validate: (trigger?: string, callback?: FormValidateCallback) => Promise<boolean>;
   resetField: () => void;
   clearValidate: () => void;
 }

@@ -79,7 +79,7 @@ export function cloneFormValue(value: unknown, seen = new WeakMap<object, unknow
 }
 
 export interface Field extends FormFieldContext {
-  check: (trigger?: 'blur' | 'change') => Promise<true | false | ValidateError[]>;
+  check: (trigger?: string, preserveFields?: boolean) => Promise<true | false | ValidateError[]>;
   getInitialValue: () => unknown;
 }
 export interface FormContext {
