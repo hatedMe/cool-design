@@ -110,7 +110,7 @@ export const alert = (
   options: MessageBoxOptions = {},
   appContext: AppContext | null = null
 ): Promise<'confirm'> =>
-  open(() => [message, title, { showCancelButton: false, ...options }], appContext) as Promise<'confirm'>;
+  open(() => [message, title, { showCancelButton: false, closeOnPressEscape: false, closeOnClickModal: false, ...options }], appContext) as Promise<'confirm'>;
 
 export const confirm = (
   message: string,
@@ -143,7 +143,7 @@ export function useMessageBox() {
     msgbox: (options: MessageBoxOptions & { message: string; title?: string }) =>
       open(() => unpack(options), context, config, register),
     alert: (message: string, title = '', options: MessageBoxOptions = {}) =>
-      open(() => [message, title, { showCancelButton: false, ...options }], context, config, register) as Promise<'confirm'>,
+      open(() => [message, title, { showCancelButton: false, closeOnPressEscape: false, closeOnClickModal: false, ...options }], context, config, register) as Promise<'confirm'>,
     confirm: (message: string, title = '', options: MessageBoxOptions = {}) =>
       open(() => [message, title, options], context, config, register) as Promise<'confirm'>,
     prompt: (message: string, title = '', options: MessageBoxOptions = {}) =>

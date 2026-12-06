@@ -150,7 +150,7 @@ MessageBox.confirm('确定吗？', '确认', {}, getCurrentInstance()?.appContex
 
 ### 命令式选项 `MessageBoxOptions`
 
-除 `modelValue` 外同声明式属性，另含 `title` / `message`。`alert` 默认 `showCancelButton: false`，`prompt` 默认 `showInput: true`。
+除 `modelValue` 外同声明式属性，另含 `title` / `message`。`alert` 默认 `showCancelButton: false`、`closeOnPressEscape: false`、`closeOnClickModal: false`，可显式覆盖；`prompt` 默认 `showInput: true`。
 
 ### 命令式方法
 

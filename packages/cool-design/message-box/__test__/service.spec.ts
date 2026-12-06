@@ -19,7 +19,7 @@ test('alert 确认 resolve，关闭 reject close', async () => {
   await expect(p).resolves.toBe('confirm');
   expect(document.querySelector('.i-message-box')).toBeNull();
 
-  const p2 = MessageBox.alert('内容', '标题');
+  const p2 = MessageBox.alert('内容', '标题', { closeOnPressEscape: true });
   await flushPromises();
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   // 默认不区分 cancel/close，关闭归并为 cancel
