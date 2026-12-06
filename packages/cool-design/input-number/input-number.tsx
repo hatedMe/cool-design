@@ -137,6 +137,7 @@ export default defineComponent({
         }
       }
       emit('blur', event);
+      if (props.validateEvent && event.type === 'blur') field?.validate('blur');
     };
     const focus = () => input.value?.focus();
     const blur = () => input.value?.blur();
