@@ -101,6 +101,7 @@ export default defineComponent({
     const root = ref<HTMLElement>();
     let revision = 0;
     const displayError = computed(() => props.error ?? error.value);
+    const showMessage = computed(() => props.showMessage && (form?.showMessage?.() ?? true));
     const pathParts = computed(() => getFieldPathParts(props.prop));
     const propKey = computed(() => pathParts.value.join('.'));
     const getValue = () => propKey.value ? getFieldValue(form?.model(), pathParts.value) : undefined;
@@ -185,7 +186,7 @@ export default defineComponent({
       removeControl: (key) => controls.delete(key),
       availableId: candidate => avoidIdCollision(candidate, reserved.value),
       getLabelId: labelId,
-      getErrorId: () => props.showMessage && displayError.value ? errorId() : undefined,
+      getErrorId: () => showMessage.value && displayError.value ? errorId() : undefined,
       invalid: () => !!displayError.value || validateState.value === 'error',
       disabled: () => !!form?.disabled?.(),
       size: () => props.size ?? form?.size?.(),
@@ -251,7 +252,7 @@ export default defineComponent({
     return () => {
       const content = slots.default?.();
       const label = slots.label?.();
-      const message = displayError.value && props.showMessage ? slots.error?.({ error: displayError.value }) : undefined;
+      const message = displayError.value && showMessage.value ? slots.error?.({ error: displayError.value }) : undefined;
       const ids = createSlotIds(attrs.id);
       reserveSlotIds(ids, content);
       reserveSlotIds(ids, label);
@@ -312,7 +313,7 @@ export default defineComponent({
                 {displayError.value || validateState.value === 'error' ? '✗' : '✓'}
               </span>
             )}
-            {!!displayError.value && props.showMessage && (
+            {!!displayError.value && showMessage.value && (
               <div class={[ns.e('error'), inlineMessage && 'is-inline-message']} id={errorId()} role='alert'>
                 {message ?? displayError.value}
               </div>

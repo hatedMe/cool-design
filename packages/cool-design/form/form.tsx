@@ -102,6 +102,7 @@ export default defineComponent({
       emitValidate: (prop, isValid, message) => emit('validate', prop, isValid, message),
       hideRequiredAsterisk: () => props.hideRequiredAsterisk,
       requireAsteriskPosition: () => props.requireAsteriskPosition,
+      showMessage: () => props.showMessage,
       inlineMessage: () => props.inlineMessage,
       statusIcon: () => props.statusIcon,
       scrollIntoViewOptions: () => props.scrollIntoViewOptions

@@ -30,7 +30,7 @@ Form 与 FormItem 组合 Input、Select、Checkbox、Switch 等控件，使用 `
 | `label-suffix`   | 标签后的后缀                                               | `string`                        | —      |
 | `disabled`      | 是否禁用内部字段                                           | `boolean`                       | `false` |
 | `size`          | 内部控件尺寸                                               | `string`                        | —      |
-| `show-message`   | 是否显示校验消息                                           | `boolean`                       | `true`  |
+| `show-message`   | 是否显示校验消息；设为 `false` 时隐藏所有表单项消息，表单项自身也可单独关闭                                           | `boolean`                       | `true`  |
 | `hide-required-asterisk` | 是否隐藏必填星号                                   | `boolean`                       | `false` |
 | `require-asterisk-position` | 必填星号位置：`left` / `right`               | `string`                        | `left`  |
 | `inline-message` | 是否以行内样式显示校验消息                                 | `boolean`                       | `false` |

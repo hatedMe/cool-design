@@ -97,6 +97,7 @@ export interface FormContext {
   emitValidate?: (prop: FormItemProp, isValid: boolean, message?: string) => void;
   hideRequiredAsterisk?: () => boolean;
   requireAsteriskPosition?: () => 'left' | 'right';
+  showMessage?: () => boolean;
   inlineMessage?: () => boolean;
   statusIcon?: () => boolean;
   scrollIntoViewOptions: () => ScrollIntoViewOptions | boolean;
