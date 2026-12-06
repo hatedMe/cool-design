@@ -26,7 +26,7 @@ test('单页隐藏和禁用状态不允许切换', async () => {
 test('支持 page-count、jumper 跳转和 small 尺寸', async () => {
   const w = mount(Pagination, { props: { pageCount: 20, currentPage: 5, small: true } });
   expect(w.classes()).toContain('is-small');
-  expect(w.findAll('.i-pagination__pager button')).toHaveLength(7);
+  expect(w.findAll('.i-pagination__pager button:not(.i-pagination__ellipsis)')).toHaveLength(7);
   const jumper = w.get('.i-pagination__jumper input');
   await jumper.setValue('8');
   await jumper.trigger('change');

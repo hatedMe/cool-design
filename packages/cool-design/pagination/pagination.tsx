@@ -212,9 +212,21 @@ const Pagination = defineComponent({
       <div class={bem('pager')} aria-live='polite'>
         {pageItems.value.map((page, index) =>
           page === 'ellipsis' ? (
-            <span key={`ellipsis-${index}`} class={bem('ellipsis')} aria-hidden='true'>
+            <button
+              key={`ellipsis-${index}`}
+              type='button'
+              class={bem('ellipsis')}
+              aria-label={index === 1 ? t('el.pagination.prevPages') : t('el.pagination.nextPages')}
+              disabled={props.disabled}
+              onClick={() => changePage(safeCurrent.value + (index === 1 ? -1 : 1) * (pagerCount.value - 2))}
+              onKeydown={(event: KeyboardEvent) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  changePage(safeCurrent.value + (index === 1 ? -1 : 1) * (pagerCount.value - 2));
+                }
+              }}>
               …
-            </span>
+            </button>
           ) : (
             <button
               key={page}
