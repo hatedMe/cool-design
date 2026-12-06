@@ -44,8 +44,15 @@ export default defineComponent({
       if (props.duration <= 0 || timer) return;
       start(remaining);
     };
-    onMounted(() => start(props.duration));
-    onBeforeUnmount(clear);
+    const onKeydown = (event: KeyboardEvent) => { if (event.key === 'Escape') emit('close'); };
+    onMounted(() => {
+      start(props.duration);
+      document.addEventListener('keydown', onKeydown);
+    });
+    onBeforeUnmount(() => {
+      clear();
+      document.removeEventListener('keydown', onKeydown);
+    });
     const normalizedType = () => (props.type === 'error' ? 'danger' : props.type);
     return () => (
       <section

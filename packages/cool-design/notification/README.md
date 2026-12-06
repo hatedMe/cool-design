@@ -10,7 +10,7 @@ Notification 用于全局展示操作反馈和异步结果，支持声明式组�
 <Notification v-if="visible" title="保存结果" message="数据已保存" type="success" @close="visible = false" />
 ```
 
-`type` 可选 `primary` / `success` / `warning` / `info` / `error`（`danger` 为 `error` 别名），默认 `warning`。`duration` 为自动关闭毫秒数，`0` 不自动关闭，默认 `4500`，悬停暂停计时。`showClose` 默认 `true`。
+`type` 可选 `primary` / `success` / `warning` / `info` / `error`（`danger` 为 `error` 别名），默认 `warning`。`duration` 为自动关闭毫秒数，`0` 不自动关闭，默认 `4500`，悬停暂停计时。`showClose` 默认 `true`；按 `Escape` 可请求关闭通知。
 
 ## 服务用法
 
