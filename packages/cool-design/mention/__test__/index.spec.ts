@@ -82,8 +82,9 @@ describe('test `Mention` component', () => {
     const input = wrapper.get('input');
     await input.setValue('release #1.0');
     expect(mention.emitted('search')!.at(-1)).toEqual(['1.0', '#']);
+    await input.setValue('release #1.0 ');
     await input.trigger('keydown', { key: 'Backspace' });
-    expect(mention.emitted('whole-remove')).toEqual([['1.0']]);
+    expect(mention.emitted('whole-remove')).toEqual([['1.0', '#']]);
     expect(text.value).toBe('release ');
   });
 

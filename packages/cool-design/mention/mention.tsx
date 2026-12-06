@@ -196,19 +196,23 @@ export default defineComponent({
         }
         return;
       }
-      if (event.key === 'Backspace' && (props.whole || props.checkIsWhole) && element) {
+      if (event.key === 'Backspace' && props.whole && element) {
+        if (element.selectionStart !== element.selectionEnd) return;
         const caret = element.selectionStart ?? element.value.length;
-        const token = detectToken(element.value, caret);
+        const splitLength = props.split.length;
+        if (!splitLength || element.value.slice(caret - splitLength, caret) !== props.split) return;
+        const tokenEnd = caret - splitLength;
+        const token = detectToken(element.value, tokenEnd);
         if (token) {
-          const isWhole = props.checkIsWhole ? props.checkIsWhole(token.pattern, token.prefix) : true;
+          const isWhole = props.checkIsWhole ? props.checkIsWhole(token.pattern, token.prefix) : props.options.some(option => String(option[valueKey.value] ?? '') === token.pattern);
           if (isWhole) {
             event.preventDefault();
             const text = element.value;
-            const next = text.slice(0, caret - token.pattern.length - token.prefix.length) + text.slice(caret);
+            const position = tokenEnd - token.pattern.length - token.prefix.length;
+            const next = text.slice(0, position) + text.slice(caret);
             commitValue(next);
-            emit('whole-remove', token.pattern);
+            emit('whole-remove', token.pattern, token.prefix);
             nextTick(() => {
-              const position = caret - token.pattern.length - token.prefix.length;
               element.setSelectionRange(position, position);
             });
           }

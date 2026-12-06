@@ -12,7 +12,7 @@
 <Mention v-model="text" :options="options" placeholder="输入 @ 提及某人" />
 ```
 
-`type="textarea"` 切换文本域；`whole`（可配 `check-is-whole`）使退格整体删除提及；`label` 插槽自定义候选展示（作用域 `{ item }`）。
+`type="textarea"` 切换文本域；开启 `whole` 后，在提及末尾的 `split` 之后按退格，默认仅对值匹配候选项的提及整体删除；`check-is-whole` 可自定义匹配判定；`label` 插槽自定义候选展示（作用域 `{ item }`）。
 
 ## API
 
@@ -54,7 +54,7 @@
 | `input`             | 输入内容变化             | `value: string`                |
 | `search`            | 触发符命中/继续输入       | `pattern: string, prefix: string` |
 | `select`            | 选中候选                 | `option: MentionOption`        |
-| `whole-remove`      | 整体删除提及             | `pattern: string`              |
+| `whole-remove`      | 整体删除提及及末尾分隔符 | `pattern: string, prefix: string` |
 | `focus` / `blur`    | 聚焦 / 失焦              | `event: FocusEvent`            |
 | `clear`             | 点击清空                 | —                              |
 
