@@ -1,6 +1,6 @@
 import '../../config-provider/__test__/with-zh-cn';
 import { mount } from '@vue/test-utils';
-import { h, nextTick } from 'vue';
+import { h, isProxy, nextTick, reactive, ref, shallowRef, toRaw } from 'vue';
 import { expect, test } from 'vitest';
 import Table from '../index';
 
@@ -38,13 +38,52 @@ test('未指定 row-key 时按行引用选择，重排保留且替换同值对�
   });
   try {
     await wrapper.findAll('tbody input')[0].setValue(true);
-    expect(vmOf(wrapper).getSelectionRows()).toEqual([rows[0]]);
+    expect(vmOf(wrapper).getSelectionRows()).toHaveLength(1);
+    expect(toRaw(vmOf(wrapper).getSelectionRows()[0])).toBe(rows[0]);
     expect(wrapper.findAll('tbody input').map(input => (input.element as HTMLInputElement).checked)).toEqual([true, false]);
     await wrapper.setProps({ data: [rows[1], rows[0]] });
     expect(wrapper.findAll('tbody input').map(input => (input.element as HTMLInputElement).checked)).toEqual([false, true]);
     await wrapper.setProps({ data: [rows[1], { name: '相同' }] });
     expect(vmOf(wrapper).getSelectionRows()).toEqual([]);
     expect(wrapper.emitted('selection-change')?.at(-1)).toEqual([[]]);
+  } finally {
+    wrapper.unmount();
+  }
+});
+
+test('无 row-key 选择随真实排序移动且 raw 与 proxy 替换保留身份', async () => {
+  const selected = { name: 'Beta' };
+  const other = { name: 'Alpha' };
+  const data = shallowRef([selected, other]);
+  const tableRef = ref<TableExposed>();
+  const wrapper = mount(() => h(Table, {
+    ref: tableRef, data: data.value, selection: true, columns: [{ prop: 'name', label: '姓名', sortable: true }]
+  }));
+  try {
+    const component = wrapper.getComponent(Table);
+    const table = tableRef.value!;
+    expect(isProxy(component.props('data')[0])).toBe(false);
+    table.toggleRowSelection(selected, true);
+    await nextTick();
+    expect(table.getSelectionRows()).toHaveLength(1);
+    expect(toRaw(table.getSelectionRows()[0])).toBe(selected);
+    expect(wrapper.findAll('tbody input').map(input => (input.element as HTMLInputElement).checked)).toEqual([true, false]);
+    await wrapper.get('thead button').trigger('click');
+    expect(wrapper.findAll('tbody tr').map(row => row.text())).toEqual(['Alpha', 'Beta']);
+    expect(wrapper.findAll('tbody input').map(input => (input.element as HTMLInputElement).checked)).toEqual([false, true]);
+    expect(toRaw(table.getSelectionRows()[0])).toBe(selected);
+    data.value = [reactive(selected), reactive(other)];
+    await nextTick();
+    expect(isProxy(component.props('data')[0])).toBe(true);
+    expect(table.getSelectionRows()).toHaveLength(1);
+    expect(toRaw(table.getSelectionRows()[0])).toBe(selected);
+    expect(wrapper.findAll('tbody input').map(input => (input.element as HTMLInputElement).checked)).toEqual([false, true]);
+    data.value = [selected, other];
+    await nextTick();
+    expect(isProxy(component.props('data')[0])).toBe(false);
+    expect(toRaw(table.getSelectionRows()[0])).toBe(selected);
+    expect(wrapper.findAll('tbody input').map(input => (input.element as HTMLInputElement).checked)).toEqual([false, true]);
+    expect(component.emitted('selection-change')).toHaveLength(1);
   } finally {
     wrapper.unmount();
   }
