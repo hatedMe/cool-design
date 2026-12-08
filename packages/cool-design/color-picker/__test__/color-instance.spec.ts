@@ -170,6 +170,9 @@ test('受控 rgba 四通道草稿的预览确认与下次重开使用同一提�
     expect(component.emitted('change')).toEqual([['rgba(102, 102, 204, 0.5)']]);
     color.fromString('#00ff00');
     await nextTick();
+    expect(color.value).toBe('rgb(0, 255, 0)');
+    expect(color.toRgb()).toEqual({ r: 0, g: 255, b: 0, a: 1 });
+    expect(model.value).toBe('rgba(102, 102, 204, 0.5)');
     picker.value!.show();
     await nextTick();
     await nextTick();
