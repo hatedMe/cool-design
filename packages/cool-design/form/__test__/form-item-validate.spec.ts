@@ -5,7 +5,7 @@ import Form from '../index';
 import FormItem from '../../form-item';
 import type { FormItemInstance } from '../types';
 
-test.each([undefined, '', []] as Array<string | string[] | undefined>)('空 prop=%s 时 validate 返回 false 且不调用回调或设置错误', async (prop) => {
+test.each([{ prop: undefined }, { prop: '' }, { prop: [] }])('空 prop=$prop 时 validate 返回 false 且不调用回调或设置错误', async ({ prop }) => {
   const itemRef = ref<FormItemInstance>();
   const wrapper = mount(Form, {
     props: { model: {} },
@@ -24,7 +24,7 @@ test.each([undefined, '', []] as Array<string | string[] | undefined>)('空 prop
   }
 });
 
-test.each(['submit', ['blur', 'submit']])('自定义触发器 %s 按匹配决定拒绝或回调失败', async (trigger) => {
+test.each([{ trigger: 'submit' }, { trigger: ['blur', 'submit'] }])('自定义触发器 $trigger 按匹配决定拒绝或回调失败', async ({ trigger }) => {
   const itemRef = ref<FormItemInstance>();
   const wrapper = mount(Form, {
     props: { model: { name: '' } },
