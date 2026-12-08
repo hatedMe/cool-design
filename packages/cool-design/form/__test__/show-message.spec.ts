@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { h } from 'vue';
+import { h, nextTick, ref } from 'vue';
 import { expect, test } from 'vitest';
 import Form from '../index';
 import FormItem from '../../form-item';
@@ -22,6 +22,36 @@ test.each([
     expect(wrapper.find('[role="alert"]').exists()).toBe(visible);
     expect(!!wrapper.get('input').attributes('aria-describedby')).toBe(visible);
     expect(wrapper.get('input').attributes('aria-invalid')).toBe('true');
+  } finally {
+    wrapper.unmount();
+  }
+});
+
+test('动态切换子项消息只移除自动错误描述并保留用户描述和无效状态', async () => {
+  const show = ref(true);
+  const wrapper = mount(Form, {
+    props: { model: {}, showMessage: true },
+    slots: { default: () => h(FormItem, { error: '必填', showMessage: show.value }, () => [
+      h('span', { id: 'user-description' }, '用户说明'),
+      h(Input, { 'aria-describedby': 'user-description' })
+    ]) }
+  });
+  try {
+    const input = wrapper.get('input');
+    const errorId = wrapper.get('[role="alert"]').attributes('id');
+    expect(errorId).toBeTruthy();
+    expect(input.attributes('aria-describedby')?.split(' ')).toEqual(['user-description', errorId]);
+    expect(input.attributes('aria-invalid')).toBe('true');
+    show.value = false;
+    await nextTick();
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    expect(input.attributes('aria-describedby')).toBe('user-description');
+    expect(input.attributes('aria-invalid')).toBe('true');
+    show.value = true;
+    await nextTick();
+    expect(wrapper.get('[role="alert"]').text()).toBe('必填');
+    expect(input.attributes('aria-describedby')?.split(' ')).toEqual(['user-description', wrapper.get('[role="alert"]').attributes('id')]);
+    expect(input.attributes('aria-invalid')).toBe('true');
   } finally {
     wrapper.unmount();
   }
