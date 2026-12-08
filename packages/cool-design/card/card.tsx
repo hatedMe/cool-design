@@ -17,7 +17,7 @@ export default defineComponent({
     const ns = useNamespace('card');
     const config = useConfig();
     return () => (
-      <section class={{ [ns.b()]: true, 'is-bordered': props.border, [`is-shadow-${props.shadow ?? config.value.card?.shadow ?? 'always'}`]: true }}>
+      <section class={{ [ns.b()]: true, 'is-bordered': props.border, [`is-shadow-${props.shadow || config.value.card?.shadow || 'always'}`]: true }}>
         {(props.header || slots.header) && (
           <header class={[ns.e('header'), props.headerClass]}>{slots.header?.() ?? props.header}</header>
         )}

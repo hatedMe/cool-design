@@ -33,6 +33,19 @@ test('子配置省略标记及 undefined shadow 时保留父级 false 和 never'
   }
 });
 
+test('Card 显式空字符串 shadow 回退父级 never 而非生成空阴影类', () => {
+  const wrapper = mount(ConfigProvider, {
+    props: { card: { shadow: 'never' } },
+    slots: { default: () => h(Card, { ...{ shadow: '' } }) }
+  });
+  try {
+    expect(wrapper.get('.i-card').classes()).toContain('is-shadow-never');
+    expect(wrapper.get('.i-card').classes()).not.toContain('is-shadow-');
+  } finally {
+    wrapper.unmount();
+  }
+});
+
 test('未使用 Provider 的 Card 默认 always 阴影', () => {
   const wrapper = mount(Card);
   try {

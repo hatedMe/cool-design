@@ -13,7 +13,7 @@
 </Card>
 ```
 
-阴影：`always` / `hover` / `never`。
+阴影：`always` / `hover` / `never`。未指定或传入空字符串时，回退到最近 `ConfigProvider` 的 `card.shadow`；未配置时使用 `always`。
 
 ## API
 
