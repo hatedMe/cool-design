@@ -11,7 +11,11 @@ test.each([
     const panels = wrapper.findAll('.i-calendar__panel');
     expect(panels.map(panel => panel.findAll('[role="gridcell"]').length)).toEqual(lengths);
     const days = panels.flatMap((panel, index) => {
-      const values = panel.findAll('[role="gridcell"]').map(cell => cell.attributes('aria-label'));
+      const values = panel.findAll('[role="gridcell"]').map(cell => {
+        const label = cell.attributes('aria-label');
+        if (label === undefined) throw new Error('日期格缺少 aria-label');
+        return label;
+      });
       expect(values.length % 7).toBe(0);
       for (let i = 0; i < values.length; i += 7) {
         expect(values[i].slice(0, 7)).toBe(months[index]);

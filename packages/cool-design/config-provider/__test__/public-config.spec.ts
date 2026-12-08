@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils';
 import { h } from 'vue';
 import { expect, test } from 'vitest';
 import ConfigProvider from '..';
+import type { Config } from '../context';
 import Card from '../../card';
 
 test('省略可访问性标记时根配置默认 true', () => {
@@ -19,7 +20,7 @@ test('子配置省略标记及 undefined shadow 时保留父级 false 和 never'
   const wrapper = mount(ConfigProvider, {
     props: { a11y: false, keyboardNavigation: false, card: { shadow: 'never' } },
     slots: { default: () => h(ConfigProvider, { card: { shadow: undefined } }, {
-      default: ({ config }) => h('div', [
+      default: ({ config }: { config: Config }) => h('div', [
         h('span', { 'data-merged': '' }, `${config.a11y}/${config.keyboardNavigation}/${config.card?.shadow}`),
         h(Card)
       ])
@@ -36,7 +37,10 @@ test('子配置省略标记及 undefined shadow 时保留父级 false 和 never'
 test('Card 显式空字符串 shadow 回退父级 never 而非生成空阴影类', () => {
   const wrapper = mount(ConfigProvider, {
     props: { card: { shadow: 'never' } },
-    slots: { default: () => h(Card, { ...{ shadow: '' } }) }
+    slots: { default: () => {
+      // @ts-expect-error 验证类型枚举之外的空字符串运行时回退，不扩大公开 shadow 类型。
+      return h(Card, { shadow: '' });
+    } }
   });
   try {
     expect(wrapper.get('.i-card').classes()).toContain('is-shadow-never');

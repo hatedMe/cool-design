@@ -62,7 +62,12 @@ test('无 row-key 选择随真实排序移动且 raw 与 proxy 替换保留身�
   try {
     const component = wrapper.getComponent(Table);
     const table = tableRef.value!;
-    expect(isProxy(component.props('data')[0])).toBe(false);
+    const receivedRow = () => {
+      const rows = component.props('data');
+      if (!rows?.length) throw new Error('表格应收到至少一行数据');
+      return rows[0];
+    };
+    expect(isProxy(receivedRow())).toBe(false);
     table.toggleRowSelection(selected, true);
     await nextTick();
     expect(table.getSelectionRows()).toHaveLength(1);
@@ -74,13 +79,13 @@ test('无 row-key 选择随真实排序移动且 raw 与 proxy 替换保留身�
     expect(toRaw(table.getSelectionRows()[0])).toBe(selected);
     data.value = [reactive(selected), reactive(other)];
     await nextTick();
-    expect(isProxy(component.props('data')[0])).toBe(true);
+    expect(isProxy(receivedRow())).toBe(true);
     expect(table.getSelectionRows()).toHaveLength(1);
     expect(toRaw(table.getSelectionRows()[0])).toBe(selected);
     expect(wrapper.findAll('tbody input').map(input => (input.element as HTMLInputElement).checked)).toEqual([false, true]);
     data.value = [selected, other];
     await nextTick();
-    expect(isProxy(component.props('data')[0])).toBe(false);
+    expect(isProxy(receivedRow())).toBe(false);
     expect(toRaw(table.getSelectionRows()[0])).toBe(selected);
     expect(wrapper.findAll('tbody input').map(input => (input.element as HTMLInputElement).checked)).toEqual([false, true]);
     expect(component.emitted('selection-change')).toHaveLength(1);

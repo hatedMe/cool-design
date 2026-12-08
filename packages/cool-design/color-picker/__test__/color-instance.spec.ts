@@ -25,7 +25,7 @@ test.each([
     expect(wrapper.find('[role="dialog"]').exists()).toBe(stage === '打开' || stage === '隐藏保留');
     if (stage === '打开' || stage === '隐藏保留') {
       expect(wrapper.get('[role="dialog"]').attributes('aria-hidden')).toBe(stage === '打开' ? undefined : 'true');
-      expect(wrapper.get('[role="dialog"]').element.style.display).toBe(stage === '打开' ? '' : 'none');
+      expect(wrapper.get<HTMLElement>('[role="dialog"]').element.style.display).toBe(stage === '打开' ? '' : 'none');
     }
     const color = picker.value!.color;
     color.set('hue', 120);
@@ -49,11 +49,11 @@ test.each([
     await nextTick();
     expect(color.value).toBe('#ff0000');
     expect(color.toRgb()).toEqual({ r: 255, g: 0, b: 0, a: 1 });
-    expect(wrapper.get('.i-color-picker-editor input[type="text"]').element.value).toBe('#ff0000');
+    expect(wrapper.get<HTMLInputElement>('.i-color-picker-editor input[type="text"]').element.value).toBe('#ff0000');
     color.set('hue', 120);
     await nextTick();
     await nextTick();
-    expect(wrapper.get('.i-color-picker__trigger').element.style.backgroundColor).toBe('rgb(0, 255, 0)');
+    expect(wrapper.get<HTMLButtonElement>('.i-color-picker__trigger').element.style.backgroundColor).toBe('rgb(0, 255, 0)');
     await wrapper.get('.i-color-picker__confirm').trigger('click');
     expect(wrapper.getComponent(ColorPicker).emitted('update:modelValue')).toEqual([['#00ff00']]);
     expect(wrapper.getComponent(ColorPicker).emitted('change')).toEqual([['#00ff00']]);
@@ -85,7 +85,7 @@ test.each([
     expect(wrapper.find('[role="dialog"]').exists()).toBe(stage === '打开' || stage === '隐藏保留');
     if (stage === '打开' || stage === '隐藏保留') {
       expect(wrapper.get('[role="dialog"]').attributes('aria-hidden')).toBe(stage === '打开' ? undefined : 'true');
-      expect(wrapper.get('[role="dialog"]').element.style.display).toBe(stage === '打开' ? '' : 'none');
+      expect(wrapper.get<HTMLElement>('[role="dialog"]').element.style.display).toBe(stage === '打开' ? '' : 'none');
     }
     const color = picker.value!.color;
     color.set('hue', 240);
@@ -159,7 +159,7 @@ test('受控 rgba 四通道草稿的预览确认与下次重开使用同一提�
     const component = wrapper.getComponent(ColorPicker);
     expect(color.value).toBe('rgba(102, 102, 204, 0.5)');
     expect(color.toRgb()).toEqual({ r: 102, g: 102, b: 204, a: 0.5 });
-    expect(wrapper.get('.i-color-picker__trigger').element.style.backgroundColor).toBe('rgba(102, 102, 204, 0.5)');
+    expect(wrapper.get<HTMLButtonElement>('.i-color-picker__trigger').element.style.backgroundColor).toBe('rgba(102, 102, 204, 0.5)');
     expect(component.emitted('active-change')).toEqual([['rgba(102, 102, 204, 0.5)']]);
     expect(component.emitted('update:modelValue')).toBeUndefined();
     expect(model.value).toBe('rgba(255, 0, 0, 1)');
@@ -174,8 +174,8 @@ test('受控 rgba 四通道草稿的预览确认与下次重开使用同一提�
     await nextTick();
     await nextTick();
     expect(color.value).toBe('rgba(102, 102, 204, 0.5)');
-    expect(wrapper.get('.i-color-picker-editor input[type="text"]').element.value).toBe('rgba(102, 102, 204, 0.5)');
-    expect(wrapper.get('.i-color-picker__trigger').element.style.backgroundColor).toBe('rgba(102, 102, 204, 0.5)');
+    expect(wrapper.get<HTMLInputElement>('.i-color-picker-editor input[type="text"]').element.value).toBe('rgba(102, 102, 204, 0.5)');
+    expect(wrapper.get<HTMLButtonElement>('.i-color-picker__trigger').element.style.backgroundColor).toBe('rgba(102, 102, 204, 0.5)');
     expect(component.emitted('change')).toHaveLength(1);
   } finally {
     wrapper.unmount();
