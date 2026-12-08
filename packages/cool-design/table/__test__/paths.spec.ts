@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import Table from '../index';
+import type { TableColumn } from '../types';
 
 const rows = [
   { profile: { id: 'b', name: 'Beta', score: 10 } },
@@ -25,6 +26,49 @@ test.each([undefined, 'profile.score', ['profile.score']])('点号路径用于�
   try {
     await wrapper.get('thead button').trigger('click');
     expect(wrapper.findAll('tbody td').map(cell => cell.text())).toEqual(sortBy ? ['Beta', 'Alpha'] : ['Alpha', 'Beta']);
+  } finally {
+    wrapper.unmount();
+  }
+});
+
+test('嵌套 formatter 收到实际数值，缺失路径收到 undefined', () => {
+  const formatter = vi.fn<Parameters<NonNullable<TableColumn['formatter']>>, string>((...args) => args[2] === undefined ? 'Missing' : `Score:${args[2]}`);
+  const wrapper = mount(Table, {
+    props: { data: [rows[1], {}], columns: [{ prop: 'profile.score', label: '分数', formatter }] }
+  });
+  try {
+    expect(wrapper.findAll('tbody td').map(cell => cell.text())).toEqual(['Score:20', 'Missing']);
+    expect(formatter.mock.calls.map(call => call[2])).toEqual([20, undefined]);
+    expect(formatter.mock.calls.map(call => call[0])).toEqual([rows[1], {}]);
+    expect(formatter.mock.calls.map(call => call[1].prop)).toEqual(['profile.score', 'profile.score']);
+    expect(formatter.mock.calls.map(call => call[3])).toEqual([0, 1]);
+  } finally {
+    wrapper.unmount();
+  }
+});
+
+test('多嵌套字段排序按分数再按姓名，区别于输入顺序和仅分数排序', async () => {
+  const data = [
+    { profile: { score: 20, name: 'Charlie' } },
+    { profile: { score: 10, name: 'Zulu' } },
+    { profile: { score: 20, name: 'Alpha' } },
+    { profile: { score: 10, name: 'Beta' } }
+  ];
+  const wrapper = mount(Table, {
+    props: { data, columns: [
+      { prop: 'profile.score', sortable: true, sortBy: ['profile.score', 'profile.name'] },
+      { prop: 'profile.name' }
+    ] }
+  });
+  try {
+    const names = () => wrapper.findAll('tbody tr').map(row => row.findAll('td')[1].text());
+    expect(names()).toEqual(['Charlie', 'Zulu', 'Alpha', 'Beta']);
+    await wrapper.get('thead button').trigger('click');
+    expect(names()).toEqual(['Beta', 'Zulu', 'Alpha', 'Charlie']);
+    await wrapper.setProps({ columns: [
+      { prop: 'profile.score', sortable: true }, { prop: 'profile.name' }
+    ] });
+    expect(names()).toEqual(['Zulu', 'Beta', 'Charlie', 'Alpha']);
   } finally {
     wrapper.unmount();
   }
