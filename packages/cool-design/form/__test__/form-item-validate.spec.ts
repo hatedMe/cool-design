@@ -5,6 +5,63 @@ import Form from '../index';
 import FormItem from '../../form-item';
 import type { FormItemInstance } from '../types';
 
+test.each([undefined, '', []] as Array<string | string[] | undefined>)('空 prop=%s 时 validate 返回 false 且不调用回调或设置错误', async (prop) => {
+  const itemRef = ref<FormItemInstance>();
+  const wrapper = mount(Form, {
+    props: { model: {} },
+    slots: { default: () => h(FormItem, { ref: itemRef, prop, rules: { required: true, message: '必填' } }) }
+  });
+  try {
+    const callback = vi.fn();
+    await expect(itemRef.value!.validate('submit')).resolves.toBe(false);
+    await expect(itemRef.value!.validate('submit', callback)).resolves.toBe(false);
+    expect(callback).not.toHaveBeenCalled();
+    expect(wrapper.emitted('validate')).toBeUndefined();
+    expect(itemRef.value!.validateState).toBe('');
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+  } finally {
+    wrapper.unmount();
+  }
+});
+
+test.each(['submit', ['blur', 'submit']])('自定义触发器 %s 按匹配决定拒绝或回调失败', async (trigger) => {
+  const itemRef = ref<FormItemInstance>();
+  const wrapper = mount(Form, {
+    props: { model: { name: '' } },
+    slots: { default: () => h(FormItem, {
+      ref: itemRef, prop: 'name', rules: { required: true, message: '姓名必填', trigger }
+    }) }
+  });
+  try {
+    const item = itemRef.value!;
+    const callback = vi.fn();
+    await expect(item.validate('change', callback)).resolves.toBe(true);
+    expect(callback.mock.calls).toEqual([[true]]);
+    expect(item.validateState).toBe('');
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    expect(wrapper.emitted('validate')).toBeUndefined();
+    const errors = { name: [expect.objectContaining({ message: '姓名必填', field: 'name' })] };
+    await expect(item.validate('submit')).rejects.toEqual(errors);
+    expect(wrapper.emitted('validate')).toEqual([['name', false, '姓名必填']]);
+    expect(item.validateState).toBe('error');
+    expect(wrapper.get('[role="alert"]').text()).toBe('姓名必填');
+    callback.mockClear();
+    await expect(item.validate('submit', callback)).resolves.toBe(false);
+    expect(callback.mock.calls).toEqual([[false, errors]]);
+    expect(wrapper.emitted('validate')).toEqual([['name', false, '姓名必填'], ['name', false, '姓名必填']]);
+    const message = item.validateMessage;
+    callback.mockClear();
+    await expect(item.validate('change', callback)).resolves.toBe(true);
+    expect(callback.mock.calls).toEqual([[true]]);
+    expect(item.validateState).toBe('error');
+    expect(item.validateMessage).toBe(message);
+    expect(wrapper.emitted('validate')).toEqual([['name', false, '姓名必填'], ['name', false, '姓名必填']]);
+    expect(wrapper.get('[role="alert"]').text()).toBe('姓名必填');
+  } finally {
+    wrapper.unmount();
+  }
+});
+
 test('FormItem.validate 无回调时按字段拒绝失败结果', async () => {
   const itemRef = ref<FormItemInstance>();
   const wrapper = mount(Form, {
@@ -72,7 +129,11 @@ test('FormItem.validate 无规则返回 false，触发器无匹配规则返回 t
     const item = itemRef.value!;
     const callback = vi.fn();
     await expect(item.validate('blur', callback)).resolves.toBe(false);
-    expect(callback).toHaveBeenLastCalledWith(false);
+    expect(callback.mock.calls).toEqual([[false]]);
+    await expect(item.validate('blur')).resolves.toBe(false);
+    expect(wrapper.emitted('validate')).toBeUndefined();
+    expect(item.validateState).toBe('');
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
     await wrapper.setProps({ rules: { name: { required: true, trigger: 'change' } } });
     await expect(item.validate('blur', callback)).resolves.toBe(true);
     expect(callback).toHaveBeenLastCalledWith(true);
