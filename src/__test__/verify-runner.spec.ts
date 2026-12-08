@@ -7,8 +7,9 @@ import { expect, test } from 'vitest';
 const runner = resolve('scripts/verify.mjs');
 const checks = ['typecheck', 'typecheck:docs', 'lint'];
 const stages = ['build', 'verify:exports', 'test', 'build:docs'];
+const nativeManager = process.env.npm_execpath?.match(/\.exe$/i)?.input;
 
-function execute(fail = '') {
+function execute(fail = '', packageManager?: string) {
   const prefix = join(tmpdir(), 'cool-design-verify-');
   const directory = mkdtempSync(prefix);
   if (!directory.startsWith(prefix)) throw new Error('临时目录超出预期范围');
@@ -29,14 +30,19 @@ function execute(fail = '') {
     }
     if (checks.includes(task)) waitForPeers(); else finish();
   `);
+  if (packageManager) {
+    writeFileSync(join(directory, 'package.json'), JSON.stringify({
+      scripts: Object.fromEntries([...checks, ...stages].map((task) => [task, `node manager.mjs run ${task}`]))
+    }));
+  }
   try {
     let status = 0;
     try {
       execFileSync(process.execPath, [runner], {
         cwd: directory,
-        env: { ...process.env, npm_execpath: manager, VERIFY_TRACE: trace, VERIFY_FAIL: fail },
+        env: { ...process.env, npm_execpath: packageManager ?? manager, VERIFY_TRACE: trace, VERIFY_FAIL: fail },
         stdio: 'pipe',
-        timeout: 4000
+        timeout: packageManager ? 20000 : 4000
       });
     } catch (error) {
       status = (error as { status: number }).status;
@@ -68,3 +74,15 @@ test('产物检查失败时不启动测试和文档构建', () => {
   expect(status).toBe(3);
   expect(events.slice(6)).toEqual(['build', 'verify:exports'].flatMap((task) => [{ task, event: 'start' }, { task, event: 'end' }]));
 });
+
+test.runIf(nativeManager)('原生 pnpm 可执行文件能够运行完整校验', () => {
+  const { status, events } = execute('', nativeManager);
+  expect(status).toBe(0);
+  expect(events.slice(6)).toEqual(stages.flatMap((task) => [{ task, event: 'start' }, { task, event: 'end' }]));
+}, 25000);
+
+test.runIf(nativeManager)('原生 pnpm 可执行文件保留失败退出码并停止后续校验', () => {
+  const { status, events } = execute('verify:exports', nativeManager);
+  expect(status).toBe(3);
+  expect(events.slice(6)).toEqual(['build', 'verify:exports'].flatMap((task) => [{ task, event: 'start' }, { task, event: 'end' }]));
+}, 25000);
