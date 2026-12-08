@@ -77,7 +77,7 @@ Notify({ title: '你好', message: '内容' }, getCurrentInstance()?.appContext 
 | 事件名 | 说明 | 回调参数 |
 | ------ | ---- | -------- |
 | `click` | 通知点击（关闭按钮除外） | `event: MouseEvent` |
-| `close` | 计时结束、关闭按钮或句柄关闭 | 无 |
+| `close` | 计时结束、关闭按钮、`Escape` 或句柄关闭 | 无 |
 
 ### 声明式插槽
 
