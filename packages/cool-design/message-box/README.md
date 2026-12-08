@@ -68,6 +68,8 @@ await MessageBox.confirm('确定吗？', '确认', {
 });
 ```
 
+`beforeClose` 等待 `done` 的 pending 期间，确认按钮始终加载并禁用，取消按钮也被禁用。`confirmButtonLoading` 是额外的加载状态：设为 `false` 不会解除 pending 自带的加载；`cancelButtonLoading` 只控制取消按钮的加载显示，不解除 pending 禁用。组件重新打开时，按钮文案覆盖与额外加载状态会重置。
+
 输入校验：
 
 ```ts
