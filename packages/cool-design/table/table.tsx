@@ -499,6 +499,7 @@ export default defineComponent({
     };
     const setRowSelected = (row: object, checked: boolean) => {
       const k = key(row);
+      if (checked && shouldReserveSelection()) reservedRows.set(k, row);
       if (!cascadeActive.value) {
         flatSet(k, checked);
         return;

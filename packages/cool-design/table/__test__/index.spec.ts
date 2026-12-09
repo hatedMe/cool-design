@@ -712,6 +712,21 @@ test.each([false, true])('跨页缓存保留同 key 最新子节点，使用懒�
   wrapper.unmount();
 });
 
+test('保留选择的公开方法接受未出现在当前页的行对象', async () => {
+  const offPage = { id: 1, name: '离页记录' };
+  const wrapper = mount(Table, { props: {
+    rowKey: 'id', data: [{ id: 2, name: '当前页' }], reserveSelection: true,
+    columns: [{ type: 'selection' }]
+  } });
+  const table = vmOf(wrapper);
+  table.toggleRowSelection(offPage, true);
+  expect(table.getSelectionRows()).toEqual([offPage]);
+  expect(wrapper.emitted('selection-change')?.at(-1)).toEqual([[offPage]]);
+  table.toggleRowSelection(offPage, false);
+  expect(table.getSelectionRows()).toEqual([]);
+  wrapper.unmount();
+});
+
 test('reserveSelection 在替换数据时保留选择', async () => {
   const row1 = { id: 1, name: '甲' };
   const row2 = { id: 2, name: '乙' };
