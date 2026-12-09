@@ -844,6 +844,7 @@ export const pages: Page[] = [
     ['picture-card', '照片墙与自定义缩略图', 'picture-card 列表、自定义缩略图、图片预览与移除，本地文件 URL 在卸载时释放。']
   ]),
   {
+    imports: ['UploadDragger'],
     id: 'components/upload-dragger',
     title: 'UploadDragger 拖拽上传区',
     group: '表单组件',

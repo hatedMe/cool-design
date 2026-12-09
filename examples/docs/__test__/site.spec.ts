@@ -49,6 +49,12 @@ describe('PC 组件文档站', () => {
     expect(wrapper.get('.demo-source').text()).toContain('prefers-reduced-motion');
   });
 
+  it('UploadDragger 页面生成可局部注册的组件引入代码', async () => {
+    const wrapper = await open('#/components/upload-dragger');
+    expect(wrapper.get('#registration h2').text()).toBe('引入组件');
+    expect(wrapper.get('#registration code').text()).toContain("import { UploadDragger } from 'cool-design';");
+  });
+
   it('直接访问组件地址，展示实际组件、API 和同源演示代码', async () => {
     const wrapper = await open();
     expect(wrapper.get('h1').text()).toBe('Button 按钮');
