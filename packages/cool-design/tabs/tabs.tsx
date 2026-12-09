@@ -124,7 +124,7 @@ export default defineComponent({
     const id = useId();
     const internalActive = ref(props.modelValue ?? props.defaultValue);
     const currentName = computed(() => {
-      const selected = props.modelValue ?? internalActive.value;
+      const selected = internalActive.value;
       if (props.panes.length && (selected === undefined || selected === '')) {
         return props.panes.find((pane) => !pane.disabled)?.name ?? '';
       }
@@ -237,34 +237,35 @@ export default defineComponent({
     onUpdated(updateNav);
     onBeforeUnmount(() => navObserver?.disconnect());
 
-    watch(
-      () => props.modelValue,
-      (value) => {
-        if (value !== undefined) internalActive.value = value;
-      }
-    );
-
     const isClosable = (pane: TabsClickPane) =>
       pane.closable ?? (props.closable || props.editable || false);
     const showAdd = computed(() => props.addable || props.editable);
 
-    const setActive = async (name: TabsPaneName, event?: Event) => {
-      const target = renderedPanes.find(({ pane }) => pane.name === name)?.pane;
-      if (!target || target.disabled) return;
+    const setCurrentName = async (name: TabsPaneName | undefined, trigger = false) => {
       const oldName = currentName.value;
-      emit('tab-click', { ...target }, event);
-      if (name === oldName) return;
+      if (name === undefined || name === oldName) return;
       if (props.beforeLeave && props.beforeLeave !== allowLeave) {
         try {
-          if (await props.beforeLeave(name, oldName) === false) return;
+          const result = props.beforeLeave(name, oldName);
+          if ((result instanceof Promise ? await result : result) === false) return;
         } catch {
           return;
         }
       }
       internalActive.value = name;
       removeFocus();
-      emit('update:modelValue', name);
-      emit('tab-change', name);
+      if (trigger) {
+        emit('update:modelValue', name);
+        emit('tab-change', name);
+      }
+    };
+    watch(() => props.modelValue, (value) => { void setCurrentName(value); });
+
+    const setActive = async (name: TabsPaneName, event?: Event) => {
+      const target = renderedPanes.find(({ pane }) => pane.name === name)?.pane;
+      if (!target || target.disabled) return;
+      emit('tab-click', { ...target }, event);
+      await setCurrentName(name, true);
     };
 
     const handleRemove = (pane: TabsClickPane, event: Event) => {

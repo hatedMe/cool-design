@@ -326,6 +326,66 @@ describe('Tabs', () => {
     expect(order).toEqual(['click', 'click', 'click', 'update', 'change']);
   });
 
+  test.each([false, 'reject'] as const)('外部 modelValue 更新经过守卫，%s 时保留当前页', async (result) => {
+    const beforeLeave = vi.fn(() => result === 'reject' ? Promise.reject(new Error('blocked')) : false);
+    const wrapper = mount(Tabs, { props: {
+      modelValue: 'a', panes: [{ name: 'a', label: 'A' }, { name: 'b', label: 'B' }], beforeLeave
+    } });
+    await wrapper.setProps({ modelValue: 'b' });
+    await flushPromises();
+    expect(beforeLeave).toHaveBeenCalledWith('b', 'a');
+    expect(wrapper.get('[aria-selected="true"]').text()).toBe('A');
+    expect(wrapper.emitted('tab-click')).toBeUndefined();
+    expect(wrapper.emitted('tab-change')).toBeUndefined();
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  test('外部异步切换等待允许且父组件回写不重复执行守卫', async () => {
+    let allow!: (value: boolean) => void;
+    const beforeLeave = vi.fn(() => new Promise<boolean>((resolve) => { allow = resolve; }));
+    const wrapper = mount(Tabs, { props: {
+      modelValue: 'a', panes: [{ name: 'a', label: 'A' }, { name: 'b', label: 'B' }], beforeLeave
+    } });
+    await wrapper.setProps({ modelValue: 'b' });
+    expect(wrapper.get('[aria-selected="true"]').text()).toBe('A');
+    allow(true);
+    await flushPromises();
+    expect(wrapper.get('[aria-selected="true"]').text()).toBe('B');
+    expect(wrapper.emitted('tab-change')).toBeUndefined();
+    await wrapper.setProps({ beforeLeave: () => true });
+    await wrapper.get('[data-tabs-tab="a"]').trigger('click');
+    expect(wrapper.get('[aria-selected="true"]').text()).toBe('A');
+    await wrapper.setProps({ modelValue: 'a' });
+    expect(wrapper.emitted('tab-change')).toEqual([['a']]);
+    wrapper.unmount();
+  });
+
+  test.each([false, true])('真实父级同步回写时守卫只调用一次，异步允许 %s', async (asyncGuard) => {
+    const model = ref('a');
+    const instance = ref<InstanceType<typeof Tabs>>();
+    const observed: (string | number | undefined)[] = [];
+    const beforeLeave = vi.fn(() => asyncGuard ? Promise.resolve(true) : true);
+    const wrapper = mount({ render: () => h(Tabs, {
+      ref: instance, modelValue: model.value, beforeLeave,
+      panes: [{ name: 'a', label: 'A' }, { name: 'b', label: 'B' }],
+      'onUpdate:modelValue': (value: string | number) => {
+        observed.push(instance.value?.currentName);
+        model.value = String(value);
+      }
+    }) });
+    await wrapper.get('[data-tabs-tab="b"]').trigger('click');
+    await flushPromises();
+    const tabs = wrapper.getComponent(Tabs);
+    expect(beforeLeave).toHaveBeenCalledTimes(1);
+    expect(beforeLeave).toHaveBeenCalledWith('b', 'a');
+    expect(observed).toEqual(['b']);
+    expect(model.value).toBe('b');
+    expect(tabs.emitted('update:modelValue')).toEqual([['b']]);
+    expect(tabs.emitted('tab-change')).toEqual([['b']]);
+    wrapper.unmount();
+  });
+
   test('受控切换触发事件', async () => {
     const wrapper = mount(Tabs, {
       props: { modelValue: 'first', panes: [{ name: 'first', label: '一' }, { name: 'second', label: '二' }] }
@@ -336,8 +396,8 @@ describe('Tabs', () => {
     expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['second']);
     expect(wrapper.emitted('tab-click')?.[0]?.[0]).toMatchObject({ name: 'second' });
     expect(wrapper.emitted('tab-change')?.[0]).toEqual(['second']);
-    expect(items[0].attributes('aria-selected')).toBe('true');
-    expect(items[1].attributes('aria-selected')).toBe('false');
+    expect(items[0].attributes('aria-selected')).toBe('false');
+    expect(items[1].attributes('aria-selected')).toBe('true');
     await wrapper.setProps({ modelValue: 'second' });
     expect(items[1].attributes('aria-selected')).toBe('true');
     expect(wrapper.emitted('tab-change')).toHaveLength(1);

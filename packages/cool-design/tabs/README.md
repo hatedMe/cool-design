@@ -44,7 +44,7 @@ Tabs 在多个内容面板之间切换，支持卡片样式、位置、新增/�
 | `editable` | 是否可编辑（等同同时开启关闭与新增） | `boolean` | `false` |
 | `tab-position` | 位置 | `top` / `right` / `bottom` / `left` | `top` |
 | `stretch` | 页签是否拉伸撑满 | `boolean` | `false` |
-| `before-leave` | 切换前拦截 | `(activeName: TabsPaneName, oldActiveName: TabsPaneName) => boolean \| void \| Promise<boolean \| void>` | `() => true` |
+| `before-leave` | 点击及外部 `modelValue` 更新均经过此守卫，返回 `false` 或拒绝的 Promise 时保留当前页 | `(activeName: TabsPaneName, oldActiveName: TabsPaneName) => boolean \| void \| Promise<boolean \| void>` | `() => true` |
 
 ### Tabs 事件
 
@@ -72,7 +72,7 @@ Tabs 在多个内容面板之间切换，支持卡片样式、位置、新增/�
 | ---- | ---- | ---- |
 | `currentName` | 当前选中名称，可在计算属性和侦听器中读取 | `string \| number` |
 | `tabNavRef` | 挂载后的导航实例 | `TabNavInstance \| undefined` |
-| `setActive` | 请求切换到指定页签，受控时由外部更新 `modelValue` | `(name: TabsPaneName, event?: Event) => Promise<void>` |
+| `setActive` | 请求切换到指定页签，守卫允许后更新内部当前页并发出模型更新事件 | `(name: TabsPaneName, event?: Event) => Promise<void>` |
 
 ### TabNav 实例
 
