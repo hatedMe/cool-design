@@ -11,6 +11,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 import { h } from 'vue';
+import dayjs from 'dayjs';
 import { mount } from '@vue/test-utils';
 import { expect, test } from 'vitest';
 import DatePicker from '../date-picker';
@@ -220,6 +221,31 @@ test('DatePicker 月份年份类型使用对应默认格式', () => {
   const years = mount(DatePicker, { props: { showConfirm: false,modelValue: ['2026-01-01'], type: 'years' } });
   expect((months.find('input').element as HTMLInputElement).value).toContain('2026-11');
   expect((years.find('input').element as HTMLInputElement).value).toContain('2026');
+});
+
+test('DatePicker 弹出模式执行 onClick shortcut 并提供面板上下文', async () => {
+  let context: unknown;
+  const wrapper = mount(DatePicker, { props: {
+    teleported: false, shortcuts: [{ text: '自定义', onClick: (value: unknown) => { context = value; } }]
+  } });
+  await wrapper.get('input').trigger('click');
+  await wrapper.get('button[data-shortcut="自定义"]').trigger('click');
+  expect(context).toEqual(expect.objectContaining({ attrs: expect.any(Object), slots: expect.any(Object), emit: expect.any(Function) }));
+  wrapper.unmount();
+});
+
+test.each([false, true])('DatePicker shortcut 上下文 pick 提交 Dayjs，使用范围 %s', async (range) => {
+  const date = new Date(2026, 10, 4);
+  const end = new Date(2026, 10, 8);
+  const wrapper = mount(DatePicker, { props: {
+    type: range ? 'daterange' : 'date', teleported: false,
+    shortcuts: [{ text: '回调选择', onClick: ({ emit }) => emit('pick', range ? [dayjs(date), dayjs(end)] : dayjs(date)) }]
+  } });
+  await wrapper.get('input').trigger('click');
+  await wrapper.get('[data-shortcut="回调选择"]').trigger('click');
+  const value = wrapper.emitted('update:modelValue')?.at(-1)?.[0];
+  expect(value).toEqual(range ? [date, end] : date);
+  wrapper.unmount();
 });
 
 test('DatePicker shortcuts 选择快捷日期并提交', async () => {

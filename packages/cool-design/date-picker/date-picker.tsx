@@ -10,14 +10,14 @@ import { emitValue, formatDate, getPickerIds, getWeekStart, parseFormattedDate, 
 import DatePickerPanel, { type DatePanelType } from './date-picker-panel';
 import TimePickerPanel, { type TimeUnit } from './time-picker-panel';
 import { useFloating, useFloatingTheme, type Placement, type FloatingOptions } from '../../../src/utils/use-floating';
-import type { DatePickerPanelTimeRules } from '../date-picker-panel/date-picker-panel';
+import type { DatePickerPanelShortcut, DatePickerPanelTimeRules } from '../date-picker-panel/date-picker-panel';
 
 export type DatePickerType = DatePanelType | 'months' | 'years' | 'quarter' | 'quarters' | 'quarterrange' | 'datetime' | 'daterange' | 'datetimerange' | 'monthrange' | 'yearrange';
 type Model = DateValue | null | Array<DateValue | null>;
 type Shortcut = {
   text: string;
   value?: DateValue | DateValue[] | (() => DateValue | DateValue[]);
-  onClick?: (pick: (value: Date | Date[]) => void) => void;
+  onClick?: DatePickerPanelShortcut['onClick'];
 };
 
 const createDatePicker = (inline: boolean) => defineComponent({
@@ -253,7 +253,10 @@ const createDatePicker = (inline: boolean) => defineComponent({
       if (disabledOf() || props.readonly) return;
       const value = typeof shortcut.value === 'function' ? shortcut.value() : shortcut.value;
       if (value != null) applyShortcut(value);
-      else if (inline) shortcut.onClick?.(applyShortcut);
+      else shortcut.onClick?.({
+        attrs, slots,
+        emit: (_, selected) => applyShortcut(Array.isArray(selected) ? selected.map((date) => date.toDate()) : selected.toDate())
+      });
     };
     const confirm = () => {
       if (disabledOf() || props.readonly) return;

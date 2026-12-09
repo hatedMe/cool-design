@@ -119,12 +119,8 @@ export default defineComponent({
     const shortcuts = computed(() => props.shortcuts.map((shortcut) => ({
       text: shortcut.text,
       value: shortcut.value,
-      onClick: shortcut.onClick && ((pick: (value: Date | Date[]) => void) => {
-        shortcut.onClick?.({
-          attrs,
-          slots,
-          emit: (_, value) => pick(Array.isArray(value) ? value.map((date) => date.toDate()) : value.toDate())
-        });
+      onClick: shortcut.onClick && ((context: Parameters<NonNullable<DatePickerPanelShortcut['onClick']>>[0]) => {
+        shortcut.onClick?.({ ...context, attrs, slots });
       })
     })));
     return () => <DatePickerInline

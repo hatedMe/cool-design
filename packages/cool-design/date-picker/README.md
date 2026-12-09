@@ -70,7 +70,7 @@ DatePicker 用于选择日期、月份、年份、周、多个日期和日期范
 | editable            | 是否允许手动输入                                               | `boolean`                              | `true`         |
 | clearable           | 是否可清空                                                     | `boolean`                              | `true` |
 | size                | 尺寸                                                           | `string`                               | 继承 FormItem、Form 或 ConfigProvider   |
-| shortcuts           | 快捷选项                                                       | `Array<{ text: string; value: ... }>`  | —              |
+| shortcuts           | 快捷选项；弹出模式无 `value` 时调用 `onClick({ attrs, slots, emit })`，可通过 `emit('pick', dayjsValue)` 选择日期或日期数组 | `Array<{ text: string; value?: Date \| Date[] \| (() => Date \| Date[]); onClick?: Function }>` | — |
 | default-value | 无选中值时面板的初始日期 | `DateModelValue` | `null` |
 | default-time         | 选择日期时的初始时间                                           | `string` / `number` / `Date` / `Array<string \| number \| Date>` | — |
 | show-confirm        | 在日期时间和多选模式显示确认按钮；选择即更新绑定值，关闭时触发 change | `boolean`                              | `true` |
