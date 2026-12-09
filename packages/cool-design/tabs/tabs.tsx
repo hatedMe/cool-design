@@ -262,7 +262,9 @@ export default defineComponent({
       pane.closable ?? (props.closable || props.editable || false);
     const showAdd = computed(() => props.addable || props.editable);
 
+    let switchVersion = 0;
     const setCurrentName = async (name: TabsPaneName | undefined, trigger = false) => {
+      const version = ++switchVersion;
       const oldName = currentName.value;
       if (name === undefined || name === oldName) return;
       if (props.beforeLeave && props.beforeLeave !== allowLeave) {
@@ -273,6 +275,7 @@ export default defineComponent({
           return;
         }
       }
+      if (version !== switchVersion) return;
       internalActive.value = name;
       removeFocus();
       if (trigger) {

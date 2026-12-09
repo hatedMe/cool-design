@@ -461,6 +461,20 @@ describe('Tabs', () => {
     wrapper.unmount();
   });
 
+  test('外部切回当前页后旧异步守卫不能覆盖最新模型', async () => {
+    let allow!: (value: boolean) => void;
+    const wrapper = mount(Tabs, { props: {
+      modelValue: 'a', panes: [{ name: 'a', label: 'A' }, { name: 'b', label: 'B' }],
+      beforeLeave: () => new Promise<boolean>(resolve => { allow = resolve; })
+    } });
+    await wrapper.setProps({ modelValue: 'b' });
+    await wrapper.setProps({ modelValue: 'a' });
+    allow(true);
+    await flushPromises();
+    expect(wrapper.get('[aria-selected="true"]').text()).toBe('A');
+    wrapper.unmount();
+  });
+
   test('受控切换触发事件', async () => {
     const wrapper = mount(Tabs, {
       props: { modelValue: 'first', panes: [{ name: 'first', label: '一' }, { name: 'second', label: '二' }] }
