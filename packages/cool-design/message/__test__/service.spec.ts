@@ -8,6 +8,23 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+test.each([false, true])('appendTo 支持指定宿主并在关闭时清理，使用选择器 %s', (selector) => {
+  const target = document.createElement('section');
+  target.id = 'message-target';
+  document.body.appendChild(target);
+  const handle = ElMessage({ message: '局部消息', appendTo: selector ? '#message-target' : target, duration: 0 });
+  expect(target.querySelector('.i-message')?.textContent).toContain('局部消息');
+  handle.close();
+  expect(target.children).toHaveLength(0);
+  expect(target.isConnected).toBe(true);
+});
+
+test('appendTo 选择器未匹配时回退 body', () => {
+  const handle = ElMessage({ message: '回退消息', appendTo: '#missing-message-target', duration: 0 });
+  expect(document.body.querySelector('.i-message')?.textContent).toContain('回退消息');
+  handle.close();
+});
+
 test('字符串与选项创建消息并可关闭', () => {
   const a = ElMessage('你好');
   expect(document.body.textContent).toContain('你好');

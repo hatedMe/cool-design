@@ -14,6 +14,7 @@ export interface MessageOptions {
   offset?: number;
   zIndex?: number;
   placement?: MessagePlacement;
+  appendTo?: string | HTMLElement;
   dangerouslyUseHTMLString?: boolean;
   center?: boolean;
   plain?: boolean;
@@ -85,8 +86,9 @@ function messageFn(input: string | MessageOptions, context: AppContext | null, t
       [...closers].filter((entry) => entry.context === context && entry.placement === placement).length >= defaults.max) {
     return { close: () => {} };
   }
+  const target = typeof opts.appendTo === 'string' ? document.querySelector(opts.appendTo) : opts.appendTo;
   const container = document.createElement('div');
-  document.body.appendChild(container);
+  (target ?? document.body).appendChild(container);
   const reposition = () => positionServices(
     [...closers].filter((entry) => entry.placement === placement),
     placement.startsWith('top') ? 'top' : 'bottom',

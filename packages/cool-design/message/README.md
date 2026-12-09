@@ -87,6 +87,7 @@ ElMessage('你好', getCurrentInstance()?.appContext ?? null);
 | `duration` | 自动关闭毫秒数，`0` 不自动关闭 | `number` | `3000` |
 | `show-close` / `showClose` | 是否显示关闭按钮 | `boolean` | `false` |
 | `offset` | 距边缘像素 | `number` | `20` |
+| `appendTo` | 消息挂载的元素或选择器，选择器未匹配时回退到 `document.body` | `string \| HTMLElement` | `document.body` |
 | `zIndex` | 单条服务浮层层级 | `number` | 按应用层级递增 |
 | `placement` | 位置：`top` / `bottom` | `MessagePlacement` | `top` |
 | `dangerouslyUseHTMLString` | 是否解析 HTML | `boolean` | `false` |
