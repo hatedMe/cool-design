@@ -355,7 +355,7 @@ export default defineComponent({
     };
     const clear = () => {
       if (isDisabled()) return;
-      update(props.multiple ? [] : clearedValue(), false);
+      update(props.multiple ? selectedRecords.value.filter((record) => record.disabled).map((record) => record.value) : clearedValue(), false);
       emit('clear');
       const target = input.value ?? root.value?.querySelector<HTMLElement>('[role="combobox"]');
       target?.focus();

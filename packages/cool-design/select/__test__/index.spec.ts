@@ -307,6 +307,20 @@ test('Select 支持远程选项和数字值', async () => {
   expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([1]);
 });
 
+test.each([false, true])('Select 多选清空保留禁用选中项，使用禁用分组 %s', async (grouped) => {
+  const options = grouped
+    ? [{ label: '禁用组', disabled: true, options: [{ value: 'locked', label: '固定项' }] }, { value: 'normal', label: '普通项' }]
+    : [{ value: 'locked', label: '固定项', disabled: true }, { value: 'normal', label: '普通项' }];
+  const wrapper = mount(Select, { props: {
+    modelValue: ['locked', 'normal'], multiple: true, clearable: true, options
+  } });
+  await wrapper.get('button[aria-label="清空"]').trigger('click');
+  expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([['locked']]);
+  expect(wrapper.emitted('change')?.at(-1)).toEqual([['locked']]);
+  expect(wrapper.emitted('clear')).toHaveLength(1);
+  wrapper.unmount();
+});
+
 test('Select 多选清空后使用空数组并触发 clear', async () => {
   const wrapper = mount(Select, {
     props: { modelValue: ['a'], multiple: true, clearable: true },

@@ -49,7 +49,7 @@
 | value-key | 对象值的唯一标识字段 | `string` | `value` |
 | placeholder | 未选择时的提示 | `string` | `请选择` |
 | aria-label | 默认选择控件的无障碍名称，JS 属性名为 `ariaLabel`，严格类型检查的模板可写成 `<Select :ariaLabel="name" />`。命名依次使用显式 `aria-labelledby`、非空 `aria-label` 或 FormItem 标签 | `string` | — |
-| clearable | 显示清空按钮 | `boolean` | `false` |
+| clearable | 显示清空按钮，多选清空时保留已选的禁用选项（包括禁用分组中的选项） | `boolean` | `false` |
 | disabled | 禁用选择器 | `boolean` | `false` |
 | size | 尺寸：`small` / `default` / `large` | `string` | 继承 FormItem、Form 或 ConfigProvider |
 | multiple | 是否多选 | `boolean` | `false` |
