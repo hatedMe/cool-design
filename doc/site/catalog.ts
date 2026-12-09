@@ -379,7 +379,7 @@ export const pages: Page[] = [
     title: 'MenuItem 菜单项',
     group: '导航组件',
     markdown:
-      '# MenuItem 菜单项\n\n### 介绍\n\nMenu 的子组件，声明单个菜单项。\n\n## 用法\n\n在 `Menu` 中声明菜单项，`index` 为唯一标识：\n\n```vue\n<Menu>\n  <MenuItem index="home">首页</MenuItem>\n</Menu>\n```\n\n## API\n\n### Attributes\n\n| 参数 | 说明 | 类型 | 默认值 |\n| ---- | ---- | ---- | ------ |\n| `index` | 唯一索引 | `string` | — |\n| `disabled` | 是否禁用 | `boolean` | `false` |\n| `route` | 路由透传值 | `string \\| Record` | — |\n| `to` | 链接透传值 | `string \\| Record` | — |\n\n### Slot\n\n| 名称 | 说明 |\n| ---- | ---- |\n| `default` | 菜单项内容 |\n',
+      '# MenuItem 菜单项\n\n### 介绍\n\nMenu 的子组件，声明单个菜单项。完整属性、事件与插槽统一参考 [Menu 的 MenuItem API](#/components/menu)。鼠标点击通过 `click` 事件传出 `MouseEvent`；`title` 插槽作为默认插槽的回退内容。\n\n## 用法\n\n在 `Menu` 中声明菜单项，`index` 为唯一标识：\n\n```vue\n<Menu>\n  <MenuItem index="home">首页</MenuItem>\n</Menu>\n```\n\n## API\n\n### Attributes\n\n| 参数 | 说明 | 类型 | 默认值 |\n| ---- | ---- | ---- | ------ |\n| `index` | 唯一索引 | `string` | — |\n| `disabled` | 是否禁用 | `boolean` | `false` |\n| `route` | 路由透传值 | `string \\| Record` | — |\n| `to` | 链接透传值 | `string \\| Record` | — |\n\n### Slot\n\n| 名称 | 说明 |\n| ---- | ---- |\n| `default` | 菜单项内容 |\n',
     demos: [
       demo(
         '../../packages/cool-design/menu/demo/element.vue',
