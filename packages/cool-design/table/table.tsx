@@ -448,7 +448,20 @@ export default defineComponent({
       });
       return map;
     });
-    const selectedRows = () => allNodes.value.filter((n) => selected.value.includes(n.key)).map((n) => n.row);
+    const reservedRows = new Map<string | number, object>();
+    const selectedRows = () => {
+      const current = allNodes.value.filter((n) => selected.value.includes(n.key));
+      if (!shouldReserveSelection()) {
+        reservedRows.clear();
+        return current.map((n) => n.row);
+      }
+      for (const k of reservedRows.keys()) if (!selected.value.includes(k)) reservedRows.delete(k);
+      for (const node of current) reservedRows.set(node.key, node.row);
+      return selected.value.flatMap((k) => {
+        const row = reservedRows.get(k);
+        return row ? [row] : [];
+      });
+    };
     const halfKeys = computed(() => {
       const half = new Set<string | number>();
       if (!cascadeActive.value) return half;
@@ -501,10 +514,16 @@ export default defineComponent({
     };
     const shouldReserveSelection = () =>
       props.reserveSelection || selectionColumns.value.some((c) => c.reserveSelection === true);
+    watch(allNodes, () => {
+      if (shouldReserveSelection()) selectedRows();
+    }, { flush: 'sync' });
     watch(
       () => props.data,
       () => {
-        if (shouldReserveSelection()) return;
+        if (shouldReserveSelection()) {
+          selectedRows();
+          return;
+        }
         const valid = new Set(allNodes.value.map((n) => n.key));
         const remaining = selected.value.filter((id) => valid.has(id));
         if (remaining.length !== selected.value.length) {

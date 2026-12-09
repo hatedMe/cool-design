@@ -665,6 +665,53 @@ test('expandRowKeys 受控展开', async () => {
   expect(w.find('.i-table__expanded-row p').text()).toBe('详情-乙');
 });
 
+test.each([true, false])('跨页保留完整选中对象并同步同 key 新记录，使用表级配置 %s', async (tableLevel) => {
+  const first = { id: 1, name: '甲' };
+  const second = { id: 2, name: '乙' };
+  const wrapper = mount(Table, { props: {
+    rowKey: 'id', data: [first],
+    reserveSelection: tableLevel,
+    columns: [{ type: 'selection', reserveSelection: !tableLevel }, { prop: 'name', label: '姓名' }]
+  } });
+  const table = vmOf(wrapper);
+  table.toggleRowSelection(first, true);
+  await wrapper.setProps({ data: [second] });
+  expect(table.getSelectionRows()).toEqual([first]);
+  table.toggleRowSelection(second, true);
+  expect(wrapper.emitted('selection-change')?.at(-1)).toEqual([[first, second]]);
+  const replacement = { id: 1, name: '更新后的甲' };
+  await wrapper.setProps({ data: [replacement] });
+  expect(table.getSelectionRows()).toEqual([replacement, second]);
+  table.toggleRowSelection(second, false);
+  expect(table.getSelectionRows()).toEqual([replacement]);
+  table.clearSelection();
+  expect(table.getSelectionRows()).toEqual([]);
+  await wrapper.setProps({ data: [first, second] });
+  expect(table.getSelectionRows()).toEqual([]);
+  wrapper.unmount();
+});
+
+test.each([false, true])('跨页缓存保留同 key 最新子节点，使用懒加载更新 %s', async (lazyUpdate) => {
+  const child = { id: 2, name: '旧子节点' };
+  const rows = reactive<Array<{ id: number; name: string; children?: typeof child[] }>>([
+    { id: 1, name: '父节点', ...(lazyUpdate ? {} : { children: [child] }) }
+  ]);
+  const wrapper = mount(Table, { props: {
+    rowKey: 'id', data: rows, reserveSelection: true,
+    columns: [{ type: 'selection' }], treeProps: { checkStrictly: true }
+  } });
+  const table = vmOf(wrapper);
+  if (lazyUpdate) table.updateKeyChildren(1, [child]);
+  table.toggleRowSelection(child, true);
+  const replacement = { id: 2, name: '新子节点' };
+  if (lazyUpdate) table.updateKeyChildren(1, [replacement]);
+  else rows[0].children!.splice(0, 1, replacement);
+  await nextTick();
+  await wrapper.setProps({ data: [{ id: 3, name: '下一页' }] });
+  expect(table.getSelectionRows()).toEqual([replacement]);
+  wrapper.unmount();
+});
+
 test('reserveSelection 在替换数据时保留选择', async () => {
   const row1 = { id: 1, name: '甲' };
   const row2 = { id: 2, name: '乙' };
