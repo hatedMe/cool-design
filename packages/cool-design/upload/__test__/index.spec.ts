@@ -87,6 +87,23 @@ test('同名文件混合克隆与复用回写时预留复用对象身份', async
   wrapper.unmount();
 });
 
+test('自动 UID 避让显式标识，包括同步列表与新选文件', async () => {
+  const start = mount(Upload, { props: { fileList: [{ name: 'probe.txt' }] } });
+  const next = Number(start.get('li').attributes('data-uid')) + 1;
+  start.unmount();
+  const wrapper = mount(Upload, { props: {
+    fileList: [{ uid: next, name: 'existing.txt' }, { name: 'generated.txt' }], autoUpload: false
+  } });
+  expect(new Set(wrapper.findAll('li').map(item => item.attributes('data-uid'))).size).toBe(2);
+  const reserved = Number(wrapper.findAll('li')[1].attributes('data-uid')) + 1;
+  await wrapper.setProps({ fileList: [{ uid: reserved, name: 'existing.txt' }] });
+  await select(wrapper, [new File(['new'], 'new.txt')]);
+  expect(new Set(wrapper.findAll('li').map(item => item.attributes('data-uid'))).size).toBe(2);
+  await wrapper.get('li button').trigger('click');
+  expect(wrapper.findAll('li')).toHaveLength(1);
+  wrapper.unmount();
+});
+
 test('同批自动上传分别等待守卫，后选文件可先完成', async () => {
   let rejectFirst!: (value: boolean) => void;
   const beforeUpload = vi.fn((file: UploadRawFile) => file.name === 'A' ? new Promise<boolean>((done) => { rejectFirst = done; }) : true);

@@ -60,9 +60,14 @@ type UploadChangeHandler = (file: UploadFile, files: UploadFiles) => void | Prom
 type UploadExceedHandler = (files: UploadRawFile[], fileList: UploadUserFile[]) => void | Promise<boolean | void>;
 let uid = 0;
 
-const createUploadFile = (raw: File | UploadRawFile): UploadFile => {
+const nextUploadUid = (occupied: ReadonlySet<number>): number => {
+  do { uid++; } while (occupied.has(uid));
+  return uid;
+};
+
+const createUploadFile = (raw: File | UploadRawFile, occupied: ReadonlySet<number>): UploadFile => {
   const file = raw as UploadRawFile;
-  file.uid = ++uid;
+  file.uid = nextUploadUid(occupied);
   return { name: raw.name, uid: file.uid, status: 'ready', size: raw.size, raw: file };
 };
 
@@ -128,6 +133,7 @@ export default defineComponent({
       const nextList = currentList();
       const occurrences = new Map<string, number>();
       const usedUids = new Set<number>();
+      const explicitUids = new Set(nextList.flatMap(file => file.uid === undefined ? [] : [file.uid]));
       const reservedUids = new Set(nextList.map(file => file.uid ?? generatedUids.get(file)).filter((value): value is number => value !== undefined));
       const normalized = nextList.map((file) => {
         const source = file as object;
@@ -138,8 +144,8 @@ export default defineComponent({
         const active = files.value.length === 1 && nextList.length === 1 && files.value[0].size === file.size ? files.value[0] : files.value.find((item) => !usedUids.has(item.uid) && !reservedUids.has(item.uid) && item.name === file.name && item.raw === file.raw);
         const cachedUid = generatedKeys.get(stableKey);
         const objectUid = generatedUids.get(source);
-        const stableUid = file.uid ?? (objectUid !== undefined && !usedUids.has(objectUid) ? objectUid : undefined) ?? active?.uid ??
-          (cachedUid !== undefined && !usedUids.has(cachedUid) && !reservedUids.has(cachedUid) ? cachedUid : ++uid);
+        const stableUid = file.uid ?? (objectUid !== undefined && !usedUids.has(objectUid) && !explicitUids.has(objectUid) ? objectUid : undefined) ?? active?.uid ??
+          (cachedUid !== undefined && !usedUids.has(cachedUid) && !reservedUids.has(cachedUid) ? cachedUid : nextUploadUid(new Set([...reservedUids, ...usedUids, ...files.value.map(item => item.uid)])));
         usedUids.add(stableUid);
         generatedUids.set(source, stableUid);
         generatedKeys.set(stableKey, stableUid);
@@ -369,7 +375,7 @@ export default defineComponent({
       }
       if (!props.multiple && incoming.length > 1) incoming = incoming.slice(0, 1);
       await Promise.all(incoming.map((raw) => {
-        files.value.push(createUploadFile(raw));
+        files.value.push(createUploadFile(raw, new Set(files.value.map(file => file.uid))));
         const file = files.value[files.value.length - 1];
         change(file);
         if (autoUpload) return upload(file);
