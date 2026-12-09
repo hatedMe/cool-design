@@ -113,6 +113,7 @@ export default defineComponent({
     const updateBy = (amount: number) => {
       if (isDisabled() || props.readonly) return;
       const base = currentValue.value ?? 0;
+      if (currentValue.value !== null && ((amount > 0 && base >= props.max) || (amount < 0 && base <= props.min))) return;
       const value = normalize(round(base + amount, precision.value));
       emitValue(value);
       emit('input', value);

@@ -31,6 +31,29 @@ describe('InputNumber', () => {
     wrapper.unmount();
   });
 
+  test.each([
+    { value: 10, key: 'ArrowUp' },
+    { value: 0, key: 'ArrowDown' }
+  ])('边界 $value 的 $key 不重复发送 input 或模型更新', async ({ value, key }) => {
+    const wrapper = mount(InputNumber, { props: { modelValue: value, min: 0, max: 10 } });
+    await wrapper.get('input').trigger('keydown', { key });
+    await wrapper.get('input').trigger('keydown', { key });
+    expect(wrapper.emitted('input')).toBeUndefined();
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  test.each([
+    { min: 0, max: 10, key: 'ArrowDown' },
+    { min: -10, max: 0, key: 'ArrowUp' }
+  ])('空值在 $key 时仍可初始化到零边界', async ({ min, max, key }) => {
+    const wrapper = mount(InputNumber, { props: { modelValue: null, min, max } });
+    await wrapper.get('input').trigger('keydown', { key });
+    expect(wrapper.emitted('input')).toEqual([[0]]);
+    expect(wrapper.emitted('update:modelValue')).toEqual([[0]]);
+    wrapper.unmount();
+  });
+
   test('align 控制输入文字对齐并支持动态更新', async () => {
     const wrapper = mount(InputNumber);
     expect(wrapper.get('input').element.style.textAlign).toBe('center');
