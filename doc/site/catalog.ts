@@ -509,7 +509,7 @@ export const pages: Page[] = [
     title: 'DropdownItem 下拉项',
     group: '导航组件',
     markdown:
-      '# DropdownItem 下拉项\n\n### 介绍\n\nDropdown 的子组件，声明单个操作项。\n\n## 用法\n\n在 `DropdownMenu` 中声明操作项，`command` 随 `command` 事件抛出：\n\n```vue\n<DropdownMenu>\n  <DropdownItem command="edit">编辑</DropdownItem>\n</DropdownMenu>\n```\n\n## API\n\n### Attributes\n\n| 参数 | 说明 | 类型 | 默认值 |\n| ---- | ---- | ---- | ------ |\n| `command` | 命令值 | `string \\| number \\| object` | `\'\'` |\n| `disabled` | 是否禁用 | `boolean` | `false` |\n| `divided` | 是否显示分隔线 | `boolean` | `false` |\n| `icon` | 图标 | `string` | `\'\'` |\n\n### Slot\n\n| 名称 | 说明 |\n| ---- | ---- |\n| `default` | 菜单项内容 |\n| `icon` | 自定义图标 |\n',
+      '# DropdownItem 下拉项\n\n### 介绍\n\nDropdown 的子组件，声明单个操作项。完整 API 统一参考 [Dropdown 的 DropdownItem API](#/components/dropdown)。可用菜单项通过 `click` 事件传出 `MouseEvent | KeyboardEvent`，先于父组件的 `command` 事件。\n\n## 用法\n\n在 `DropdownMenu` 中声明操作项，`command` 随 `command` 事件抛出：\n\n```vue\n<DropdownMenu>\n  <DropdownItem command="edit">编辑</DropdownItem>\n</DropdownMenu>\n```\n\n## API\n\n### Attributes\n\n| 参数 | 说明 | 类型 | 默认值 |\n| ---- | ---- | ---- | ------ |\n| `command` | 命令值 | `string \\| number \\| object` | `\'\'` |\n| `disabled` | 是否禁用 | `boolean` | `false` |\n| `divided` | 是否显示分隔线 | `boolean` | `false` |\n| `icon` | 图标 | `string \\| Component` | `\'\'` |\n\n### Slot\n\n| 名称 | 说明 |\n| ---- | ---- |\n| `default` | 菜单项内容 |\n| `icon` | 自定义图标 |\n',
     demos: [
       demo(
         '../../packages/cool-design/dropdown/demo/element.vue',
