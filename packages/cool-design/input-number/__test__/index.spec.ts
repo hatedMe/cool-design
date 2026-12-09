@@ -70,6 +70,29 @@ describe('InputNumber', () => {
     wrapper.unmount();
   });
 
+  test('百分比 parser 不重复解析聚焦和步进产生的内部草稿', async () => {
+    const value = ref<number | null>(0.5);
+    const wrapper = mount({ render: () => h(InputNumber, {
+      modelValue: value.value, step: 0.1, precision: 3,
+      formatter: (number: number | null) => `${(number ?? 0) * 100}%`,
+      parser: (text: string) => Number.parseFloat(text) / 100,
+      'onUpdate:modelValue': (next: number | null) => { value.value = next; }
+    }) });
+    const input = wrapper.get('input');
+    await input.trigger('focus');
+    await input.trigger('blur');
+    expect(value.value).toBe(0.5);
+    await input.trigger('focus');
+    await input.trigger('keydown', { key: 'ArrowUp' });
+    await input.trigger('blur');
+    expect(value.value).toBe(0.6);
+    await input.trigger('focus');
+    await input.setValue('75%');
+    await input.trigger('blur');
+    expect(value.value).toBe(0.75);
+    wrapper.unmount();
+  });
+
   test('align 控制输入文字对齐并支持动态更新', async () => {
     const wrapper = mount(InputNumber);
     expect(wrapper.get('input').element.style.textAlign).toBe('center');

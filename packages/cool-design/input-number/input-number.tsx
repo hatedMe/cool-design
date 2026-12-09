@@ -63,6 +63,7 @@ export default defineComponent({
     const input = ref<HTMLInputElement>();
     const editing = ref(false);
     const draft = ref('');
+    let userDraft = false;
     const isStrict = computed(() => props.stepStrictly || props.strictly);
     const sourceValue = computed(() => (props.value !== undefined ? props.value : props.modelValue));
     const currentValue = ref(sourceValue.value);
@@ -116,6 +117,7 @@ export default defineComponent({
       if (currentValue.value !== null && ((amount > 0 && base >= props.max) || (amount < 0 && base <= props.min))) return;
       const value = normalize(round(base + amount, precision.value));
       draft.value = String(value);
+      userDraft = false;
       emitValue(value);
       emit('input', value);
     };
@@ -133,6 +135,7 @@ export default defineComponent({
         return;
       }
       draft.value = text;
+      userDraft = true;
       const value = parse(text);
       emit('input', value);
       if (value !== null) emit('update:modelValue', normalize(value));
@@ -141,7 +144,7 @@ export default defineComponent({
     const handleBlur = (event: FocusEvent) => {
       editing.value = false;
       if (!isDisabled() && !props.readonly) {
-        const value = parse(draft.value);
+        const value = userDraft ? parse(draft.value) : draft.value.trim() === '' ? null : Number(draft.value);
         if (value === null) {
           if (draft.value.trim() === '') clearValue();
         } else {
@@ -179,6 +182,7 @@ export default defineComponent({
           type='text'
           onFocus={(event) => {
             editing.value = true;
+            userDraft = false;
             draft.value = currentValue.value == null ? '' : String(currentValue.value);
             emit('focus', event);
           }}
