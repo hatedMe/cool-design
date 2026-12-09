@@ -58,6 +58,21 @@ test('同名无 uid 文件克隆回写后仍保持独立身份，删除只移除
   wrapper.unmount();
 });
 
+test('已有文件回写最新元数据后插槽和预览使用新值', async () => {
+  const preview = vi.fn();
+  const initial: UploadUserFile = { uid: 42, name: 'a.txt', status: 'success', response: { id: 1 }, size: 1, percentage: 10 };
+  const wrapper = mount(Upload, { props: { fileList: [initial], onPreview: preview }, slots: {
+    file: ({ file }: { file: UploadFile }) => h('button', { onClick: () => preview(file) }, JSON.stringify([file.response, file.size, file.percentage]))
+  } });
+  await wrapper.setProps({ fileList: [{ ...initial, response: { id: 2 }, size: 2, percentage: 100 }] });
+  expect(wrapper.get('li').text()).toBe('[{"id":2},2,100]');
+  await wrapper.get('li button').trigger('click');
+  expect(preview.mock.calls[0][0]).toMatchObject({ response: { id: 2 }, size: 2, percentage: 100 });
+  await wrapper.setProps({ fileList: [{ uid: 42, name: 'a.txt', status: 'success' }] });
+  expect(wrapper.get('li').text()).toBe('[null,null,null]');
+  wrapper.unmount();
+});
+
 test('同批自动上传分别等待守卫，后选文件可先完成', async () => {
   let rejectFirst!: (value: boolean) => void;
   const beforeUpload = vi.fn((file: UploadRawFile) => file.name === 'A' ? new Promise<boolean>((done) => { rejectFirst = done; }) : true);

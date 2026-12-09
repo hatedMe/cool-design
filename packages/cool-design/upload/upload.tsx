@@ -159,7 +159,6 @@ export default defineComponent({
             if (!('url' in file)) delete active.url;
             return Object.assign(active, { ...file, status: active.status, percentage: active.percentage, response: active.response });
           }
-          if (active.name === file.name && active.status === file.status && active.url === file.url) return active;
         }
         return file;
       });
