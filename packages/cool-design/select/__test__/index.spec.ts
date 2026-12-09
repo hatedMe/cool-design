@@ -1,5 +1,5 @@
 import '../../config-provider/__test__/with-zh-cn';
-import { h, nextTick } from 'vue';
+import { h, nextTick, toRaw } from 'vue';
 import { DOMWrapper, mount } from '@vue/test-utils';
 import { expect, test, vi, beforeEach } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
@@ -318,6 +318,19 @@ test.each([false, true])('Select 多选清空保留禁用选中项，使用禁�
   expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([['locked']]);
   expect(wrapper.emitted('change')?.at(-1)).toEqual([['locked']]);
   expect(wrapper.emitted('clear')).toHaveLength(1);
+  wrapper.unmount();
+});
+
+test('多选清空保留模型中的原始禁用对象及业务字段', async () => {
+  const selected = { id: 1, extra: '业务数据' };
+  const wrapper = mount(Select, { props: {
+    modelValue: [selected, { id: 2 }], valueKey: 'id', multiple: true, clearable: true,
+    options: [{ value: { id: 1 }, label: '固定项', disabled: true }, { value: { id: 2 }, label: '普通项' }]
+  } });
+  await wrapper.get('button[aria-label="清空"]').trigger('click');
+  const values = wrapper.emitted('update:modelValue')?.at(-1)?.[0] as unknown[];
+  expect(values).toEqual([{ id: 1, extra: '业务数据' }]);
+  expect(toRaw(values[0])).toBe(selected);
   wrapper.unmount();
 });
 
