@@ -231,15 +231,7 @@ export default defineComponent({
       }
     };
 
-    const isEffectivelyDisabled = (node: InnerNode): boolean => {
-      if (props.disabled) return true;
-      let cursor: InnerNode | null = node;
-      while (cursor) {
-        if (cursor.disabled) return true;
-        cursor = cursor.parent;
-      }
-      return false;
-    };
+    const isEffectivelyDisabled = (node: InnerNode): boolean => props.disabled || node.disabled;
 
     const isDescendantOf = (ancestor: InnerNode, node: InnerNode | null): boolean => {
       let cursor = node?.parent ?? null;
@@ -318,6 +310,7 @@ export default defineComponent({
     const recalcUp = (node: InnerNode | null, changed: InnerNode[]): void => {
       let cursor = node;
       while (cursor) {
+        if (isEffectivelyDisabled(cursor)) break;
         const enabled = cursor.children.filter((child) => !isEffectivelyDisabled(child));
         if (enabled.length > 0) {
           const checkedCount = enabled.filter((child) => child.checked).length;
@@ -700,11 +693,11 @@ export default defineComponent({
 
     const handleNodeClick = (node: InnerNode, event: MouseEvent): void => {
       emit('node-click', node.data, node, proxy, event);
-      if (props.disabled || isEffectivelyDisabled(node)) {
+      if (props.disabled) {
         if (props.expandOnClickNode && !node.isLeaf) toggleExpand(node);
         return;
       }
-      if (props.showCheckbox && (props.checkOnClickNode || (props.checkOnClickLeaf && node.isLeaf))) {
+      if (!node.disabled && props.showCheckbox && (props.checkOnClickNode || (props.checkOnClickLeaf && node.isLeaf))) {
         applyChecked(node, !node.checked, undefined, true);
       }
       if (props.expandOnClickNode && !node.isLeaf) toggleExpand(node);

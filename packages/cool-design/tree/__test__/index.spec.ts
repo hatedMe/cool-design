@@ -194,6 +194,21 @@ describe('Tree', () => {
     expect(exposed.getHalfCheckedKeys()).toEqual([1]);
   });
 
+  test('禁用父节点不禁用后代复选框，禁用节点仍可设为当前节点', async () => {
+    const parent = { id: 1, label: '禁用父节点', disabled: true, children: [{ id: 2, label: '可选子节点' }] };
+    const wrapper = mount(Tree, { props: {
+      data: [parent], nodeKey: 'id', showCheckbox: true, defaultExpandAll: true, highlightCurrent: true
+    } });
+    expect(checkboxes(wrapper)[0].attributes('disabled')).toBeDefined();
+    expect(checkboxes(wrapper)[1].attributes('disabled')).toBeUndefined();
+    await checkboxes(wrapper)[1].setValue(true);
+    expect(exposedOf(wrapper).getCheckedKeys()).toEqual([2]);
+    expect(exposedOf(wrapper).getHalfCheckedKeys()).toEqual([]);
+    await contents(wrapper)[0].trigger('click');
+    expect(exposedOf(wrapper).getCurrentKey()).toBe(1);
+    wrapper.unmount();
+  });
+
   test('禁用节点不可勾选', async () => {
     const data = [{ id: 1, label: '父', children: [{ id: 2, label: '禁', disabled: true }] }];
     const wrapper = mount(Tree, { props: { data, nodeKey: 'id', showCheckbox: true, defaultExpandAll: true } });

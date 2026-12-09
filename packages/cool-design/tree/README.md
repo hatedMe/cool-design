@@ -10,7 +10,7 @@ Tree 用于展示层级数据，支持展开收起、单选高亮、复选框级
 <Tree :data="data" node-key="id" default-expand-all @node-click="handleClick" />
 ```
 
-`data` 为层级数组，每一项默认使用 `label` 显示文本、`children` 表示子节点、`disabled` 禁用节点，可通过 `props` 映射自定义字段。
+`data` 为层级数组，每一项默认使用 `label` 显示文本、`children` 表示子节点、`disabled` 禁用当前节点的勾选，可通过 `props` 映射自定义字段。节点禁用不继承给后代，也不阻止点击设置当前节点；组件级 `disabled` 仍禁用勾选和当前节点切换。
 
 ## 复选框与级联
 
