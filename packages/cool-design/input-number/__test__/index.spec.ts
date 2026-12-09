@@ -54,6 +54,22 @@ describe('InputNumber', () => {
     wrapper.unmount();
   });
 
+  test('真实 v-model 聚焦后方向键提交不被失焦旧草稿覆盖', async () => {
+    const value = ref<number | null>(2);
+    const wrapper = mount({ render: () => h(InputNumber, {
+      modelValue: value.value, 'onUpdate:modelValue': (next: number | null) => { value.value = next; }
+    }) });
+    const input = wrapper.get('input');
+    await input.trigger('focus');
+    await input.trigger('keydown', { key: 'ArrowUp' });
+    expect(value.value).toBe(3);
+    expect(input.element.value).toBe('3');
+    await input.trigger('blur');
+    expect(value.value).toBe(3);
+    expect(wrapper.getComponent(InputNumber).emitted('change')).toEqual([[3, 2]]);
+    wrapper.unmount();
+  });
+
   test('align 控制输入文字对齐并支持动态更新', async () => {
     const wrapper = mount(InputNumber);
     expect(wrapper.get('input').element.style.textAlign).toBe('center');
