@@ -395,7 +395,7 @@ export const pages: Page[] = [
     title: 'SubMenu 子菜单',
     group: '导航组件',
     markdown:
-      '# SubMenu 子菜单\n\n### 介绍\n\nMenu 的子组件，声明可展开的子菜单。\n\n## 用法\n\n在 `Menu` 中嵌套声明子菜单，`title` 插槽为分组标题：\n\n```vue\n<Menu>\n  <SubMenu>\n    <template #title>分组</template>\n    <MenuItem index="a">选项 A</MenuItem>\n  </SubMenu>\n</Menu>\n```\n\n## API\n\n### Attributes\n\n| 参数 | 说明 | 类型 | 默认值 |\n| ---- | ---- | ---- | ------ |\n| `index` | 唯一索引 | `string` | — |\n| `disabled` | 是否禁用 | `boolean` | `false` |\n\n### Slot\n\n| 名称 | 说明 |\n| ---- | ---- |\n| `title` | 子菜单标题 |\n| `default` | 子菜单项 |\n',
+      '# SubMenu 子菜单\n\n### 介绍\n\nMenu 的子组件，声明可展开的子菜单。属性、插槽和实例 API 统一参考 [Menu 的 SubMenu API](#/components/menu)，包括浮层样式、间距、延时、传送和展开折叠图标。\n\n## 用法\n\n在 `Menu` 中嵌套声明子菜单，`index` 为必填唯一索引，`title` 插槽为分组标题：\n\n```vue\n<Menu>\n  <SubMenu index="group">\n    <template #title>分组</template>\n    <MenuItem index="a">选项 A</MenuItem>\n  </SubMenu>\n</Menu>\n```\n\n## API\n\n### Attributes\n\n| 参数 | 说明 | 类型 | 默认值 |\n| ---- | ---- | ---- | ------ |\n| `index` | 唯一索引 | `string` | — |\n| `disabled` | 是否禁用 | `boolean` | `false` |\n\n### Slot\n\n| 名称 | 说明 |\n| ---- | ---- |\n| `title` | 子菜单标题 |\n| `default` | 子菜单项 |\n',
     demos: [
       demo(
         '../../packages/cool-design/menu/demo/element.vue',
