@@ -245,7 +245,15 @@ export default defineComponent({
       void scrollToActiveTab();
     });
     onUpdated(updateNav);
-    const syncPaneContexts = () => { paneContexts.value = renderedPanes; };
+    const syncPaneContexts = () => {
+      const previous = paneContexts.value;
+      if (previous.length === renderedPanes.length && renderedPanes.every(({ key, pane }, index) => {
+        const old = previous[index];
+        return old.key === key && old.pane.name === pane.name && old.pane.label === pane.label &&
+          old.pane.disabled === pane.disabled && old.pane.closable === pane.closable && old.pane.lazy === pane.lazy;
+      })) return;
+      paneContexts.value = renderedPanes;
+    };
     onMounted(syncPaneContexts);
     onUpdated(syncPaneContexts);
     onBeforeUnmount(() => navObserver?.disconnect());
@@ -278,7 +286,11 @@ export default defineComponent({
       const target = renderedPanes.find(({ pane }) => pane.name === name)?.pane;
       if (!target || target.disabled) return;
       const key = renderedPanes.find(({ pane }) => pane === target)!.key;
-      const latest = () => paneContexts.value.find((item) => item.key === key)?.pane ?? target;
+      const latest = () => {
+        // 语义变化由响应式快照通知，插槽引用始终读取最近渲染。
+        void paneContexts.value;
+        return renderedPanes.find((item) => item.key === key)?.pane ?? target;
+      };
       emit('tab-click', {
         ...target,
         get props() { return latest(); },

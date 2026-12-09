@@ -443,6 +443,24 @@ describe('Tabs', () => {
     wrapper.unmount();
   });
 
+  test('父级渲染点击上下文和内联 panes 时不会递归更新', async () => {
+    const selected = ref<{ props: { label: string } }>();
+    let renders = 0;
+    const wrapper = mount({ render: () => {
+      renders++;
+      return h('div', [
+        h('output', selected.value?.props.label),
+        h(Tabs, { panes: [{ name: 'a', label: 'A' }, { name: 'b', label: 'B' }],
+          onTabClick: pane => { selected.value = pane; } })
+      ]);
+    } });
+    await wrapper.get('[data-tabs-tab="b"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.get('output').text()).toBe('B');
+    expect(renders).toBeLessThan(10);
+    wrapper.unmount();
+  });
+
   test('受控切换触发事件', async () => {
     const wrapper = mount(Tabs, {
       props: { modelValue: 'first', panes: [{ name: 'first', label: '一' }, { name: 'second', label: '二' }] }
