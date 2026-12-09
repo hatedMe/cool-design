@@ -19,6 +19,9 @@ test('官方常用 Props 与泛型表单规则可从根入口导入', () => {
     const input: Partial<InputProps> = { modelValue: 'value' };
     const number: Partial<InputNumberProps> = { stepStrictly: true };
     const date: Partial<DatePickerProps> = { type: 'daterange' };
+    const datetime: import('../index').DateTimePickerProps['shortcuts'] = [{ text: '自定义', onClick: ({ emit }) => { void emit; } }];
+    const subDatetime: InstanceType<typeof import('../date-time-picker').default>['$props']['shortcuts'] = datetime;
+    void subDatetime;
     const form: Partial<FormProps> = { rules: { name: { required: true } } };
     const item: Partial<FormItemProps> = { rules: rule };
     const select: Partial<SelectProps> = { multiple: true };

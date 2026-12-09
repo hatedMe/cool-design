@@ -1,6 +1,6 @@
 import { defineComponent, h, ref, type Component, type PropType } from 'vue';
 import DatePicker from './date-picker';
-import type { DateModelValue, DateValue } from './date';
+import type { DateModelValue } from './date';
 import type { Size } from '../config-provider/context';
 import type { FloatingOptions, Placement } from '../../../src/utils/use-floating';
 export default defineComponent({
@@ -38,7 +38,7 @@ export default defineComponent({
     showWeekNumber: Boolean,
     singlePanel: Boolean,
     unlinkPanels: Boolean,
-    shortcuts: Array as PropType<Array<{ text: string; value: DateValue | DateValue[] | (() => DateValue | DateValue[]) }>>,
+    shortcuts: Array as PropType<InstanceType<typeof DatePicker>['$props']['shortcuts']>,
     defaultValue: { type: [String, Number, Date, Array] as PropType<DateModelValue>, default: null },
     firstDayOfWeek: { type: Number, default: 0 },
     cellClassName: [String, Function] as PropType<string | ((date: Date) => string)>,
