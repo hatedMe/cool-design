@@ -42,6 +42,22 @@ test.each(['fileList', 'modelValue'] as const)('%s 已有文件缺省为成功�
   wrapper.unmount();
 });
 
+test('同名无 uid 文件克隆回写后仍保持独立身份，删除只移除一项', async () => {
+  const source = [{ name: 'same.txt' }, { name: 'same.txt' }];
+  const wrapper = mount(Upload, { props: { fileList: source, autoUpload: false } });
+  const before = wrapper.findAll('li').map(item => item.attributes('data-uid'));
+  await wrapper.setProps({ fileList: source.map(file => ({ ...file })) });
+  expect(wrapper.findAll('li').map(item => item.attributes('data-uid'))).toEqual(before);
+  await wrapper.get('li button').trigger('click');
+  expect(wrapper.findAll('li')).toHaveLength(1);
+  await wrapper.setProps({ fileList: [{ name: 'same.txt' }] });
+  await wrapper.setProps({ fileList: [{ name: 'same.txt' }, { name: 'same.txt' }] });
+  expect(new Set(wrapper.findAll('li').map(item => item.attributes('data-uid'))).size).toBe(2);
+  await wrapper.get('li button').trigger('click');
+  expect(wrapper.findAll('li')).toHaveLength(1);
+  wrapper.unmount();
+});
+
 test('同批自动上传分别等待守卫，后选文件可先完成', async () => {
   let rejectFirst!: (value: boolean) => void;
   const beforeUpload = vi.fn((file: UploadRawFile) => file.name === 'A' ? new Promise<boolean>((done) => { rejectFirst = done; }) : true);

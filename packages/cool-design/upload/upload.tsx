@@ -127,14 +127,18 @@ export default defineComponent({
     const syncFiles = () => {
       const nextList = currentList();
       const occurrences = new Map<string, number>();
+      const usedUids = new Set<number>();
       const normalized = nextList.map((file) => {
         const source = file as object;
         const key = `${file.name}:${file.size ?? ''}:${file.url ?? ''}:${file.raw?.lastModified ?? ''}`;
         const occurrence = occurrences.get(key) ?? 0;
         occurrences.set(key, occurrence + 1);
         const stableKey = `${key}:${occurrence}`;
-        const active = files.value.length === 1 && nextList.length === 1 && files.value[0].size === file.size ? files.value[0] : files.value.find((item) => item.name === file.name && item.raw === file.raw);
-        const stableUid = file.uid ?? generatedUids.get(source) ?? active?.uid ?? generatedKeys.get(stableKey) ?? ++uid;
+        const active = files.value.length === 1 && nextList.length === 1 && files.value[0].size === file.size ? files.value[0] : files.value.find((item) => !usedUids.has(item.uid) && item.name === file.name && item.raw === file.raw);
+        const cachedUid = generatedKeys.get(stableKey);
+        const stableUid = file.uid ?? generatedUids.get(source) ?? active?.uid ??
+          (cachedUid !== undefined && !usedUids.has(cachedUid) ? cachedUid : ++uid);
+        usedUids.add(stableUid);
         generatedUids.set(source, stableUid);
         generatedKeys.set(stableKey, stableUid);
         return { ...file, uid: stableUid, status: file.status ?? 'success' } as UploadFile;
