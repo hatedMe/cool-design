@@ -123,8 +123,8 @@ export default defineComponent({
     'tab-change': (name: TabsPaneName) => isPaneName(name),
     'tab-remove': (name: TabsPaneName) => isPaneName(name),
     'tab-add': () => true,
-    edit: (name: TabsPaneName | null, action: TabsEditAction) =>
-      action === 'add' ? name === null : action === 'remove' && isPaneName(name)
+    edit: (name: TabsPaneName | undefined, action: TabsEditAction) =>
+      action === 'add' ? name === undefined : action === 'remove' && isPaneName(name)
   },
   setup(props, { attrs, emit, slots, expose }) {
     const { t } = useLocale();
@@ -306,8 +306,8 @@ export default defineComponent({
     };
 
     const handleAdd = () => {
+      emit('edit', undefined, 'add');
       emit('tab-add');
-      emit('edit', null, 'add');
     };
 
     const handleKeydown = (event: KeyboardEvent, index: number) => {

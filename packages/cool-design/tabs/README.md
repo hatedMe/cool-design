@@ -55,7 +55,7 @@ Tabs 在多个内容面板之间切换，支持卡片样式、位置、新增/�
 | `tab-change` | 激活项变更后 | `name: string \| number` |
 | `tab-add` | 点击新增 | — |
 | `tab-remove` | 点击关闭 | `name: string \| number` |
-| `edit` | 新增或删除，新增时名称为 `null` | `target: string \| number \| null, action: 'add' \| 'remove'` |
+| `edit` | 新增或删除，新增时名称为 `undefined`，先于 `tab-add` 触发 | `target: string \| number \| undefined, action: 'add' \| 'remove'` |
 
 `TabsPaneContext` 提供 `props`、`paneName`、`active`、`isClosable`、`index`，可使用 `pane.props.name` 读取名称；原有顶层 `name`、`label` 等字段仍保留。`props` 和状态字段跟随当前页签更新。
 

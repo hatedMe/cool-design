@@ -514,13 +514,25 @@ describe('Tabs', () => {
     expect(wrapper.emitted('edit')?.[0]).toEqual(['a', 'remove']);
   });
 
+  test('新增时先发 edit(undefined, add) 再发 tab-add', async () => {
+    const order: unknown[][] = [];
+    const wrapper = mount(Tabs, { props: {
+      addable: true, panes: [{ name: 'a', label: 'A' }],
+      onEdit: (name, action) => { order.push(['edit', name, action]); },
+      onTabAdd: () => { order.push(['add']); }
+    } });
+    await wrapper.get('.i-tabs__add').trigger('click');
+    expect(order).toEqual([['edit', undefined, 'add'], ['add']]);
+    wrapper.unmount();
+  });
+
   test('addable 触发新增', async () => {
     const wrapper = mount(Tabs, {
       props: { modelValue: 'a', panes: [{ name: 'a', label: 'A' }], addable: true }
     });
     await wrapper.find('.i-tabs__add').trigger('click');
     expect(wrapper.emitted('tab-add')).toHaveLength(1);
-    expect(wrapper.emitted('edit')?.[0]).toEqual([null, 'add']);
+    expect(wrapper.emitted('edit')?.[0]).toEqual([undefined, 'add']);
   });
 
   test('未提供 modelValue 时默认首个可用', () => {
@@ -578,7 +590,7 @@ describe('Tabs', () => {
     expect(wrapper.get('.i-tabs__add').text()).toBe('加个页签');
     await wrapper.get('.i-tabs__add').trigger('click');
     expect(wrapper.emitted('tab-add')).toHaveLength(1);
-    expect(wrapper.emitted('edit')?.[0]).toEqual([null, 'add']);
+    expect(wrapper.emitted('edit')?.[0]).toEqual([undefined, 'add']);
   });
 
   test('页签溢出时显示滚动箭头并随边界禁用', async () => {
