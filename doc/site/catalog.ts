@@ -1102,7 +1102,7 @@ const componentNavigation: { title: string; ids: string[] }[] = [
     ids: [
       'avatar', 'avatar-group', 'badge', 'calendar', 'card', 'carousel', 'collapse', 'descriptions', 'empty', 'image',
       'pagination', 'progress', 'result', 'skeleton', 'infinite-scroll', 'table', 'table-v2', 'auto-resizer', 'tag', 'check-tag', 'timeline', 'tour',
-      'tree', 'tree-v2', 'statistic', 'segmented'
+      'tree', 'tree-v2', 'statistic', 'countdown', 'segmented'
     ]
   },
   {
