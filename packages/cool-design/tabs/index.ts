@@ -32,4 +32,4 @@ export const TabPane: WithSlots<typeof Pane, TabPaneSlots> = withInstall(Pane) a
 export default Tabs;
 export type TabsProps = InstanceType<typeof Tabs>['$props'];
 export type TabPaneProps = InstanceType<typeof Pane>['$props'];
-export type { TabPane as TabPaneOption, TabBarInstance, TabNavInstance, TabPosition, TabsBeforeLeave, TabsClickPane, TabsEditAction, TabsPaneName, TabsType } from './tabs';
+export type { TabPane as TabPaneOption, TabBarInstance, TabNavInstance, TabPosition, TabsBeforeLeave, TabsClickPane, TabsPaneContext, TabsEditAction, TabsPaneName, TabsType } from './tabs';

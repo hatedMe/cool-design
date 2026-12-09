@@ -1,4 +1,4 @@
-import { Fragment, h, nextTick, onUnmounted, ref, watchEffect } from 'vue';
+import { Fragment, computed, h, nextTick, onUnmounted, ref, watchEffect } from 'vue';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { describe, expect, test, vi } from 'vitest';
 import ConfigProvider from '../../config-provider';
@@ -383,6 +383,63 @@ describe('Tabs', () => {
     expect(model.value).toBe('b');
     expect(tabs.emitted('update:modelValue')).toEqual([['b']]);
     expect(tabs.emitted('tab-change')).toEqual([['b']]);
+    wrapper.unmount();
+  });
+
+  test('tab-click 提供兼容 pane.props 的响应式上下文', async () => {
+    const wrapper = mount(Tabs, { props: {
+      modelValue: 'a', panes: [{ name: 'a', label: 'A' }, { name: 'b', label: 'B', closable: true }]
+    } });
+    await wrapper.get('[data-tabs-tab="b"]').trigger('click');
+    const pane = wrapper.emitted('tab-click')?.[0][0] as {
+      props: { name: string; label: string }; paneName: string; active: boolean; isClosable: boolean; index: string
+    };
+    expect(pane.props).toMatchObject({ name: 'b', label: 'B' });
+    expect(pane.paneName).toBe('b');
+    expect(pane.active).toBe(true);
+    expect(pane.isClosable).toBe(true);
+    expect(pane.index).toBe('1');
+    const label = computed(() => pane.props.label);
+    const index = computed(() => pane.index);
+    const closable = computed(() => pane.isClosable);
+    expect([label.value, index.value, closable.value]).toEqual(['B', '1', true]);
+    await wrapper.setProps({ modelValue: 'b' });
+    await wrapper.setProps({ modelValue: 'a', panes: [{ name: 'a', label: 'A' }, { name: 'b', label: '更新B', closable: false }] });
+    expect(pane.props.label).toBe('更新B');
+    expect(pane.active).toBe(false);
+    expect(pane.isClosable).toBe(false);
+    expect([label.value, closable.value]).toEqual(['更新B', false]);
+    await wrapper.setProps({ panes: [{ name: 'b', label: '更新B' }, { name: 'a', label: 'A' }] });
+    expect(index.value).toBe('0');
+    await wrapper.setProps({ panes: [{ name: 'a', label: 'A' }] });
+    expect(index.value).toBe('-1');
+    wrapper.unmount();
+  });
+
+  test('声明式稳定 key 的点击上下文随名称、排序和删除响应更新', async () => {
+    const renamed = ref(false);
+    const reversed = ref(false);
+    const removed = ref(false);
+    const wrapper = mount({ render: () => h(Tabs, { defaultValue: 'a' }, {
+      default: () => {
+        const a = h(TabPane, { key: 'a', name: 'a', label: 'A' });
+        const b = h(TabPane, { key: 'b', name: renamed.value ? 'c' : 'b', label: renamed.value ? 'C' : 'B' });
+        return removed.value ? [a] : reversed.value ? [b, a] : [a, b];
+      }
+    }) });
+    await wrapper.get('[data-tabs-tab="b"]').trigger('click');
+    const pane = wrapper.getComponent(Tabs).emitted('tab-click')![0][0] as {
+      paneName: string; index: string; props: { label: string }
+    };
+    const state = computed(() => [pane.paneName, pane.props.label, pane.index]);
+    expect(state.value).toEqual(['b', 'B', '1']);
+    renamed.value = true;
+    reversed.value = true;
+    await nextTick();
+    expect(state.value).toEqual(['c', 'C', '0']);
+    removed.value = true;
+    await nextTick();
+    expect(pane.index).toBe('-1');
     wrapper.unmount();
   });
 

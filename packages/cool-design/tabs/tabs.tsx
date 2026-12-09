@@ -9,6 +9,7 @@ import {
   onMounted,
   onUpdated,
   ref,
+  shallowRef,
   watch,
   type CSSProperties,
   type PropType,
@@ -45,6 +46,14 @@ export interface TabsClickPane {
   lazy: boolean;
   labelSlot?: () => VNodeChild;
   contentSlot?: () => VNodeChild;
+}
+
+export interface TabsPaneContext extends TabsClickPane {
+  readonly props: TabsClickPane;
+  readonly paneName: TabsPaneName;
+  readonly active: boolean;
+  readonly isClosable: boolean;
+  readonly index: string;
 }
 
 export interface TabBarInstance {
@@ -110,7 +119,7 @@ export default defineComponent({
   },
   emits: {
     'update:modelValue': (name: TabsPaneName) => isPaneName(name),
-    'tab-click': (pane: TabsClickPane, ev?: Event) => isPaneName(pane.name) && (ev === undefined || ev instanceof Event),
+    'tab-click': (pane: TabsPaneContext, ev?: Event) => isPaneName(pane.name) && (ev === undefined || ev instanceof Event),
     'tab-change': (name: TabsPaneName) => isPaneName(name),
     'tab-remove': (name: TabsPaneName) => isPaneName(name),
     'tab-add': () => true,
@@ -132,6 +141,7 @@ export default defineComponent({
     });
     const visited = new Set<string>();
     let renderedPanes: RenderedPane[] = [];
+    const paneContexts = shallowRef<RenderedPane[]>([]);
     let symbolKeys = new Map<symbol, number>();
     let nextSymbolKey = 0;
     const navScrollRef = ref<HTMLDivElement>();
@@ -235,6 +245,9 @@ export default defineComponent({
       void scrollToActiveTab();
     });
     onUpdated(updateNav);
+    const syncPaneContexts = () => { paneContexts.value = renderedPanes; };
+    onMounted(syncPaneContexts);
+    onUpdated(syncPaneContexts);
     onBeforeUnmount(() => navObserver?.disconnect());
 
     const isClosable = (pane: TabsClickPane) =>
@@ -264,7 +277,16 @@ export default defineComponent({
     const setActive = async (name: TabsPaneName, event?: Event) => {
       const target = renderedPanes.find(({ pane }) => pane.name === name)?.pane;
       if (!target || target.disabled) return;
-      emit('tab-click', { ...target }, event);
+      const key = renderedPanes.find(({ pane }) => pane === target)!.key;
+      const latest = () => paneContexts.value.find((item) => item.key === key)?.pane ?? target;
+      emit('tab-click', {
+        ...target,
+        get props() { return latest(); },
+        get paneName() { return latest().name; },
+        get active() { return currentName.value === latest().name; },
+        get isClosable() { return isClosable(latest()); },
+        get index() { return String(paneContexts.value.findIndex((item) => item.key === key)); }
+      }, event);
       await setCurrentName(name, true);
     };
 

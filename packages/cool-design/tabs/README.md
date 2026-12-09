@@ -51,11 +51,13 @@ Tabs 在多个内容面板之间切换，支持卡片样式、位置、新增/�
 | 事件名 | 说明 | 回调参数 |
 | ------ | ---- | -------- |
 | `update:modelValue` | 激活项变化 | `name: string \| number` |
-| `tab-click` | 点击非禁用页签即触发，不受 `before-leave` 阻止切换影响。JSX 支持 `onTabClick`，监听器对象也可使用 `'onTab-click'`。键盘切换或直接调用 `setActive` 时，事件参数可省略 | `pane: TabsClickPane, event?: Event` |
+| `tab-click` | 点击非禁用页签即触发，不受 `before-leave` 阻止切换影响。JSX 支持 `onTabClick`，监听器对象也可使用 `'onTab-click'`。键盘切换或直接调用 `setActive` 时，事件参数可省略 | `pane: TabsPaneContext, event?: Event` |
 | `tab-change` | 激活项变更后 | `name: string \| number` |
 | `tab-add` | 点击新增 | — |
 | `tab-remove` | 点击关闭 | `name: string \| number` |
 | `edit` | 新增或删除，新增时名称为 `null` | `target: string \| number \| null, action: 'add' \| 'remove'` |
+
+`TabsPaneContext` 提供 `props`、`paneName`、`active`、`isClosable`、`index`，可使用 `pane.props.name` 读取名称；原有顶层 `name`、`label` 等字段仍保留。`props` 和状态字段跟随当前页签更新。
 
 ### Tabs 插槽
 
