@@ -15,7 +15,7 @@ import {
   type PropType
 } from 'vue';
 import { useConfig } from '../config-provider/context';
-import { formKey } from '../form/context';
+import { fieldKey, formKey } from '../form/context';
 import type { ButtonType, ButtonSize, ButtonNativeType, IconProp } from './types';
 import { buttonGroupKey } from './group';
 import { buttonCustomStyle } from './custom-style';
@@ -50,10 +50,11 @@ export default defineComponent({
     const config = useConfig();
     const group = inject(buttonGroupKey, undefined);
     const form = inject(formKey, undefined);
+    const field = inject(fieldKey, undefined);
     const element = shallowRef<Element | ComponentPublicInstance>();
     const resolvedType = computed(() => props.type ?? group?.type ?? config.value.button?.type ?? 'default');
     const resolvedSize = computed(() =>
-      props.size === 'normal' ? 'default' : props.size ?? group?.size ?? config.value.size
+      props.size === 'normal' ? 'default' : props.size ?? group?.size ?? field?.size?.() ?? form?.size?.() ?? config.value.size
     );
     const resolvedDisabled = computed(() => !!(props.disabled || props.loading || form?.disabled?.()));
     const shouldAddSpace = ref(false);

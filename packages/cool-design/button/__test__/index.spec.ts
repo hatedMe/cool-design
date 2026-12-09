@@ -6,6 +6,7 @@ import Button from '..';
 import ButtonGroup from '../group';
 import Form from '../../form/form';
 import FormItem from '../../form-item/form-item';
+import ConfigProvider from '../../config-provider';
 
 describe('test `Button` component', () => {
   test('renders a component', async () => {
@@ -26,6 +27,58 @@ describe('test `Button` component', () => {
     await wrapper.trigger('click');
     expect(wrapper.emitted('click')).toHaveLength(1);
   });
+  test('尺寸依次继承按钮组、表单项、表单和全局并响应更新', async () => {
+    const buttonSize = ref<'small' | 'large'>();
+    const groupSize = ref<'small' | 'large'>();
+    const fieldSize = ref<'small' | 'large'>('small');
+    const formSize = ref<'small' | 'large'>('large');
+    const wrapper = mount({ render: () => h(Form, { model: {}, size: formSize.value }, {
+      default: () => h(FormItem, { size: fieldSize.value }, {
+        default: () => h(ButtonGroup, { size: groupSize.value }, {
+          default: () => h(Button, { size: buttonSize.value })
+        })
+      })
+    }) });
+    const button = wrapper.getComponent(Button);
+    expect(button.classes()).toContain('i-button--small');
+    fieldSize.value = undefined;
+    await nextTick();
+    expect(button.classes()).toContain('i-button--large');
+    groupSize.value = 'small';
+    await nextTick();
+    expect(button.classes()).toContain('i-button--small');
+    buttonSize.value = 'large';
+    await nextTick();
+    expect(button.classes()).toContain('i-button--large');
+    buttonSize.value = undefined;
+    groupSize.value = undefined;
+    formSize.value = undefined;
+    await nextTick();
+    expect(button.classes()).toContain('i-button--default');
+    wrapper.unmount();
+  });
+
+  test('全局尺寸响应更新且显式 default/normal 覆盖上级并同步公开 size', async () => {
+    const globalSize = ref<'small' | 'large'>('small');
+    const localSize = ref<'default' | 'normal'>();
+    const instance = ref<InstanceType<typeof Button>>();
+    const wrapper = mount({ render: () => h(ConfigProvider, { size: globalSize.value }, {
+      default: () => h(Button, { ref: instance, size: localSize.value })
+    }) });
+    const button = wrapper.getComponent(Button);
+    expect(instance.value?.size).toBe('small');
+    globalSize.value = 'large';
+    await nextTick();
+    expect(instance.value?.size).toBe('large');
+    for (const size of ['default', 'normal'] as const) {
+      localSize.value = size;
+      await nextTick();
+      expect(button.classes()).toContain('i-button--default');
+      expect(instance.value?.size).toBe('default');
+    }
+    wrapper.unmount();
+  });
+
   test('动态修改尺寸同步更新', async () => {
     const wrapper = mount(Button, { props: { size: 'small' } });
     expect(wrapper.classes()).toContain('i-button--small');
