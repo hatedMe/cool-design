@@ -6,6 +6,31 @@ import InputNumber from '../index';
 import * as CoolDesign from '../../index';
 
 describe('InputNumber', () => {
+  test('input 事件提供解析值而不是原生事件，失焦不重复通知', async () => {
+    const received: unknown[] = [];
+    const wrapper = mount(InputNumber, { props: { modelValue: 1, max: 10, onInput: (value: unknown) => received.push(value) } });
+    const input = wrapper.get('input');
+    await input.trigger('focus');
+    await input.setValue('12');
+    expect(received).toEqual([12]);
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([10]);
+    await input.setValue('');
+    expect(received).toEqual([12, null]);
+    await input.trigger('blur');
+    expect(received).toEqual([12, null]);
+    wrapper.unmount();
+  });
+
+  test('按钮和方向键各发送一次提交后的数值 input 事件', async () => {
+    const wrapper = mount(InputNumber, { props: { modelValue: 2, step: 0.5, precision: 1 } });
+    await wrapper.get('.i-input-number__increase').trigger('click');
+    await wrapper.get('.i-input-number__decrease').trigger('click');
+    await wrapper.get('input').trigger('keydown', { key: 'ArrowUp' });
+    await wrapper.get('input').trigger('keydown', { key: 'ArrowDown' });
+    expect(wrapper.emitted('input')).toEqual([[2.5], [1.5], [2.5], [1.5]]);
+    wrapper.unmount();
+  });
+
   test('align 控制输入文字对齐并支持动态更新', async () => {
     const wrapper = mount(InputNumber);
     expect(wrapper.get('input').element.style.textAlign).toBe('center');

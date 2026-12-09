@@ -51,7 +51,7 @@ export default defineComponent({
     valueOnClear: [Number, String, null] as PropType<number | null | 'min' | 'max'>,
     validateEvent: { type: Boolean, default: true }
   },
-  emits: ['update:modelValue', 'change', 'focus', 'blur'],
+  emits: ['update:modelValue', 'input', 'change', 'focus', 'blur'],
   setup(props, { attrs, emit, expose, slots }) {
     const ns = useNamespace('input-number');
     const controlNs = useNamespace('control');
@@ -113,7 +113,9 @@ export default defineComponent({
     const updateBy = (amount: number) => {
       if (isDisabled() || props.readonly) return;
       const base = currentValue.value ?? 0;
-      emitValue(normalize(round(base + amount, precision.value)));
+      const value = normalize(round(base + amount, precision.value));
+      emitValue(value);
+      emit('input', value);
     };
     const clearValue = () => {
       if (isDisabled() || props.readonly) return;
@@ -130,6 +132,7 @@ export default defineComponent({
       }
       draft.value = text;
       const value = parse(text);
+      emit('input', value);
       if (value !== null) emit('update:modelValue', normalize(value));
       else if (text.trim() === '') emit('update:modelValue', null);
     };
