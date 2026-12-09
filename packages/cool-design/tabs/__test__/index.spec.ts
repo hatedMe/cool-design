@@ -475,6 +475,22 @@ describe('Tabs', () => {
     wrapper.unmount();
   });
 
+  test('等待跨窗口 Promise 守卫并遵守拒绝切换结果', async () => {
+    const iframe = document.createElement('iframe');
+    document.body.appendChild(iframe);
+    const ForeignPromise = (iframe.contentWindow as unknown as { Promise: PromiseConstructor }).Promise;
+    const wrapper = mount(Tabs, { props: {
+      modelValue: 'a', panes: [{ name: 'a', label: 'A' }, { name: 'b', label: 'B' }],
+      beforeLeave: () => ForeignPromise.resolve(false)
+    } });
+    await wrapper.get('[data-tabs-tab="b"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.get('[aria-selected="true"]').text()).toBe('A');
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    wrapper.unmount();
+    iframe.remove();
+  });
+
   test('受控切换触发事件', async () => {
     const wrapper = mount(Tabs, {
       props: { modelValue: 'first', panes: [{ name: 'first', label: '一' }, { name: 'second', label: '二' }] }
