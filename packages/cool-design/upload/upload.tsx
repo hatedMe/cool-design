@@ -128,16 +128,18 @@ export default defineComponent({
       const nextList = currentList();
       const occurrences = new Map<string, number>();
       const usedUids = new Set<number>();
+      const reservedUids = new Set(nextList.map(file => file.uid ?? generatedUids.get(file)).filter((value): value is number => value !== undefined));
       const normalized = nextList.map((file) => {
         const source = file as object;
         const key = `${file.name}:${file.size ?? ''}:${file.url ?? ''}:${file.raw?.lastModified ?? ''}`;
         const occurrence = occurrences.get(key) ?? 0;
         occurrences.set(key, occurrence + 1);
         const stableKey = `${key}:${occurrence}`;
-        const active = files.value.length === 1 && nextList.length === 1 && files.value[0].size === file.size ? files.value[0] : files.value.find((item) => !usedUids.has(item.uid) && item.name === file.name && item.raw === file.raw);
+        const active = files.value.length === 1 && nextList.length === 1 && files.value[0].size === file.size ? files.value[0] : files.value.find((item) => !usedUids.has(item.uid) && !reservedUids.has(item.uid) && item.name === file.name && item.raw === file.raw);
         const cachedUid = generatedKeys.get(stableKey);
-        const stableUid = file.uid ?? generatedUids.get(source) ?? active?.uid ??
-          (cachedUid !== undefined && !usedUids.has(cachedUid) ? cachedUid : ++uid);
+        const objectUid = generatedUids.get(source);
+        const stableUid = file.uid ?? (objectUid !== undefined && !usedUids.has(objectUid) ? objectUid : undefined) ?? active?.uid ??
+          (cachedUid !== undefined && !usedUids.has(cachedUid) && !reservedUids.has(cachedUid) ? cachedUid : ++uid);
         usedUids.add(stableUid);
         generatedUids.set(source, stableUid);
         generatedKeys.set(stableKey, stableUid);

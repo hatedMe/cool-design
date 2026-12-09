@@ -73,6 +73,20 @@ test('已有文件回写最新元数据后插槽和预览使用新值', async ()
   wrapper.unmount();
 });
 
+test('同名文件混合克隆与复用回写时预留复用对象身份', async () => {
+  const a = { name: 'same.txt' };
+  const b = { name: 'same.txt' };
+  const wrapper = mount(Upload, { props: { fileList: [a, b] } });
+  const original = wrapper.findAll('li').map(item => item.attributes('data-uid'));
+  await wrapper.setProps({ fileList: [{ ...b }, a] });
+  const current = wrapper.findAll('li').map(item => item.attributes('data-uid'));
+  expect(new Set(current).size).toBe(2);
+  expect(current[1]).toBe(original[0]);
+  await wrapper.get('li button').trigger('click');
+  expect(wrapper.findAll('li')).toHaveLength(1);
+  wrapper.unmount();
+});
+
 test('同批自动上传分别等待守卫，后选文件可先完成', async () => {
   let rejectFirst!: (value: boolean) => void;
   const beforeUpload = vi.fn((file: UploadRawFile) => file.name === 'A' ? new Promise<boolean>((done) => { rejectFirst = done; }) : true);
