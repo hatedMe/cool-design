@@ -18,6 +18,30 @@ const select = async (wrapper: ReturnType<typeof mount>, files: File[]) => {
 
 const submit = (wrapper: ReturnType<typeof mount>) => (wrapper.vm as unknown as { submit: () => Promise<unknown> }).submit();
 
+test.each(['fileList', 'modelValue'] as const)('%s 已有文件缺省为成功，submit 只上传显式 ready 和新选文件', async (binding) => {
+  const existing = new File(['existing'], 'existing.txt') as UploadRawFile;
+  const ready = new File(['ready'], 'ready.txt') as UploadRawFile;
+  const completed = new File(['completed'], 'completed.txt') as UploadRawFile;
+  const httpRequest = vi.fn().mockResolvedValue('ok');
+  const wrapper = mount(Upload, { props: {
+    autoUpload: false, httpRequest,
+    [binding]: [
+      { name: existing.name, raw: existing, url: '/existing.txt' },
+      { name: ready.name, raw: ready, status: 'ready' },
+      { name: completed.name, raw: completed, status: 'success' }
+    ]
+  } });
+  expect(wrapper.findAll('li').map(item => item.text())).toEqual([
+    expect.stringContaining('success'), expect.stringContaining('ready'), expect.stringContaining('success')
+  ]);
+  await submit(wrapper);
+  expect(httpRequest.mock.calls.map(([options]) => options.file.name)).toEqual(['ready.txt']);
+  await select(wrapper, [new File(['new'], 'new.txt')]);
+  await submit(wrapper);
+  expect(httpRequest.mock.calls.map(([options]) => options.file.name)).toEqual(['ready.txt', 'new.txt']);
+  wrapper.unmount();
+});
+
 test('同批自动上传分别等待守卫，后选文件可先完成', async () => {
   let rejectFirst!: (value: boolean) => void;
   const beforeUpload = vi.fn((file: UploadRawFile) => file.name === 'A' ? new Promise<boolean>((done) => { rejectFirst = done; }) : true);

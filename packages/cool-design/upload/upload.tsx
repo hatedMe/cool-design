@@ -137,7 +137,7 @@ export default defineComponent({
         const stableUid = file.uid ?? generatedUids.get(source) ?? active?.uid ?? generatedKeys.get(stableKey) ?? ++uid;
         generatedUids.set(source, stableUid);
         generatedKeys.set(stableKey, stableUid);
-        return { ...file, uid: stableUid, status: file.status ?? 'ready' } as UploadFile;
+        return { ...file, uid: stableUid, status: file.status ?? 'success' } as UploadFile;
       });
       files.value.forEach((file) => {
         const nextFile = normalized.find((item) => item.uid === file.uid);
