@@ -736,7 +736,7 @@ export const pages: Page[] = [
     title: 'SkeletonItem 骨架项',
     group: '数据展示',
     markdown:
-      '# SkeletonItem 骨架项\n\n### 介绍\n\nSkeleton 的子组件，在 template 插槽中组合占位形状。\n\n## 用法\n\n在 `Skeleton` 的 `template` 插槽中组合：\n\n```vue\n<Skeleton :rows="0">\n  <template #template>\n    <SkeletonItem variant="h1" />\n    <SkeletonItem variant="p" />\n  </template>\n</Skeleton>\n```\n\n## API\n\n### Attributes\n\n| 参数 | 说明 | 类型 | 默认值 |\n| ---- | ---- | ---- | ------ |\n| variant | 占位形状：`p` / `text` / `h1` / `h3` / `caption` / `button` / `image` / `circle` / `rect` | `string` | `text` |\n',
+      '# SkeletonItem 骨架项\n\n### 介绍\n\nSkeleton 的子组件，在 template 插槽中组合占位形状。\n\n## 用法\n\n在 `Skeleton` 的 `template` 插槽中组合：\n\n```vue\n<Skeleton :rows="0">\n  <template #template>\n    <SkeletonItem variant="h1" />\n    <SkeletonItem variant="p" />\n  </template>\n</Skeleton>\n```\n\n## API\n\n### Attributes\n\n| 参数 | 说明 | 类型 | 默认值 |\n| ---- | ---- | ---- | ------ |\n| variant | 占位形状：`p` / `text` / `h1` / `h3` / `h5` / `caption` / `button` / `image` / `circle` / `rect` / `paragraph` | `string` | `text` |\n\n### Slot\n\n| 名称 | 说明 |\n| ---- | ---- |\n| `default` | 自定义占位内容 |\n',
     demos: [
       demo(
         '../../packages/cool-design/skeleton/demo/item.vue',
