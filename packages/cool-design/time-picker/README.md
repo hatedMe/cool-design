@@ -68,8 +68,8 @@ const time = ref(null);
 | clear-icon          | 清空图标                                 | `string` / `Component`                 | —              |
 | teleported          | 弹层是否传送到 body                      | `boolean`                              | `true`         |
 | placement           | 弹层位置                                 | `string`                               | `bottom` |
-| popper-class        | 弹层自定义类名                           | `string`                               | —              |
-| popper-style        | 弹层自定义样式                           | `string` / `CSSProperties`             | —              |
+| popper-class        | 弹层自定义类名                           | `string \| string[] \| Record<string, boolean>` | —         |
+| popper-style        | 弹层自定义样式                           | `StyleValue`（支持字符串、样式对象及数组） | —              |
 | popper-options      | 浮层参数覆盖                             | `object`                               | —              |
 | fallback-placements | 候选位置                                 | `string[]`                             | —              |
 
