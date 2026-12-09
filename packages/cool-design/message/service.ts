@@ -51,7 +51,7 @@ const closers = new Set<{
   container: HTMLElement;
   offset: number;
 }>();
-const grouped = new Map<AppContext | null, Map<string, { handle: MessageHandle; bump: () => void }>>();
+const grouped = new Map<AppContext | null, Map<string, { handle: MessageHandle; bump: (type: MessageType) => void }>>();
 
 function normalize(input: MessageInput, type?: MessageType): MessageOptions {
   const base = typeof input === 'string' || typeof input === 'function' || isVNode(input) ? { message: input } : input;
@@ -76,12 +76,12 @@ function messageFn(input: MessageInput, context: AppContext | null, type?: Messa
   const offset = opts.offset ?? 20;
   // VNode 消息不参与合并：徽标计数依赖稳定的文本标识。
   const groupKey =
-    opts.grouping && typeof opts.message === 'string' ? `${opts.type ?? 'info'}|${placement}|${opts.message}` : undefined;
+    opts.grouping && typeof opts.message === 'string' ? `${placement}|${opts.message}` : undefined;
   const groups = grouped.get(context) ?? new Map();
   if (groupKey) {
     const existing = groups.get(groupKey);
     if (existing) {
-      existing.bump();
+      existing.bump(opts.type ?? 'info');
       return existing.handle;
     }
   }
@@ -121,7 +121,7 @@ function messageFn(input: MessageInput, context: AppContext | null, type?: Messa
     createVNode(MessageComponent, {
       message: opts.message,
       repeatNum: count,
-      type: opts.type ?? 'info',
+      type: entry.type,
       duration: opts.duration ?? 3000,
       showClose: opts.showClose ?? false,
       dangerouslyUseHTMLString: opts.dangerouslyUseHTMLString ?? false,
@@ -136,7 +136,7 @@ function messageFn(input: MessageInput, context: AppContext | null, type?: Messa
   reposition();
   const handle: MessageHandle = { close: doClose };
   if (groupKey) {
-    groups.set(groupKey, { handle, bump: () => { count++; draw(); reposition(); } });
+    groups.set(groupKey, { handle, bump: (type: MessageType) => { count++; entry.type = type; draw(); reposition(); } });
     grouped.set(context, groups);
   }
   return handle;

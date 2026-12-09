@@ -96,7 +96,7 @@ ElMessage('你好', getCurrentInstance()?.appContext ?? null);
 | `customClass` | 自定义类名 | `string` | — |
 | `icon` | 自定义前置图标 | `string` / `Component` | — |
 | `closeIcon` | 自定义关闭图标 | `string` / `Component` | — |
-| `grouping` | 合并同内容消息并重启完整关闭倒计时，重复次数以徽标展示（不改动消息原文，HTML 消息不受影响） | `boolean` | `false` |
+| `grouping` | 合并同位置、同内容消息，更新为最新类型并重启完整关闭倒计时，重复次数以徽标展示（不改动消息原文，HTML 消息不受影响） | `boolean` | `false` |
 | `onClose` | 关闭回调 | `() => void` | — |
 
 ### 服务方法

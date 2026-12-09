@@ -22,6 +22,18 @@ describe('Message 新增选项', () => {
     expect(wrapper.find('.i-message__close .i-icon').classes()).toContain('icon-close');
   });
 
+  test('grouping 合并同位置同内容的不同类型并更新类型', async () => {
+    MessageService({ message: '任务状态', type: 'info', grouping: true, duration: 0 });
+    MessageService({ message: '任务状态', type: 'success', grouping: true, duration: 0 });
+    await flushPromises();
+    expect(document.querySelectorAll('.i-message')).toHaveLength(1);
+    expect(document.querySelector('.i-message--success .i-message__badge')?.textContent).toBe('2');
+    MessageService.closeAll('info');
+    expect(document.querySelectorAll('.i-message')).toHaveLength(1);
+    MessageService.closeAll('success');
+    expect(document.querySelectorAll('.i-message')).toHaveLength(0);
+  });
+
   test('grouping 合并同内容消息并以徽标累计次数', async () => {
     MessageService({ message: '保存成功', grouping: true });
     MessageService({ message: '保存成功', grouping: true });
