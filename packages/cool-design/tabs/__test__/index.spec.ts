@@ -507,6 +507,24 @@ describe('Tabs', () => {
     wrapper.unmount();
   });
 
+  test('可调用 thenable 守卫返回 false 时阻止切换', async () => {
+    let resolve!: (value: boolean) => void;
+    const promise = new Promise<boolean>(done => { resolve = done; });
+    const callable = Object.assign(() => {}, {
+      then: promise.then.bind(promise), catch: promise.catch.bind(promise),
+      finally: promise.finally.bind(promise), [Symbol.toStringTag]: 'Promise'
+    });
+    const wrapper = mount(Tabs, { props: {
+      modelValue: 'a', panes: [{ name: 'a', label: 'A' }, { name: 'b', label: 'B' }], beforeLeave: () => callable
+    } });
+    await wrapper.get('[data-tabs-tab="b"]').trigger('click');
+    resolve(false);
+    await flushPromises();
+    expect(wrapper.get('[aria-selected="true"]').text()).toBe('A');
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    wrapper.unmount();
+  });
+
   test('受控切换触发事件', async () => {
     const wrapper = mount(Tabs, {
       props: { modelValue: 'first', panes: [{ name: 'first', label: '一' }, { name: 'second', label: '二' }] }

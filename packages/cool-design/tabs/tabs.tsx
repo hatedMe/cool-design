@@ -270,7 +270,7 @@ export default defineComponent({
       if (props.beforeLeave && props.beforeLeave !== allowLeave) {
         try {
           const result = props.beforeLeave(name, oldName);
-          if ((result && typeof result === 'object' && typeof result.then === 'function' ? await result : result) === false) return;
+          if ((result && (typeof result === 'object' || typeof result === 'function') && typeof result.then === 'function' ? await result : result) === false) return;
         } catch {
           return;
         }
