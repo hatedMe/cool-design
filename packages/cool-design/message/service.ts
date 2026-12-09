@@ -1,4 +1,4 @@
-import { createVNode, render, type AppContext, type VNode } from 'vue';
+import { createVNode, isVNode, render, type AppContext, type VNode } from 'vue';
 import { renderService } from '../../../src/utils/service-render';
 import { positionServices } from '../../../src/utils/service-position';
 import { defaultConfig, getAppConfig } from '../config-provider/context';
@@ -6,8 +6,11 @@ import MessageComponent, { type MessageIcon, type MessageType } from './message'
 
 export type MessagePlacement = 'top' | 'top-left' | 'top-right' | 'bottom' | 'bottom-left' | 'bottom-right';
 
+export type MessageContent = string | VNode | (() => VNode);
+export type MessageInput = MessageContent | MessageOptions;
+
 export interface MessageOptions {
-  message: string | VNode;
+  message: MessageContent;
   type?: MessageType;
   duration?: number;
   showClose?: boolean;
@@ -30,12 +33,12 @@ export interface MessageHandle {
 }
 
 type MessageFn = {
-  (options: string | MessageOptions, appContext?: AppContext | null): MessageHandle;
-  success(options: string | MessageOptions, appContext?: AppContext | null): MessageHandle;
-  warning(options: string | MessageOptions, appContext?: AppContext | null): MessageHandle;
-  info(options: string | MessageOptions, appContext?: AppContext | null): MessageHandle;
-  error(options: string | MessageOptions, appContext?: AppContext | null): MessageHandle;
-  primary(options: string | MessageOptions, appContext?: AppContext | null): MessageHandle;
+  (options: MessageInput, appContext?: AppContext | null): MessageHandle;
+  success(options: MessageInput, appContext?: AppContext | null): MessageHandle;
+  warning(options: MessageInput, appContext?: AppContext | null): MessageHandle;
+  info(options: MessageInput, appContext?: AppContext | null): MessageHandle;
+  error(options: MessageInput, appContext?: AppContext | null): MessageHandle;
+  primary(options: MessageInput, appContext?: AppContext | null): MessageHandle;
   closeAll(type?: MessageType): void;
   _context?: AppContext | null;
 };
@@ -50,12 +53,12 @@ const closers = new Set<{
 }>();
 const grouped = new Map<AppContext | null, Map<string, { handle: MessageHandle; bump: () => void }>>();
 
-function normalize(input: string | MessageOptions, type?: MessageType): MessageOptions {
-  const base = typeof input === 'string' ? { message: input } : input;
+function normalize(input: MessageInput, type?: MessageType): MessageOptions {
+  const base = typeof input === 'string' || typeof input === 'function' || isVNode(input) ? { message: input } : input;
   return type ? { ...base, type } : { ...base };
 }
 
-function messageFn(input: string | MessageOptions, context: AppContext | null, type?: MessageType): MessageHandle {
+function messageFn(input: MessageInput, context: AppContext | null, type?: MessageType): MessageHandle {
   if (typeof document === 'undefined') return { close: () => {} };
   const config = getAppConfig(context) ?? defaultConfig;
   const defaults = config.message;

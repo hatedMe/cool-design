@@ -8,7 +8,7 @@ export default defineComponent({
   name: 'i-message',
   props: {
     type: { type: String as PropType<MessageType>, default: 'info' },
-    message: { type: [String, Object] as PropType<string | VNode>, required: true },
+    message: { type: [String, Object, Function] as PropType<string | VNode | (() => VNode)>, required: true },
     duration: { type: Number, default: undefined },
     showClose: { type: Boolean, default: undefined },
     dangerouslyUseHTMLString: Boolean,
@@ -62,7 +62,7 @@ export default defineComponent({
         typeof props.message === 'string' ? (
           props.dangerouslyUseHTMLString ? <span innerHTML={props.message} /> : <span>{props.message}</span>
         ) : (
-          props.message
+          typeof props.message === 'function' ? props.message() : props.message
         );
       return (
         <div

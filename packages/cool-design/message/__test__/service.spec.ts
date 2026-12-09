@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { createApp, h } from 'vue';
+import { createApp, h, nextTick, ref } from 'vue';
 import { ElMessage } from '..';
 
 afterEach(() => {
@@ -23,6 +23,22 @@ test('appendTo 选择器未匹配时回退 body', () => {
   const handle = ElMessage({ message: '回退消息', appendTo: '#missing-message-target', duration: 0 });
   expect(document.body.querySelector('.i-message')?.textContent).toContain('回退消息');
   handle.close();
+});
+
+test('服务直接接受 VNode 和函数消息，选项函数可响应更新', async () => {
+  const vnode = ElMessage(h('strong', '直接节点'));
+  expect(document.querySelector('.i-message strong')?.textContent).toBe('直接节点');
+  vnode.close();
+  const direct = ElMessage(() => h('strong', '直接函数'));
+  expect(document.querySelector('.i-message strong')?.textContent).toBe('直接函数');
+  direct.close();
+  const text = ref('初始');
+  const option = ElMessage({ message: () => h('strong', text.value), duration: 0 });
+  expect(document.querySelector('.i-message strong')?.textContent).toBe('初始');
+  text.value = '更新';
+  await nextTick();
+  expect(document.querySelector('.i-message strong')?.textContent).toBe('更新');
+  option.close();
 });
 
 test('字符串与选项创建消息并可关闭', () => {

@@ -60,7 +60,7 @@ ElMessage('你好', getCurrentInstance()?.appContext ?? null);
 | 参数 | 说明 | 类型 | 默认值 |
 | ---- | ---- | ---- | ------ |
 | `type` | 消息类型：`primary` / `success` / `warning` / `info` / `error` | `MessageType` | `info` |
-| `message` | 消息文本或 VNode，必填 | `string` / `VNode` | — |
+| `message` | 消息文本、VNode 或返回 VNode 的函数，必填 | `string \| VNode \| (() => VNode)` | — |
 | `duration` | 自动关闭毫秒数，`0` 不自动关闭；悬停时暂停倒计时，移开后按剩余时长继续 | `number` | `3000` |
 | `show-close` | 是否显示关闭按钮 | `boolean` | `false` |
 | `dangerously-use-h-t-m-l-string` | 是否解析 HTML | `boolean` | `false` |
@@ -82,7 +82,7 @@ ElMessage('你好', getCurrentInstance()?.appContext ?? null);
 
 | 参数 | 说明 | 类型 | 默认值 |
 | ---- | ---- | ---- | ------ |
-| `message` | 消息文本或 VNode，必填 | `string` / `VNode` | — |
+| `message` | 消息文本、VNode 或返回 VNode 的函数，必填 | `string \| VNode \| (() => VNode)` | — |
 | `type` | 类型：`primary` / `success` / `warning` / `info` / `error` | `MessageType` | `info` |
 | `duration` | 自动关闭毫秒数，`0` 不自动关闭 | `number` | `3000` |
 | `show-close` / `showClose` | 是否显示关闭按钮 | `boolean` | `false` |
@@ -103,7 +103,7 @@ ElMessage('你好', getCurrentInstance()?.appContext ?? null);
 
 | 方法 | 说明 | 类型 |
 | ---- | ---- | ---- |
-| `ElMessage(options, appContext?)` | 显示消息，`options` 可为字符串或选项，返回关闭句柄 | `(options: string \| MessageOptions, appContext?: AppContext \| null) => MessageHandle` |
+| `ElMessage(options, appContext?)` | 显示消息，`options` 可为字符串、VNode、返回 VNode 的函数或选项，返回关闭句柄 | `(options: string \| VNode \| (() => VNode) \| MessageOptions, appContext?: AppContext \| null) => MessageHandle` |
 | `ElMessage.primary/success/warning/info/error(options, appContext?)` | 指定类型的快捷方法 | 同上 |
 | `ElMessage.closeAll(type?)` | 关闭全部消息，可传类型只关该类 | `(type?: MessageType) => void` |
 | `handle.close()` | 关闭单条，幂等 | `() => void` |
