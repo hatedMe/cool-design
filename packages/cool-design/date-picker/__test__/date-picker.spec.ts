@@ -248,6 +248,20 @@ test.each([false, true])('DatePicker shortcut 上下文 pick 提交 Dayjs，使�
   wrapper.unmount();
 });
 
+test.each([false, true])('自定义 shortcut 遵循 valueFormat，范围 %s', async (range) => {
+  const wrapper = mount(DatePicker, { props: {
+    type: range ? 'daterange' : 'date', valueFormat: 'YYYY-MM-DD', teleported: false,
+    shortcuts: [{ text: '格式化选择', onClick: ({ emit }) => emit('pick', range
+      ? [dayjs('2026-11-04'), dayjs('2026-11-08')] : dayjs('2026-11-04')) }]
+  } });
+  await wrapper.get('input').trigger('click');
+  await wrapper.get('[data-shortcut="格式化选择"]').trigger('click');
+  const expected = range ? ['2026-11-04', '2026-11-08'] : '2026-11-04';
+  expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([expected]);
+  expect(wrapper.emitted('change')?.at(-1)).toEqual([expected]);
+  wrapper.unmount();
+});
+
 test('DatePicker shortcuts 选择快捷日期并提交', async () => {
   const wrapper = mount(DatePicker, { props: { showConfirm: false,shortcuts: [{ text: '今天', value: new Date(2026, 10, 4) }], teleported: false } });
   await wrapper.get('input').trigger('click');

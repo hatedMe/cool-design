@@ -255,7 +255,15 @@ const createDatePicker = (inline: boolean) => defineComponent({
       if (value != null) applyShortcut(value);
       else shortcut.onClick?.({
         attrs, slots,
-        emit: (_, selected) => applyShortcut(Array.isArray(selected) ? selected.map((date) => date.toDate()) : selected.toDate())
+        emit: (_, selected) => {
+          const format = (date: dayjs.Dayjs): DateValue => {
+            if (inline || !props.valueFormat) return date.toDate();
+            if (props.valueFormat === 'x' || props.valueFormat === 'timestamp') return date.valueOf();
+            if (props.valueFormat === 'X') return date.unix();
+            return date.format(props.valueFormat);
+          };
+          applyShortcut(Array.isArray(selected) ? selected.map(format) : format(selected));
+        }
       });
     };
     const confirm = () => {
