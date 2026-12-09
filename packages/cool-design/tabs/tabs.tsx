@@ -276,6 +276,7 @@ export default defineComponent({
         }
       }
       if (version !== switchVersion) return;
+      if (trigger && !renderedPanes.some(({ pane }) => pane.name === name && !pane.disabled)) return;
       internalActive.value = name;
       removeFocus();
       if (trigger) {

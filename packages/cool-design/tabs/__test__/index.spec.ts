@@ -491,6 +491,22 @@ describe('Tabs', () => {
     iframe.remove();
   });
 
+  test.each(['remove', 'disable'])('异步守卫等待期间目标 %s 后不激活失效页签', async (action) => {
+    let allow!: (value: boolean) => void;
+    const wrapper = mount(Tabs, { props: {
+      modelValue: 'a', panes: [{ name: 'a', label: 'A' }, { name: 'b', label: 'B' }],
+      beforeLeave: () => new Promise<boolean>(resolve => { allow = resolve; })
+    } });
+    await wrapper.get('[data-tabs-tab="b"]').trigger('click');
+    await wrapper.setProps({ panes: action === 'remove' ? [{ name: 'a', label: 'A' }]
+      : [{ name: 'a', label: 'A' }, { name: 'b', label: 'B', disabled: true }] });
+    allow(true);
+    await flushPromises();
+    expect(wrapper.get('[aria-selected="true"]').text()).toBe('A');
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    wrapper.unmount();
+  });
+
   test('受控切换触发事件', async () => {
     const wrapper = mount(Tabs, {
       props: { modelValue: 'first', panes: [{ name: 'first', label: '一' }, { name: 'second', label: '二' }] }
