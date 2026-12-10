@@ -250,7 +250,7 @@ const columns = [
 | expand-row-keys           | 受控展开行键值                                                                | `(string \| number)[]`                                                 | —                    |
 | row-expandable | 展开列的行资格，索引来自当前正文行 | `(row, index) => boolean` | — |
 | append-filter-panel-to | 筛选面板宿主的 CSS 选择器或元素 | `string` / `HTMLElement` | — |
-| reserve-selection        | 替换数据时保留选择，需稳定 `rowKey`                                           | `boolean`                                                              | `false`              |
+| reserve-selection        | 替换数据时保留选择，需稳定 `rowKey`。`getSelectionRows()` 与 `selection-change` 包含跨页选中行；`toggleRowSelection()` 可操作不在当前页的行                                           | `boolean`                                                              | `false`              |
 | tree-props               | 树形字段映射与级联配置                                                        | `{ children?: string; hasChildren?: string; checkStrictly?: boolean }` | —                    |
 | lazy                    | 是否懒加载子节点                                                              | `boolean`                                                              | `false`              |
 | load                    | 懒加载方法，首次展开时调用                                                    | `(row, treeNode: { level: number }, resolve) => void`                  | —                    |

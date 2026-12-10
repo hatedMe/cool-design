@@ -106,14 +106,14 @@ const httpRequest = ({ file, onProgress, onSuccess }: UploadRequestOptions) => {
 <script setup lang="ts">
 import { ref } from 'vue';
 import { Upload } from 'cool-design';
-import type { UploadRawFile } from 'cool-design';
 
-const upload = ref<{ clearFiles: () => void; handleStart: (file: UploadRawFile) => void }>();
+import type { UploadInstance, UploadRawFile } from 'cool-design/upload';
+
+const upload = ref<UploadInstance>();
 const handleExceed = (files: UploadRawFile[]) => {
   upload.value?.clearFiles();
   const file = files[0];
-  if (file) {
-    file.uid = Date.now();
+  if (file instanceof File) {
     upload.value?.handleStart(file);
   }
 };
@@ -197,6 +197,8 @@ const beforeUpload = (file: UploadRawFile) => file.type.startsWith('image/') && 
 </template>
 ```
 
+已有文件省略 `status` 时按 `success` 处理。预置文件如需通过 `submit()` 上传，必须提供 `raw` 并显式设置 `status: 'ready'`。显式传入的 `uid` 必须在列表中唯一。
+
 ## API
 ### 属性
 
@@ -229,7 +231,7 @@ const beforeUpload = (file: UploadRawFile) => file.type.startsWith('image/') && 
 | on-error | 上传失败回调 | `(error: Error, file: UploadFile, files: UploadFiles) => void \| Promise<boolean \| void>` | — |
 | on-progress | 上传进度回调 | `(event: UploadProgressEvent, file: UploadFile, files: UploadFiles) => void \| Promise<boolean \| void>` | — |
 | on-change | 文件列表变化回调 | `(file: UploadFile, files: UploadFiles) => void \| Promise<boolean \| void>` | — |
-| on-exceed | 超出 `limit` 时回调 | `(files: UploadRawFile[], fileList: UploadFiles) => void \| Promise<boolean \| void>` | — |
+| on-exceed | 超出 `limit` 时回调；此时新文件尚未分配 `uid` | `(files: UploadRawFile[], fileList: UploadUserFile[]) => void \| Promise<boolean \| void>` | — |
 
 `model-value` 与 `file-list` 同时提供时，`file-list` 优先作为受控数据源。
 
@@ -244,7 +246,7 @@ const beforeUpload = (file: UploadRawFile) => file.type.startsWith('image/') && 
 | error | 上传失败 | `error: Error, file: UploadFile, files: UploadFiles` |
 | progress | 上传进度 | `event: UploadProgressEvent, file: UploadFile, files: UploadFiles` |
 | remove | 文件移除 | `file: UploadFile, files: UploadFiles` |
-| exceed | 超出数量限制 | `files: UploadRawFile[], fileList: UploadFiles` |
+| exceed | 超出数量限制 | `files: File[], fileList: UploadFiles` |
 
 单独使用 `@change`、`:on-change` 或 `:on-change.camel` 时，每次变化调用一次。显式同时绑定 `:on-change` 和 `@change` 时，先调用属性回调，再派发事件。`@change.once` 只接收第一次变化。其他同名事件和回调遵循相同规则。
 

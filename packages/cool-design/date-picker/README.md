@@ -49,6 +49,8 @@ DatePicker 用于选择日期、月份、年份、周、多个日期和日期范
 </DatePicker>
 ```
 
+快捷项的 `value` 接受 `Date`、`string`、`number` 或这些值的数组。弹出模式直接提交预设值；回调通过 `pick` 提交时按 `value-format` 转换。设置 `:show-footer="false"` 会隐藏弹出模式的快捷按钮。
+
 ## API
 
 ### 属性
@@ -70,7 +72,7 @@ DatePicker 用于选择日期、月份、年份、周、多个日期和日期范
 | editable            | 是否允许手动输入                                               | `boolean`                              | `true`         |
 | clearable           | 是否可清空                                                     | `boolean`                              | `true` |
 | size                | 尺寸                                                           | `string`                               | 继承 FormItem、Form 或 ConfigProvider   |
-| shortcuts           | 快捷选项；弹出模式无 `value` 时调用 `onClick({ attrs, slots, emit })`，可通过 `emit('pick', dayjsValue)` 选择日期或日期数组 | `Array<{ text: string; value?: Date \| Date[] \| (() => Date \| Date[]); onClick?: Function }>` | — |
+| `shortcuts` | 快捷项。可传 `value` 或返回值的工厂，也可用 `onClick({ attrs, slots, emit })` 并调用 `emit('pick', value)`，其中 `value` 为 `Dayjs` 或 `Dayjs[]` | `DatePickerPanelShortcut[]` | — |
 | default-value | 无选中值时面板的初始日期 | `DateModelValue` | `null` |
 | default-time         | 选择日期时的初始时间                                           | `string` / `number` / `Date` / `Array<string \| number \| Date>` | — |
 | show-confirm        | 在日期时间和多选模式显示确认按钮；选择即更新绑定值，关闭时触发 change | `boolean`                              | `true` |

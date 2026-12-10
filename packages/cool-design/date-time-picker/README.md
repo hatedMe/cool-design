@@ -10,7 +10,7 @@ DateTimePicker 用于选择日期和时间，支持单值和日期时间范围�
 <DateTimePicker v-model="dateTime" />
 ```
 
-未设置 `value-format` 时，单值返回 `Date`，范围返回 `Date[]`。设置后返回指定格式的字符串或时间戳，支持秒精度。启用 `show-confirm` 时，确认后提交草稿。
+未设置 `value-format` 时，单值返回 `Date`，范围返回 `Date[]`。设置后返回指定格式的字符串或时间戳，支持秒精度。选中有效值时即发出 `update:modelValue`；日期时间面板中的待通知变更在确认或关闭时通过 `change` 发出。
 
 也可以使用 `<DateTimePicker v-model="range" type="datetimerange" range-separator="至" />` 选择范围。此扩展组件的导入名为 `DateTimePicker`。
 
@@ -31,12 +31,12 @@ DateTimePicker 用于选择日期和时间，支持单值和日期时间范围�
 | `readonly` | 只读 | `boolean` | `false` |
 | `editable` | 是否允许手动输入 | `boolean` | `true` |
 | `default-time` | 日期选中时的初始时间，范围可分别指定两端 | `DateModelValue` | `null` |
-| `shortcuts` | 快捷选项，`DateValue` 为 `string` / `number` / `Date` | `{ text: string; value: DateValue \| DateValue[] \| (() => DateValue \| DateValue[]) }[]` | — |
+| `shortcuts` | 快捷项。可传 `value` 或返回值的工厂，也可用 `onClick({ attrs, slots, emit })` 并调用 `emit('pick', value)`，其中 `value` 为 `Dayjs` 或 `Dayjs[]` | `DatePickerPanelShortcut[]` | — |
 | `disabled-hours` / `disabled-minutes` / `disabled-seconds` | 返回不可选的小时、分钟或秒 | `(...args: number[]) => number[]` | — |
 | `show-now` | 单值模式下启用 `show-footer` 时，是否显示“现在”按钮 | `boolean` | `true` |
 | `show-footer` | 是否显示底部栏 | `boolean` | `true` |
 | `show-week-number` | 是否显示周数列 | `boolean` | `false` |
-| `automatic-dropdown` | 点击输入框或按回车时自动展开 | `boolean` | `true` |
+| `automatic-dropdown` | 聚焦输入框时自动展开；关闭此项后点击或按回车仍可打开 | `boolean` | `true` |
 | `validate-event` | 值变化时触发表单校验 | `boolean` | `true` |
 | `empty-values` | 视为空的模型值 | `unknown[]` | 继承 ConfigProvider |
 | `value-on-clear` | 清空时的回退值或工厂 | `DateModelValue \| boolean \| (() => unknown)` | 继承 ConfigProvider，根级 `null` |

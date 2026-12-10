@@ -21,7 +21,7 @@ import { Progress } from 'cool-design';
 </script>
 ```
 
-## API 说明
+## API
 
 ### 属性
 

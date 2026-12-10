@@ -39,6 +39,11 @@ function demo(path: string, name: string, title: string, description: string): D
     loadSource: async () =>
       (await loadSource())
         .trim()
+        .replace(/\bfrom (['"])\.\.\/(?:index|types)\1/g, (_, quote: string) => {
+          const segments = path.split('/');
+          const component = segments[segments.length - 3];
+          return `from ${quote}cool-design/${component}${quote}`;
+        })
         .replaceAll('from "../../index"', "from 'cool-design'")
         .replaceAll('from "../../packages/cool-design/index"', "from 'cool-design'")
         .replaceAll("from '../../index'", "from 'cool-design'")
@@ -537,7 +542,7 @@ export const pages: Page[] = [
     title: 'Step 步骤',
     group: '导航组件',
     markdown:
-      '# Step 步骤\n\n### 介绍\n\nSteps 的子组件，声明单个步骤。\n\n## 用法\n\n在 `Steps` 中按顺序声明步骤：\n\n```vue\n<Steps :active="1">\n  <Step title="提交" description="填写信息" />\n  <Step title="审核" description="等待确认" />\n</Steps>\n```\n\n## API\n\n### Attributes\n\n| 参数 | 说明 | 类型 | 默认值 |\n| ---- | ---- | ---- | ------ |\n| `title` | 标题 | `string` | `\'\'` |\n| `description` | 描述 | `string` | `\'\'` |\n| `icon` | 图标 | `string` | `\'\'` |\n| `status` | 显式状态 | `StepStatus` | `\'\'` |\n\n### Slot\n\n| 名称 | 说明 |\n| ---- | ---- |\n| `icon` | 自定义图标 |\n| `title` | 自定义标题 |\n| `description` | 自定义描述 |\n',
+      '# Step 步骤\n\n### 介绍\n\nSteps 的子组件，声明单个步骤。\n\n## 用法\n\n在 `Steps` 中按顺序声明步骤：\n\n```vue\n<Steps :active="1">\n  <Step title="提交" description="填写信息" />\n  <Step title="审核" description="等待确认" />\n</Steps>\n```\n\n## API\n\n### Attributes\n\n| 参数 | 说明 | 类型 | 默认值 |\n| ---- | ---- | ---- | ------ |\n| `title` | 标题 | `string` | `\'\'` |\n| `description` | 描述 | `string` | `\'\'` |\n| `icon` | 图标 | `string` / `Component` | `\'\'` |\n| `status` | 显式状态 | `StepStatus` | `\'\'` |\n\n### Slot\n\n| 名称 | 说明 |\n| ---- | ---- |\n| `icon` | 自定义图标 |\n| `title` | 自定义标题 |\n| `description` | 自定义描述 |\n',
     demos: [
       demo(
         '../../packages/cool-design/steps/demo/element.vue',
@@ -645,7 +650,7 @@ export const pages: Page[] = [
     title: 'CollapseItem 折叠项',
     group: '数据展示',
     markdown:
-      '# CollapseItem 折叠项\n\n### 介绍\n\nCollapse 的子组件，声明单个可折叠面板。\n\n## 用法\n\n在 `Collapse` 中声明折叠面板：\n\n```vue\n<Collapse v-model="activeNames">\n  <CollapseItem title="标题" name="1">内容</CollapseItem>\n</Collapse>\n```\n\n## API\n\n### Attributes\n\n| 参数 | 说明 | 类型 | 默认值 |\n| ---- | ---- | ---- | ------ |\n| `name` | 唯一标识 | `string \\| number` | 序号 |\n| `title` | 标题文本 | `string` | `\'\'` |\n| `disabled` | 是否禁用 | `boolean` | `false` |\n| `icon` | 自定义展开图标，替换默认箭头 | `string \\| Component` | — |\n\n### Slot\n\n| 名称 | 说明 |\n| ---- | ---- |\n| `title` | 自定义标题 |\n| `default` | 面板内容 |\n| `icon` | 自定义展开图标 |\n',
+      '# CollapseItem 折叠项\n\n### 介绍\n\nCollapse 的子组件，声明单个可折叠面板。\n\n## 用法\n\n在 `Collapse` 中声明折叠面板：\n\n```vue\n<Collapse v-model="activeNames">\n  <CollapseItem title="标题" name="1">内容</CollapseItem>\n</Collapse>\n```\n\n## API\n\n### Attributes\n\n| 参数 | 说明 | 类型 | 默认值 |\n| ---- | ---- | ---- | ------ |\n| `name` | 唯一标识 | `string \\| number` | 序号 |\n| `title` | 标题文本 | `string` | `\'\'` |\n| `disabled` | 是否禁用 | `boolean` | `false` |\n| `icon` | 自定义展开图标，替换默认箭头 | `string \\| Component` | — |\n\n### Slot\n\n| 名称 | 说明 |\n| ---- | ---- |\n| `title` | 自定义标题，参数 `{ isActive }` |\n| `default` | 面板内容 |\n| `icon` | 自定义展开图标，参数 `{ isActive }` |\n\n### Exposes\n\n| 名称 | 说明 | 类型 |\n| --- | --- | --- |\n| `isActive` | 面板是否展开 | `boolean` |\n',
     demos: [
       demo(
         '../../packages/cool-design/collapse/demo/basic.vue',
@@ -849,7 +854,7 @@ export const pages: Page[] = [
     title: 'UploadDragger 拖拽上传区',
     group: '表单组件',
     markdown:
-      '# UploadDragger 拖拽上传区\n\n### 介绍\n\n拖拽上传的独立形态，内部即 Upload 的 `drag` 模式，文件悬停时区域高亮；插槽与属性透传给 Upload。\n\n## 用法\n\n```vue\n<UploadDragger multiple action="/api/upload">\n  <p>将文件拖到此处，或点击选择</p>\n</UploadDragger>\n```\n\n## API\n\n### Attributes\n\n除 `drag`（恒为 `true`）外，其余属性与 `Upload` 一致，见 [Upload](#/components/upload)。\n\n### Slot\n\n| 插槽 | 说明 |\n| ---- | ---- |\n| `default` | 区域内容 |\n| `tip` | 底部提示 |\n',
+      '# UploadDragger 拖拽上传区\n\n### 介绍\n\n拖拽上传的独立形态，内部即 Upload 的 `drag` 模式，文件悬停时区域高亮；插槽与属性透传给 Upload。\n\n## 用法\n\n```vue\n<UploadDragger multiple action="/api/upload">\n  <p>将文件拖到此处，或点击选择</p>\n</UploadDragger>\n```\n\n## API\n\n### Attributes\n\n除 `drag`（恒为 `true`）外，其余属性与 `Upload` 一致，见 [Upload](#/components/upload)。\n\n### Slot\n\n| 插槽 | 说明 |\n| ---- | ---- |\n| `default` | 区域内容 |\n| `tip` | 底部提示 |\n| `trigger` | 自定义选择文件的触发器，参数 `{ choose }` |\n| `file` | 自定义文件项，参数同 Upload 的 `file` 插槽 |\n',
     demos: [
       demo(
         '../../packages/cool-design/upload/demo/dragger.vue',
@@ -981,7 +986,7 @@ export const pages: Page[] = [
     title: 'Directives 指令',
     group: '反馈组件',
     markdown:
-      '# Directives 指令\n\n### 介绍\n\n提供常用 Vue 3 指令：加载遮罩、点击外部、无限滚动与浮层挂载，全量安装时自动注册；按需使用时可导入 `installDirectives` 或单独导入 `LoadingDirective`、`ClickOutside`、`InfiniteScroll`、`VPopover`。\n\n## 用法\n\n```vue\n<div v-loading="pending" />\n<div v-click-outside="close">内容</div>\n<div v-infinite-scroll="loadMore" infinite-scroll-distance="20">列表</div>\n<button v-popover="\'悬停显示的说明\'">查看</button>\n```\n\n## API\n\n### Attributes\n\n| 指令 | 值 | 说明 |\n| --- | --- | --- |\n| `v-loading` | `boolean` / `{ text?; background?; fullscreen?; lock?; body?; spinner?; svg?; svgViewBox?; svgSize? }` | 显示或隐藏遮罩；支持 `fullscreen` / `lock` / `body` modifiers 与 `element-loading-*` 元素属性 |\n| `v-click-outside` | `(event: Event) => void` | 点击元素外部时触发 |\n| `v-infinite-scroll` | `() => void` | 滚动到底部指定距离时触发 |\n| `v-popover` | `string` / `PopoverDirectiveValue` | 为任意元素挂载浮层，值更新自动重建 |\n\n### v-infinite-scroll 元素属性\n\n| 属性 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `infinite-scroll-disabled` | 是否禁用加载 | `boolean` | `false` |\n| `infinite-scroll-delay` | 节流间隔（毫秒） | `number` | `200` |\n| `infinite-scroll-distance` | 底部触发距离（像素） | `number` | `0` |\n| `infinite-scroll-immediate` | 内容未填满时是否立即触发 | `boolean` | `true` |\n',
+      '# Directives 指令\n\n### 介绍\n\n提供常用 Vue 3 指令：加载遮罩、点击外部、无限滚动与浮层挂载，全量安装时自动注册；按需使用时可导入 `installDirectives` 或单独导入 `LoadingDirective`、`ClickOutside`、`InfiniteScroll`、`VPopover`。\n\n## 用法\n\n```vue\n<div v-loading="pending" />\n<div v-click-outside="close">内容</div>\n<div v-infinite-scroll="loadMore" infinite-scroll-distance="20">列表</div>\n<button v-popover="\'悬停显示的说明\'">查看</button>\n```\n\n## API\n\n### Attributes\n\n| 指令 | 值 | 说明 |\n| --- | --- | --- |\n| `v-loading` | `boolean` / `{ text?; background?; fullscreen?; lock?; body?; spinner?; svg?; svgViewBox?; svgSize? }` | 显示或隐藏遮罩；支持 `fullscreen` / `lock` / `body` modifiers 与 `element-loading-*` 元素属性 |\n| `v-click-outside` | `(event: Event) => void` | 点击元素外部时触发 |\n| `v-infinite-scroll` | `() => void` | 滚动到底部指定距离时触发 |\n| `v-popover` | `string` / `PopoverDirectiveValue` | 为任意元素挂载浮层，替换绑定值时重建，原地修改同一对象不会重建 |\n\n`PopoverDirectiveValue` 支持 `content`、`title`、`placement`、`trigger`、`effect`、`offset`、`showArrow`、`disabled`。\n\n`v-loading` 的元素属性有 `element-loading-text`、`element-loading-background`、`element-loading-spinner`、`element-loading-svg`、`element-loading-svg-view-box` 和 `element-loading-svg-size`。选项对象优先于元素属性。\n\n### v-infinite-scroll 元素属性\n\n| 属性 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `infinite-scroll-disabled` | 是否禁用加载 | `boolean` | `false` |\n| `infinite-scroll-delay` | 节流间隔（毫秒） | `number` | `200` |\n| `infinite-scroll-distance` | 底部触发距离（像素） | `number` | `0` |\n| `infinite-scroll-immediate` | 内容未填满时是否立即触发 | `boolean` | `true` |\n',
     demos: [
       demo(
         '../../packages/cool-design/loading/demo/directive.vue',
@@ -1066,7 +1071,7 @@ pages.push({
   group: '数据展示',
   imports: ['InfiniteScroll'],
   markdown:
-    '# InfiniteScroll 无限滚动\n\n## 组件介绍\n\n滚动到列表底部时加载更多数据。可使用 `v-infinite-scroll` 指令，或使用 [Scrollbar](#/components/scrollbar) 的 `end-reached` 事件。\n\n## 基础用法\n\n通过局部导入 `InfiniteScroll as vInfiniteScroll` 注册指令，绑定加载函数，并将加载中与无更多数据状态合并为禁用条件。完整可运行用法见本页演示。\n\n## API\n\n### 指令属性\n\n| 参数 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `v-infinite-scroll` | 到底部执行的加载函数 | `() => void` | — |\n| `infinite-scroll-disabled` | 暂停加载 | `boolean` | `false` |\n| `infinite-scroll-delay` | 节流毫秒数 | `number` | `200` |\n| `infinite-scroll-distance` | 距底部触发距离 | `number` | `0` |\n| `infinite-scroll-immediate` | 初始未填满时加载 | `boolean` | `true` |\n\n### 事件与插槽\n\n指令没有专用事件或插槽，列表内容由使用方声明。\n',
+    '# InfiniteScroll 无限滚动\n\n## 组件介绍\n\n滚动到列表底部时加载更多数据。可使用 `v-infinite-scroll` 指令，或使用 [Scrollbar](#/components/scrollbar) 的 `end-reached` 事件。本库仍支持此指令。\n\n## 基础用法\n\n通过局部导入 `InfiniteScroll as vInfiniteScroll` 注册指令，绑定加载函数，并将加载中与无更多数据状态合并为禁用条件。完整可运行用法见本页演示。\n\n## API\n\n### 指令属性\n\n| 参数 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `v-infinite-scroll` | 到底部执行的加载函数 | `() => void` | — |\n| `infinite-scroll-disabled` | 暂停加载 | `boolean` | `false` |\n| `infinite-scroll-delay` | 节流毫秒数 | `number` | `200` |\n| `infinite-scroll-distance` | 距底部触发距离 | `number` | `0` |\n| `infinite-scroll-immediate` | 初始未填满时加载 | `boolean` | `true` |\n\n### 事件与插槽\n\n指令没有专用事件或插槽，列表内容由使用方声明。\n',
   demos: [
     demo(
       '../../packages/cool-design/loading/demo/infinite.vue',
@@ -1081,6 +1086,44 @@ pages.push({
 const popperPage = pages.find((page) => page.id === 'components/popper')!;
 for (const [id, name] of [['popper-trigger', 'PopperTrigger'], ['popper-content', 'PopperContent'], ['popper-arrow', 'PopperArrow']]) {
   pages.push({ ...popperPage, id: `components/${id}`, title: `${name} 底层浮层子组件`, imports: [name] });
+}
+
+// 子页可从主页面进入，但不占用侧栏条目。
+const relatedPages: Record<string, string[]> = {
+  button: ['button-group'],
+  layout: ['row', 'col'],
+  container: ['header', 'aside', 'main', 'footer'],
+  splitter: ['splitter-panel'],
+  menu: ['menu-item', 'sub-menu', 'menu-item-group'],
+  breadcrumb: ['breadcrumb-item'],
+  tabs: ['tab-pane'],
+  dropdown: ['dropdown-menu', 'dropdown-item'],
+  steps: ['step'],
+  anchor: ['anchor-link'],
+  carousel: ['carousel-item'],
+  collapse: ['collapse-item'],
+  descriptions: ['descriptions-item'],
+  image: ['image-viewer'],
+  skeleton: ['skeleton-item'],
+  timeline: ['timeline-item'],
+  tour: ['tour-step'],
+  upload: ['upload-dragger'],
+  cascader: ['cascader-panel'],
+  select: ['select-option', 'select-option-group'],
+  checkbox: ['checkbox-button', 'checkbox-group'],
+  radio: ['radio-group', 'radio-button'],
+  form: ['form-item'],
+  table: ['table-column'],
+  loading: ['directives'],
+  popper: ['popper-trigger', 'popper-content', 'popper-arrow']
+};
+for (const [parent, children] of Object.entries(relatedPages)) {
+  const page = pages.find(({ id }) => id === `components/${parent}`)!;
+  const links = children.map(child => {
+    const target = pages.find(({ id }) => id === `components/${child}`)!;
+    return `[${target.title}](#/${target.id})`;
+  });
+  page.markdown = page.markdown.replace(/^## API\s*$/m, `## 相关文档\n\n${links.join(' · ')}\n\n## API\n`);
 }
 
 // 侧边栏按主组件组织；子组件文档保留独立地址。

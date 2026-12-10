@@ -24,7 +24,7 @@ afterEach(() => {
 });
 
 describe('PC 组件文档站', () => {
-  it.each(['collapse', 'carousel', 'card', 'dialog', 'popover', 'popconfirm', 'tooltip'])('%s 页面独立展示 API 区域', async (name) => {
+  it.each(['collapse', 'carousel', 'card', 'dialog', 'popover', 'popconfirm', 'tooltip', 'tag', 'progress'])('%s 页面独立展示 API 区域', async (name) => {
     const wrapper = await open(`#/components/${name}`);
     expect(wrapper.get('#api').text()).toContain('Attributes');
   });

@@ -53,6 +53,7 @@
 | `check`          | 勾选后触发               | `data, { checkedKeys, checkedNodes, halfCheckedKeys, halfCheckedNodes }` |
 | `current-change` | 当前节点变化             | `data, node`                              |
 | `node-expand` / `node-collapse` | 展开/收起  | `data, node`                              |
+| `node-drop` | 外部元素拖入节点并释放 | `data, node: TreeV2Node, event: DragEvent` |
 
 ### 插槽
 

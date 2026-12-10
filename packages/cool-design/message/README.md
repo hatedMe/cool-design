@@ -34,7 +34,7 @@ handle.close();
 ElMessage.closeAll();
 ```
 
-`offset` 为距边缘像素，默认 `20`。`placement` 可选 `top` / `bottom`，默认 `top`，同位置消息垂直堆叠。`center` 居中文本，`customClass` 附加类名。
+`offset` 为距边缘像素，默认 `20`。`placement` 可选 `top` / `top-left` / `top-right` / `bottom` / `bottom-left` / `bottom-right`，默认 `top`，同位置消息垂直堆叠。`center` 居中文本，`customClass` 附加类名。
 
 ```ts
 ElMessage({ message: '底部提示', placement: 'bottom', offset: 40 });
@@ -53,6 +53,8 @@ import { getCurrentInstance } from 'vue';
 ElMessage('你好', getCurrentInstance()?.appContext ?? null);
 ```
 
+分组按应用上下文和位置匹配，堆叠按位置计算；两者都不以 `appendTo` 隔离。合并时保留第一条消息的挂载容器。
+
 ## API
 
 ### 声明式属性
@@ -63,6 +65,7 @@ ElMessage('你好', getCurrentInstance()?.appContext ?? null);
 | `message` | 消息文本、VNode 或返回 VNode 的函数，必填 | `string \| VNode \| (() => VNode)` | — |
 | `duration` | 自动关闭毫秒数，`0` 不自动关闭；悬停时暂停倒计时，移开后按剩余时长继续 | `number` | `3000` |
 | `show-close` | 是否显示关闭按钮 | `boolean` | `false` |
+| `repeat-num` | 大于 `1` 时显示计数徽标，变化时重置倒计时 | `number` | — |
 | `dangerously-use-h-t-m-l-string` | 是否解析 HTML | `boolean` | `false` |
 | `center` | 文本是否居中 | `boolean` | `false` |
 | `plain` | 朴素样式（浅色底、同色系边框） | `boolean` | `false` |
@@ -85,11 +88,11 @@ ElMessage('你好', getCurrentInstance()?.appContext ?? null);
 | `message` | 消息文本、VNode 或返回 VNode 的函数，必填 | `string \| VNode \| (() => VNode)` | — |
 | `type` | 类型：`primary` / `success` / `warning` / `info` / `error` | `MessageType` | `info` |
 | `duration` | 自动关闭毫秒数，`0` 不自动关闭 | `number` | `3000` |
-| `show-close` / `showClose` | 是否显示关闭按钮 | `boolean` | `false` |
+| `showClose` | 是否显示关闭按钮 | `boolean` | `false` |
 | `offset` | 距边缘像素 | `number` | `20` |
 | `appendTo` | 消息挂载的元素或选择器，选择器未匹配时回退到 `document.body` | `string \| HTMLElement` | `document.body` |
 | `zIndex` | 单条服务浮层层级 | `number` | 按应用层级递增 |
-| `placement` | 位置：`top` / `bottom` | `MessagePlacement` | `top` |
+| `placement` | 位置：`top` / `top-left` / `top-right` / `bottom` / `bottom-left` / `bottom-right` | `MessagePlacement` | `top` |
 | `dangerouslyUseHTMLString` | 是否解析 HTML | `boolean` | `false` |
 | `center` | 文本是否居中 | `boolean` | `false` |
 | `plain` | 朴素样式（浅色底、同色系边框） | `boolean` | `false` |

@@ -8,6 +8,7 @@ import NotificationDemo from '../../../packages/cool-design/notification/demo/ad
 import LoadingDemo from '../../../packages/cool-design/loading/demo/directive.vue';
 import InfiniteDemo from '../../../packages/cool-design/loading/demo/infinite.vue';
 import DraggerDemo from '../../../packages/cool-design/upload/demo/dragger.vue';
+import LimitDemo from '../../../packages/cool-design/upload/demo/limit.vue';
 import PictureDemo from '../../../packages/cool-design/upload/demo/picture-card.vue';
 import AlertDemo from '../../../packages/cool-design/alert/demo/advanced.vue';
 import DrawerDemo from '../../../packages/cool-design/drawer/demo/advanced.vue';
@@ -41,6 +42,18 @@ const demos: [string, Component][] = [
 ];
 
 describe('反馈与服务补齐演示', () => {
+  it('上传限量演示的按钮打开文件选择器', async () => {
+    const wrapper = mount(LimitDemo);
+    const input = wrapper.get<HTMLInputElement>('input[type="file"]').element;
+    const click = vi.spyOn(input, 'click');
+    try {
+      await wrapper.get('button').trigger('click');
+      expect(click).toHaveBeenCalledOnce();
+    } finally {
+      click.mockRestore();
+      wrapper.unmount();
+    }
+  });
   it.each(demos)('%s 可挂载和卸载', (_name, component) => {
     const wrapper = mount(component);
     try {

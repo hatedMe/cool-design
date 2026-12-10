@@ -32,7 +32,8 @@
 | `model-value`    | 选中值，多选时为数组                       | `string \| number \| boolean \| (string \| number)[] \| null` | `null`   |
 | `data`          | 树形节点数据                               | `TreeSelectNode[]`                         | `[]`     |
 | `props` | 字段映射：`label` / `children` / `disabled` / `isLeaf` / `class`，与 Tree 一致 | `TreePropsMapping` | `{}` |
-| `node-key` | 节点唯一标识字段及选中值字段 | `string` | `value` |
+| `node-key` | 节点唯一标识字段及选中值字段 | `string` | `value-key` 或 `value` |
+| `value-key` | 未提供有效的 `node-key` 时使用的字段名 | `string` | — |
 | `lazy` | 是否懒加载节点 | `boolean` | `false` |
 | `load` | 懒加载方法 | `TreeLoadFunction` | — |
 | `cache-data` | 未加载节点的标签回显数据 | `TreeSelectNode[]` | `[]` |

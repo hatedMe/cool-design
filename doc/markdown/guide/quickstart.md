@@ -220,6 +220,10 @@ const rules: FormRules<{ name: string }> = {
 
 使用时请注意：FormItem 的局部规则与表单规则合并，`required` 参与校验；InputNumber 严格步长限制为 step 的整数倍；TableV2 的排序参数只控制指示，业务通过 `column-sort` 处理并更新 `data`。使用旧版本自有排序行为的页面需相应调整。
 
+## 兼容命名与迁移
+
+`El*` 兼容名称不保证属性默认值、事件参数和插槽行为等价。迁移时请以本库 API 为准，尤其是 [Steps](#/components/steps) 的 `change`、[Drawer](#/components/drawer) 的 `resize-*` 和 [Menu](#/components/menu) 中 MenuItem 的 `click`。本站示例使用显式导入。服务端渲染请参阅 [ConfigProvider](#/components/config-provider) 的 ID 和浮层说明。
+
 ## 下一步
 
 - [Form 表单](#/components/form)：校验、提交和重置。

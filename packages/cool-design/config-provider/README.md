@@ -28,6 +28,7 @@ import { ConfigProvider, en } from 'cool-design/config-provider';
 | --------- | ----------------------------- | ------------------------------ | ---------------------- |
 | theme     | 主题：`light` / `dark`        | `string`                       | 继承父级，根级 `light` |
 | size      | 尺寸：`small` / `default` / `large` | `string`                  | 继承父级，根级 `default` |
+| experimental-features | 实验配置占位；目前没有公开开关 | `Record<string, never>` | 与父级配置合并 |
 | theme-vars | CSS 变量，使用完整变量名      | `Record<string, string>`       | 与父级变量合并         |
 | locale | 语言对象，采用 `{ name, el }` 结构 | `Language` | 继承父级，根级 `en` |
 | z-index | `useZIndex` 使用的基础层级 | `number` | 继承父级，根级 `2000` |

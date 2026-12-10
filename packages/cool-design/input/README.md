@@ -67,6 +67,7 @@
 | parser                  | 输入值解析函数                           | `(value: string) => string` | —          |
 | autosize                | 文本域自适应高度，可配置 `minRows`/`maxRows` | `boolean` / `object`   | `false`      |
 | resize                  | 文本域调整方向：`none` / `both` / `horizontal` / `vertical` | `string` | —     |
+| `model-modifiers` | 支持 `v-model.trim`（去除首尾空白）、`v-model.number`（数字转换）和 `v-model.lazy`（在原生 `change` 时更新模型） | `{ trim?: boolean; number?: boolean; lazy?: boolean }` | `{}` |
 | validate-event           | 是否触发表单校验                         | `boolean`                 | `true`       |
 
 ### 事件

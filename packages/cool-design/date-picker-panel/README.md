@@ -19,7 +19,7 @@ const value = ref<DatePickerPanelModelValue>(null);
 </template>
 ```
 
-默认模型输出 `Date` 或 `Date[]`。设置 `value-format` 后，输入和事件按指定格式处理。范围选择先发出 `calendar-change`，两个端点有效时更新模型。多选值按选择顺序排列，再次点击同一个日期、月份、季度或年份会取消该项。
+默认模型输出 `Date` 或 `Date[]`。`value-format` 只格式化模型输出；`calendar-change` 和 `panel-change` 仍传递 `Date`。范围选择先发出 `calendar-change`，两个端点有效时更新模型。多选值按选择顺序排列，再次点击同一个日期、月份、季度或年份会取消该项。
 
 ## API
 
@@ -41,7 +41,7 @@ const value = ref<DatePickerPanelModelValue>(null);
 | `disabled-seconds` | 禁用的秒列表 | `(hour: number, minute: number, role: string, comparingDate?: Dayjs) => number[]` | — |
 | `arrow-control` | 使用箭头按钮调整时间 | `boolean` | `false` |
 | `cell-class-name` | 日期单元格的自定义类名 | `(date: Date) => string` | — |
-| `shortcuts` | 快捷选择项，支持日期、范围和工厂函数 | `DatePickerPanelShortcut[]` | `[]` |
+| `shortcuts` | 快捷项。可传 `value` 或返回值的工厂，也可用 `onClick({ attrs, slots, emit })` 并调用 `emit('pick', value)`，其中 `value` 为 `Dayjs` 或 `Dayjs[]` | `DatePickerPanelShortcut[]` | `[]` |
 | `border` | 显示面板边框 | `boolean` | `true` |
 | `editable` | 允许手动编辑日期时间输入框 | `boolean` | `true` |
 | `clearable` | 在日期时间范围底栏显示清空按钮 | `boolean` | `true` |

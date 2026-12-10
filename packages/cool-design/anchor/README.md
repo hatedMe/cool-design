@@ -20,7 +20,7 @@
 </Anchor>
 ```
 
-`direction="horizontal"` 横向排列（不支持 `sub-link` 插槽）；`type="underline"` 下划线高亮风格；`marker` 控制侧边标记线；`container` 传选择器或元素可在自定义滚动容器内生效。
+`direction="horizontal"` 横向排列（本库仍会渲染 `sub-link` 插槽）；`type="underline"` 下划线高亮风格；`marker` 控制侧边标记线；`container` 传选择器或元素可在自定义滚动容器内生效。
 
 ## API
 

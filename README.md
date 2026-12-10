@@ -26,18 +26,7 @@ An enterprise-class UI components based on Cool Design and Vue.
 
 ### Components
 
-组件提供完整的属性、事件、插槽与实例方法。导入路径、主题配置和使用方式详见[快速上手](doc/markdown/guide/quickstart.md)。当前覆盖：
-
-| 分类 | 组件 |
-| --- | --- |
-| 基础 | Button / ButtonGroup、Border、Color、Text、Typography（排版 token）、Icon、Link、Layout（Row / Col）、Container / Header / Aside / Main / Footer、Space、Scrollbar、Splitter / SplitterPanel、ConfigProvider |
-| 表单 | Form / FormItem、Input、InputNumber、InputTag、InputOtp、Autocomplete、Mention、Select / SelectOption / SelectOptionGroup、SelectV2、Cascader、CascaderPanel、TreeSelect、TimeSelect、TimePicker、DatePicker、DateTimePicker、Calendar、Checkbox / CheckboxButton / CheckboxGroup、Radio / RadioButton / RadioGroup、Switch、Slider、Rate、Transfer、Upload |
-| 数据 | Table、TableV2、Tag、Progress、Tree、TreeV2、Pagination、Descriptions、Empty、Skeleton、Result、Statistic、Countdown、Segmented |
-| 导航 | Affix、Anchor、Backtop、Breadcrumb、Dropdown、Menu、PageHeader、Steps、Tabs |
-| 反馈 | Alert、Dialog、Drawer、Loading、Message、MessageBox、Notification、Popconfirm、Popover、Tooltip、Tour |
-| 其他 | Avatar、Badge、Card、Carousel、Collapse、Divider、Image、Timeline、Watermark |
-
-文档站包含每个组件的 API 说明与可运行示例；破坏性变更见 [CHANGELOG.md](./CHANGELOG.md)。
+组件目录由文档站统一维护。运行 `npm run dev:docs` 后打开组件目录；导入路径和使用方式见[快速上手](doc/markdown/guide/quickstart.md)，破坏性变更见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ### Browsers
 

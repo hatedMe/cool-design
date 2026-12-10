@@ -93,13 +93,14 @@ Notify({ title: '你好', message: '内容' }, getCurrentInstance()?.appContext 
 | ---- | ---- | ---- | ------ |
 | `title` | 标题 | `string` | — |
 | `message` | 内容 | `string` | — |
+| `icon` | 自定义图标 | `string \| Component` | — |
 | `type` | 类型：`primary` / `success` / `warning` / `info` / `error`（`danger` 为别名） | `NotificationType` | `warning` |
 | `size` | 尺寸：`large` / `normal` / `small` | `string` | `normal` |
 | `duration` | 自动关闭毫秒数，`0` 不自动关闭 | `number` | `4500` |
 | `position` | 位置：`top-right` / `top-left` / `bottom-right` / `bottom-left` | `NotificationPosition` | `top-right` |
 | `offset` | 额外偏移像素 | `number` | `0` |
 | `zIndex` | 单条服务浮层层级 | `number` | 按应用层级递增 |
-| `show-close` / `showClose` | 是否显示关闭按钮 | `boolean` | `true` |
+| `showClose` | 是否显示关闭按钮 | `boolean` | `true` |
 | `dangerouslyUseHTMLString` | 是否解析 HTML（仅 `message`） | `boolean` | `false` |
 | `customClass` | 自定义类名 | `string` | — |
 | `onClick` | 点击回调 | `(event: MouseEvent) => void` | — |
@@ -109,7 +110,7 @@ Notify({ title: '你好', message: '内容' }, getCurrentInstance()?.appContext 
 
 | 方法 | 说明 | 类型 |
 | ---- | ---- | ---- |
-| `Notify(options?, appContext?)` | 显示通知，返回关闭句柄 | `(options?: NotificationOptions, appContext?: AppContext \| null) => NotificationHandle` |
+| `Notify(options?, appContext?)` | 显示通知，返回关闭句柄 | `(options?: string \| NotificationOptions, appContext?: AppContext \| null) => NotificationHandle` |
 | `Notify.primary/success/warning/info/error/danger(options?, appContext?)` | 指定类型的快捷方法 | 同上 |
 | `Notify.closeAll()` | 关闭全部通知 | `() => void` |
 | `handle.close()` | 关闭单条，幂等 | `() => void` |

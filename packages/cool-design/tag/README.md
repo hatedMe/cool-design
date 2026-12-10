@@ -11,7 +11,7 @@
 <Tag type="warning" effect="dark" round>待审核</Tag>
 ```
 
-## API 说明
+## API
 
 ### 属性
 

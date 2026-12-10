@@ -9,7 +9,7 @@
 | 业务区域的进入、离开      | 使用 Vue 3 Transition 包裹业务元素，动画类由应用定义           |
 | 列表增删、排序过渡        | 使用 Vue 3 TransitionGroup，并为每项提供稳定唯一的 key         |
 | Loading 旋转              | 组件内置 `0.8s` 循环动画，遵循减少动态效果偏好                 |
-| Dialog、MessageBox 等浮层 | 当前未提供 `transition`、`duration` 等动画属性                 |
+| Dialog、MessageBox 浮层 | Dialog 的 `transition` 支持名称或 Vue `TransitionProps` 对象，时长通过对象中的 `duration` 设置；MessageBox 未提供该配置                 |
 | 通用动画类                | 当前组件库没有导出通用淡入、缩放等样式类，本页示例包含所需 CSS |
 
 页面底部可切换“淡入淡出”“滑动渐变”并查看完整 Vue 源码。
