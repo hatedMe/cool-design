@@ -19,15 +19,21 @@ An enterprise-class UI components based on Cool Design and Vue.
 </p>
 
 ### Features
+
 - A set of high-quality Vue components out of the box.
 - Multiple components
 - Cool design system
 
+### Components
+
+组件目录由文档站统一维护。运行 `npm run dev:docs` 后打开组件目录；导入路径和使用方式见[快速上手](doc/markdown/guide/quickstart.md)，破坏性变更见 [CHANGELOG.md](./CHANGELOG.md)。
+
 ### Browsers
 
-Modern browsers and IE10.
+Modern browsers, no IE support (Vue 3 requirement).
 
-| [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/edge/edge_48x48.png" alt="IE / Edge" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)</br>IE / Edge | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/firefox/firefox_48x48.png" alt="Firefox" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)</br>Firefox | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/chrome/chrome_48x48.png" alt="Chrome" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)</br>Chrome | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/safari/safari_48x48.png" alt="Safari" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)</br>Safari | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/opera/opera_48x48.png" alt="Opera" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)</br>Opera |
-| --- | --- | --- | --- | --- |
-| IE10, Edge | last 2 versions | last 2 versions | last 2 versions | last 2 versions |
+## 兼容导入
 
+根入口支持 `ElButton`、`ElInput`、`ElSelect`、`ElOption` 等组件别名。全量或单独安装组件后，模板可以使用对应的 `el-*` 标签，原来的 `i-*`、`I*` 和具名导入仍可使用。
+
+`ElMessage`、`ElNotification`、`ElMessageBox` 和 `ElLoading` 提供函数式服务。声明式通知使用 `Notification` 或 `<i-notification>`，声明式消息框使用 `MessageBox` 或 `<i-message-box>`。安装 `ElMessageBox` 后可使用 `$messageBox`、`$msgbox`、`$alert`、`$confirm`、`$prompt`。Loading 支持 `ElLoading.service`、`ElLoadingService` 与 `v-loading`。
